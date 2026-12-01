@@ -56,7 +56,17 @@ import torch.nn.functional as F
 ATOL = 1e-5
 RTOL = 1e-4
 
-# Gloo collective timeout inside workers. A rank that raises before a
+# Multi-process backend. "gloo" (CPU) is the default and what CI runs.
+# MOE_TEST_BACKEND=nccl runs each rank on its own CUDA device: the rank makes
+# that device torch's default device, so test inputs, engine modules and the
+# dense references all live on it. Cases that need more ranks than there are
+# GPUs are skipped.
+BACKEND = os.environ.get("MOE_TEST_BACKEND", "gloo")
+if BACKEND not in ("gloo", "nccl"):
+    raise ValueError(f"MOE_TEST_BACKEND must be 'gloo' or 'nccl', got {BACKEND!r}")
+DEVICE_TYPE = "cuda" if BACKEND == "nccl" else "cpu"
+
+# Collective timeout inside workers. A rank that raises before a
 # collective (e.g. F4's split-size error on one rank only) would otherwise
 # leave its peers blocked for the default 30 minutes.
 PG_TIMEOUT_S = 30
@@ -100,6 +110,31 @@ def compare(kind: str, name: str, actual: Optional[torch.Tensor], expected: torc
     rel = float(diff.norm()) / ref_norm if ref_norm > 0 else float(diff.norm())
     ok = bool(torch.allclose(actual64, expected, atol=ATOL, rtol=RTOL))
     return dict(kind=kind, name=name, ok=ok, max_abs=max_abs, rel=rel, note=note)
+
+
+def gen(seed: int) -> torch.Generator:
+    """A seeded generator on torch's default device (CPU unless NCCL)."""
+    return torch.Generator(device=torch.get_default_device()).manual_seed(seed)
+
+
+def _map_tensors(obj, fn):
+    if isinstance(obj, torch.Tensor):
+        return fn(obj)
+    if isinstance(obj, dict):
+        return {k: _map_tensors(v, fn) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return type(obj)(_map_tensors(v, fn) for v in obj)
+    return obj
+
+
+def all_gather_obj(obj) -> list:
+    """``dist.all_gather_object`` that returns the list. Tensors travel as CPU
+    copies and arrive on this rank's default device, so no rank ever holds a
+    tensor on another rank's GPU."""
+    out = [None] * dist.get_world_size()
+    dist.all_gather_object(out, _map_tensors(obj, lambda t: t.detach().cpu()))
+    dev = torch.get_default_device()
+    return [_map_tensors(o, lambda t: t.to(dev)) for o in out]
 
 
 def check(kind: str, name: str, ok: bool, note: str) -> dict:
@@ -270,8 +305,11 @@ def _entry(worker: Callable, rank: int, world_size: int, port: int, cfg: dict, q
     os.environ["MASTER_PORT"] = str(port)
     result: dict
     try:
+        if BACKEND == "nccl":
+            torch.cuda.set_device(rank)
+            torch.set_default_device(f"cuda:{rank}")
         dist.init_process_group(
-            "gloo",
+            BACKEND,
             rank=rank,
             world_size=world_size,
             timeout=datetime.timedelta(seconds=PG_TIMEOUT_S),
@@ -288,9 +326,18 @@ def _entry(worker: Callable, rank: int, world_size: int, port: int, cfg: dict, q
 
 def run_multiprocess(worker: Callable, world_size: int, cfg: dict) -> Dict[int, Optional[dict]]:
     """Run ``worker(rank, world_size, cfg) -> List[check dict]`` on
-    ``world_size`` Gloo CPU processes. Returns ``{rank: result or None}``;
-    ``None`` means the rank never reported (hung past the timeout, or died).
+    ``world_size`` processes (Gloo on CPU, or NCCL with one GPU per rank).
+    Returns ``{rank: result or None}``; ``None`` means the rank never
+    reported (hung past the timeout, or died).
     """
+    if BACKEND == "nccl":
+        import pytest
+
+        if world_size > torch.cuda.device_count():
+            pytest.skip(f"needs {world_size} GPUs, {torch.cuda.device_count()} visible")
+        # Lets a 4-GPU run skip the 2-rank cases a 2-GPU run already covered.
+        if world_size < int(os.environ.get("MOE_TEST_MIN_WORLD", "0")):
+            pytest.skip(f"world size {world_size} below MOE_TEST_MIN_WORLD")
     ctx = mp.get_context("spawn")
     q = ctx.Queue()
     port = _free_port()

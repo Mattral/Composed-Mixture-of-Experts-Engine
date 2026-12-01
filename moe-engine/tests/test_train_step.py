@@ -22,7 +22,6 @@ from pathlib import Path
 
 import pytest
 import torch
-import torch.distributed as dist
 import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +32,8 @@ from pkg.distributed.mesh import build_topology  # noqa: E402
 from pkg.models.moe import ToyMoEModel  # noqa: E402
 from pkg.utils.config import MoEConfig  # noqa: E402
 from tests._differential import (  # noqa: E402
+    DEVICE_TYPE,
+    all_gather_obj,
     check,
     compare,
     dense_aux_sums,
@@ -66,7 +67,7 @@ def _train_api():
 
 def _batch_worker(rank: int, ws: int, cfg: dict) -> list:
     topo = build_topology(
-        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type="cpu"
+        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type=DEVICE_TYPE
     )
     micro_batch, _, err = _train_api()
     if micro_batch is None:
@@ -74,8 +75,7 @@ def _batch_worker(rank: int, ws: int, cfg: dict) -> list:
     a = micro_batch(11, 3, 1, topo, 2, 8, 128)
     again = micro_batch(11, 3, 1, topo, 2, 8, 128)
     other = micro_batch(11, 3, 0, topo, 2, 8, 128)
-    everyone = [None] * ws
-    dist.all_gather_object(everyone, ((topo.dp_rank, topo.ep_rank), a))
+    everyone = all_gather_obj(((topo.dp_rank, topo.ep_rank), a))
     me = (topo.dp_rank, topo.ep_rank)
     peers = [b for d, b in everyone if d == me]
     others = [b for d, b in everyone if d != me]
@@ -111,7 +111,7 @@ def _step_worker(rank: int, ws: int, cfg_in: dict) -> list:
     cfg.training.grad_clip = cfg_in["clip"]
     m = cfg.model
     H, E, K, L, V = m.hidden_dim, m.num_experts, m.top_k, m.num_layers, m.vocab_size
-    topo = build_topology(dp_size=1, ep_size=1, tp_size=ws, device_type="cpu")
+    topo = build_topology(dp_size=1, ep_size=1, tp_size=ws, device_type=DEVICE_TYPE)
     torch.manual_seed(500 + rank)
     model = ToyMoEModel(cfg, topo)
     broadcast_replicated_params(model, topo)
@@ -125,9 +125,8 @@ def _step_worker(rank: int, ws: int, cfg_in: dict) -> list:
     def is_expert(n):
         return ".moe.experts." in n
 
-    shards = [None] * ws
-    dist.all_gather_object(
-        shards, {n: p.detach().clone() for n, p in model.named_parameters() if is_expert(n)}
+    shards = all_gather_obj(
+        {n: p.detach().clone() for n, p in model.named_parameters() if is_expert(n)}
     )
     rp = {
         n: p.detach().clone().requires_grad_(True)

@@ -36,7 +36,14 @@ sys.path.insert(0, str(ROOT))
 from pkg.distributed.mesh import build_topology  # noqa: E402
 from pkg.distributed.moe_layer import DistributedMoELayer  # noqa: E402
 from pkg.distributed.tensor_parallel import ColumnParallelLinear  # noqa: E402
-from tests._differential import check, compare, failures_for, run_multiprocess  # noqa: E402
+from tests._differential import (  # noqa: E402
+    DEVICE_TYPE,
+    all_gather_obj,
+    check,
+    compare,
+    failures_for,
+    run_multiprocess,
+)
 
 pytestmark = pytest.mark.cpu
 
@@ -68,7 +75,7 @@ def _sync_worker(rank: int, ws: int, cfg: dict) -> list:
     from pkg.distributed.grad_sync import mark_sequence_parallel, sync_replicated_grads
 
     topo = build_topology(
-        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type="cpu"
+        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type=DEVICE_TYPE
     )
     torch.manual_seed(rank)
     model = _Model(topo)
@@ -131,7 +138,7 @@ def _init_worker(rank: int, ws: int, cfg: dict) -> list:
     from pkg.distributed.grad_sync import broadcast_replicated_params
 
     topo = build_topology(
-        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type="cpu"
+        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type=DEVICE_TYPE
     )
     torch.manual_seed(1000 + rank)  # every parameter starts different on every rank
     model = _Model(topo)
@@ -139,8 +146,7 @@ def _init_worker(rank: int, ws: int, cfg: dict) -> list:
 
     coords = [None] * ws
     dist.all_gather_object(coords, (topo.dp_rank, topo.ep_rank, topo.tp_rank))
-    values = [None] * ws
-    dist.all_gather_object(values, {n: p.detach().clone() for n, p in model.named_parameters()})
+    values = all_gather_obj({n: p.detach().clone() for n, p in model.named_parameters()})
     me = coords[rank]
 
     checks = []
@@ -180,7 +186,7 @@ def test_broadcast_makes_replicas_identical_and_keeps_shards(dp, ep, tp, ws):
 def _fsdp_fp32_worker(rank: int, ws: int, cfg: dict) -> list:
     from pkg.distributed.data_parallel import apply_fsdp2
 
-    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type=DEVICE_TYPE)
     torch.manual_seed(0)
     model = nn.Sequential(nn.Linear(4, 4), nn.Linear(4, 2))
     x = torch.randn(3, 4)
@@ -202,7 +208,7 @@ def _fsdp_moe_worker(rank: int, ws: int, cfg: dict) -> list:
     from tests._differential import dense_moe
 
     H, Fd, E, N = 4, 8, 2, 6
-    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type=DEVICE_TYPE)
     torch.manual_seed(0)  # identical replicas on both DP ranks
     layer = DistributedMoELayer(H, Fd, E, 1, topo)
     with torch.no_grad():
@@ -280,7 +286,7 @@ def test_fsdp2_force_sum_api_present():
 def _fsdp_sum_worker(rank: int, ws: int, cfg: dict) -> list:
     from pkg.distributed.data_parallel import apply_fsdp2
 
-    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type=DEVICE_TYPE)
     torch.manual_seed(0)
     model = nn.Sequential(nn.Linear(4, 4), nn.Linear(4, 2))
     ref = [p.detach().clone().requires_grad_(True) for p in model.parameters()]
@@ -316,7 +322,7 @@ def _marks_worker(rank: int, ws: int, cfg: dict) -> list:
         mark_tensor_parallel_shard,
     )
 
-    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type=DEVICE_TYPE)
     model = nn.Module()
     model.lin = nn.Linear(4, 4)
     model.sp_w = nn.Parameter(torch.zeros(4, 4))
@@ -350,7 +356,7 @@ def _count_worker(rank: int, ws: int, cfg: dict) -> list:
     from pkg.distributed.grad_sync import global_token_count
 
     topo = build_topology(
-        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type="cpu"
+        dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type=DEVICE_TYPE
     )
     # Same count on the TP ranks of a (dp, ep) position: they hold the same tokens.
     data_rank = topo.dp_rank * topo.ep_size + topo.ep_rank
@@ -392,7 +398,7 @@ def _edp_worker(rank: int, ws: int, cfg: dict) -> list:
     except ImportError:  # pragma: no cover
         from torch.distributed._tensor import DTensor
 
-    topo = build_topology(dp_size=2, ep_size=2, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=2, ep_size=2, tp_size=1, device_type=DEVICE_TYPE)
     torch.manual_seed(100 + rank)  # every parameter starts different on every rank
     model = nn.Sequential(nn.Linear(4, 4), DistributedMoELayer(4, 8, 4, 2, topo))
     broadcast_replicated_params(model, topo)
@@ -415,8 +421,7 @@ def _edp_worker(rank: int, ws: int, cfg: dict) -> list:
         opt.step()
 
     full = {n: p.full_tensor().detach() for n, p in model.named_parameters()}
-    everyone = [None] * ws
-    dist.all_gather_object(everyone, (topo.dp_rank, topo.ep_rank, full))
+    everyone = all_gather_obj((topo.dp_rank, topo.ep_rank, full))
     for name, t in full.items():
         if name.startswith("1.experts."):
             same = [f for dpr, epr, f in everyone if epr == topo.ep_rank]

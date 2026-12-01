@@ -81,6 +81,8 @@ from pkg.distributed.tensor_parallel import (  # noqa: E402
     RowParallelLinear,
 )
 from tests._differential import (  # noqa: E402
+    DEVICE_TYPE,
+    all_gather_obj,
     capacity_drop_mask,
     check,
     compare,
@@ -88,6 +90,7 @@ from tests._differential import (  # noqa: E402
     dense_moe,
     dense_router,
     failures_for,
+    gen,
     run_multiprocess,
 )
 
@@ -108,9 +111,7 @@ def _hot_direction(h: int) -> torch.Tensor:
 
 
 def _all_gather_obj(obj):
-    out = [None] * dist.get_world_size()
-    dist.all_gather_object(out, obj)
-    return out
+    return all_gather_obj(obj)
 
 
 def _detached(t: torch.Tensor) -> torch.Tensor:
@@ -126,7 +127,7 @@ def _ep_worker(rank: int, ws: int, cfg: dict) -> list:
     H, Fd, E, K, N = cfg["H"], cfg["F"], cfg["E"], cfg["K"], cfg["N"]
     capacity_factor = cfg["capacity_factor"]
 
-    topo = build_topology(dp_size=1, ep_size=ws, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=1, ep_size=ws, tp_size=1, device_type=DEVICE_TYPE)
     torch.manual_seed(SEED + rank)  # distinct expert weights per rank
     layer = DistributedMoELayer(
         H,
@@ -143,7 +144,7 @@ def _ep_worker(rank: int, ws: int, cfg: dict) -> list:
         if cfg["imbalanced"]:
             layer.router.gate_w[:, HOT_EXPERT] += IMB_GATE * _hot_direction(H)
 
-    g = torch.Generator().manual_seed(SEED + 100 + rank)
+    g = gen(SEED + 100 + rank)
     x = torch.randn(N, H, generator=g)
     if cfg["imbalanced"]:
         x = x + IMB_INPUT * _hot_direction(H)
@@ -325,7 +326,7 @@ def _dispatch_bad_counts_worker(rank: int, ws: int, cfg: dict) -> list:
     """Rank ``cfg["bad_rank"]`` passes send_counts that do not sum to its row
     count. Before F4 that rank raised Gloo's local split-size error while its
     peers entered the all-to-all and blocked until the collective timeout."""
-    topo = build_topology(dp_size=1, ep_size=ws, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=1, ep_size=ws, tp_size=1, device_type=DEVICE_TYPE)
     rows_per_peer = 2
     tokens = torch.randn(rows_per_peer * ws, 4)
     send_counts = torch.full((ws,), rows_per_peer, dtype=torch.long)
@@ -360,12 +361,12 @@ def test_ep_dispatch_bad_counts_abort_on_all_ranks(ws, bad_rank):
 
 def _tp_worker(rank: int, ws: int, cfg: dict) -> list:
     H, Fd = 8, 16
-    topo = build_topology(dp_size=1, ep_size=1, tp_size=ws, device_type="cpu")
+    topo = build_topology(dp_size=1, ep_size=1, tp_size=ws, device_type=DEVICE_TYPE)
     torch.manual_seed(SEED + rank)  # distinct weight shards per rank
 
     # Input and cotangent are replicated across the TP group (same seed);
     # leading dims [3, 5] exercise the ADR-008 movedim path.
-    g = torch.Generator().manual_seed(SEED + 500)
+    g = gen(SEED + 500)
     x = torch.randn(3, 5, H, generator=g)
 
     if cfg["case"] == "col_gather":
@@ -464,14 +465,14 @@ def test_tp_gradients_match_dense(cid):
 def _sp_worker(rank: int, ws: int, cfg: dict) -> list:
     B, H, OUT = 2, 8, 6
     S = cfg["S"]
-    topo = build_topology(dp_size=1, ep_size=1, tp_size=ws, device_type="cpu")
+    topo = build_topology(dp_size=1, ep_size=1, tp_size=ws, device_type=DEVICE_TYPE)
     chunk = -(-S // ws)
-    g_rep = torch.Generator().manual_seed(SEED + 700)  # replicated tensors
+    g_rep = gen(SEED + 700)  # replicated tensors
     checks = []
 
     if cfg["case"] == "gather":
         # Distinct per-rank shards in; full sequence (replicated) out.
-        g_loc = torch.Generator().manual_seed(SEED + 800 + rank)
+        g_loc = gen(SEED + 800 + rank)
         xs = torch.randn(B, chunk, H, generator=g_loc)
         if (rank + 1) * chunk > S:  # zero the padding rows scatter would have added
             xs[:, S - rank * chunk :, :] = 0.0
@@ -601,7 +602,7 @@ class _TinyMoEModel(nn.Module):
 
 def _composite_worker(rank: int, ws: int, cfg: dict) -> list:
     H, Fd, E, K, N, LR = 16, 32, cfg["E"], 2, 24, 0.1
-    topo = build_topology(dp_size=1, ep_size=ws, tp_size=1, device_type="cpu")
+    topo = build_topology(dp_size=1, ep_size=ws, tp_size=1, device_type=DEVICE_TYPE)
     torch.manual_seed(SEED + rank)
     model = _TinyMoEModel(H, Fd, E, K, topo)
     replicated = {n for n, _ in model.named_parameters() if not n.startswith("moe.experts.")}
@@ -621,7 +622,7 @@ def _composite_worker(rank: int, ws: int, cfg: dict) -> list:
                 if n in replicated:
                     dist.broadcast(p, src=0)
 
-    g = torch.Generator().manual_seed(SEED + 900 + rank)
+    g = gen(SEED + 900 + rank)
     x = torch.randn(N, H, generator=g)
     cot = torch.randn(N, H, generator=g)
 
@@ -813,7 +814,7 @@ def _full(t):
 def _layout_worker(rank: int, ws: int, cfg: dict) -> list:
     H, Fd, E, K, LR = 16, 32, 8, 2, 0.1
     dp, ep, tp = cfg["dp"], cfg["ep"], cfg["tp"]
-    topo = build_topology(dp_size=dp, ep_size=ep, tp_size=tp, device_type="cpu")
+    topo = build_topology(dp_size=dp, ep_size=ep, tp_size=tp, device_type=DEVICE_TYPE)
     torch.manual_seed(SEED + rank)
     model = _LayoutModel(H, Fd, E, K, topo)
     if cfg.get("aux"):
@@ -823,7 +824,7 @@ def _layout_worker(rank: int, ws: int, cfg: dict) -> list:
 
     # ---- The global batch (identical on every rank) and this rank's part.
     #      TP ranks of one (dp, ep) position hold the same sequences. ----
-    g = torch.Generator().manual_seed(SEED + 4242)
+    g = gen(SEED + 4242)
     X = torch.randn(_LMB, _LG, _LS, H, generator=g)
     T = torch.randn(_LMB, _LG, _LS, H, generator=g)
     M = torch.zeros(_LMB, _LG, _LS)

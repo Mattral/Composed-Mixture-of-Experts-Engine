@@ -23,7 +23,6 @@ from pathlib import Path
 
 import pytest
 import torch
-import torch.distributed as dist
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -36,9 +35,11 @@ from pkg.distributed.comm_ops import (  # noqa: E402
     split_along_dim,
 )
 from tests._differential import (  # noqa: E402
+    all_gather_obj,
     compare,
     distributed_fd_check,
     failures_for,
+    gen,
     run_multiprocess,
 )
 
@@ -48,9 +49,7 @@ WS = 2
 
 
 def _all_gather_obj(obj):
-    out = [None] * dist.get_world_size()
-    dist.all_gather_object(out, obj)
-    return out
+    return all_gather_obj(obj)
 
 
 def _assert_ok(results):
@@ -68,7 +67,7 @@ def _all_to_all_worker(rank: int, ws: int, cfg: dict) -> list:
     S = cfg["splits"]  # S[src][dst] = rows rank src sends to rank dst
     in_splits = list(S[rank])
     out_splits = [S[src][rank] for src in range(ws)]
-    g = torch.Generator().manual_seed(100 + rank)
+    g = gen(100 + rank)
     x = torch.randn(sum(in_splits), 3, generator=g, dtype=torch.float64)
     cot = torch.randn(sum(out_splits), 3, generator=g, dtype=torch.float64)
 
@@ -119,7 +118,7 @@ def _pair_worker(rank: int, ws: int, cfg: dict) -> list:
     op, dim = cfg["op"], cfg["dim"]
     in_rep, out_rep = _PAIR_KINDS[op]
     shape = (2, 4, 6)
-    g_in = torch.Generator().manual_seed(200 if in_rep else 300 + rank)
+    g_in = gen(200 if in_rep else 300 + rank)
     x = torch.randn(*shape, generator=g_in, dtype=torch.float64)
     xs = _all_gather_obj(x)
 
@@ -132,7 +131,7 @@ def _pair_worker(rank: int, ws: int, cfg: dict) -> list:
     else:
         fn, expected = (lambda t: split_along_dim(t, dim)), x.chunk(ws, dim=dim)[rank]
 
-    g_cot = torch.Generator().manual_seed(400 if out_rep else 500 + rank)
+    g_cot = gen(400 if out_rep else 500 + rank)
     cot = torch.randn(*expected.shape, generator=g_cot, dtype=torch.float64)
     return [
         compare("fwd", f"{op} output", fn(x), expected),
