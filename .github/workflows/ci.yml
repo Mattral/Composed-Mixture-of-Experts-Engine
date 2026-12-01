@@ -118,6 +118,12 @@ jobs:
       - name: Validate configs
         run: python scripts/validate_config.py configs/
 
+      - name: moe console script (editable install)
+        run: |
+          moe --help
+          moe info
+          moe validate configs/
+
       - name: Run Tier-0 CPU suite
         run: |
           pytest tests/ \

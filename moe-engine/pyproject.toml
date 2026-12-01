@@ -53,6 +53,9 @@ all = [
     "moe-engine[dev,monitoring]",
 ]
 
+[project.scripts]
+moe = "pkg.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/Mattral/Composed-Mixture-of-Experts-Engine"
 Repository = "https://github.com/your-org/moe-engine"
