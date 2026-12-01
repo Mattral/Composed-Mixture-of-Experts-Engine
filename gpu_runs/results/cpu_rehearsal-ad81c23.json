@@ -1,0 +1,47 @@
+{
+ "stage": "cpu_rehearsal",
+ "status": "ok",
+ "commit": "ad81c23",
+ "tree_dirty": true,
+ "started_utc": "2026-12-01T06:58:37+00:00",
+ "elapsed_s": 560.8,
+ "gpu_spec": null,
+ "gpu_count": 0,
+ "backend": "gloo/cpu",
+ "cpu_cores": 8.0,
+ "memory_gib": 16,
+ "timeout_s": 1200,
+ "cost_estimate_usd": 0.0787,
+ "price_date": "2026-12-01",
+ "result": {
+  "env": {
+   "python": "3.12.10",
+   "torch": "2.14.1+cu126",
+   "cuda_runtime": "12.6",
+   "cuda_available": false,
+   "gpus": [],
+   "capability": [],
+   "triton": "3.8.0"
+  },
+  "steps": [
+   {
+    "cmd": "python -m pytest tests/test_differential.py tests/test_comm_ops.py tests/test_grad_sync.py tests/test_train_step.py -x --timeout=600 -p no:cacheprovider -o addopts= -q -rfEsxX",
+    "env": {
+     "GLOO_SOCKET_IFNAME": "lo"
+    },
+    "rc": 0,
+    "seconds": 548.6,
+    "tail": "........................................................................ [ 29%]\n........................................................................ [ 59%]\n........................................................................ [ 88%]\n...........................                                              [100%]\n243 passed in 544.93s (0:09:04)\n",
+    "summary": "243 passed in 544.93s (0:09:04)"
+   },
+   {
+    "cmd": "python -m pytest tests/test_kernels.py tests/test_kernels_numerics.py tests/test_gpu_portability.py -x -p no:cacheprovider -o addopts= -q -rfEsxX",
+    "env": {},
+    "rc": 0,
+    "seconds": 3.0,
+    "tail": ".......................s.............................s...s......         [100%]\n=========================== short test summary info ============================\nSKIPPED [1] tests/test_kernels_numerics.py:211: Triton GPU path not available for this test\nSKIPPED [1] tests/test_gpu_portability.py:163: Requires a real CUDA GPU with Triton installed\nSKIPPED [1] tests/test_gpu_portability.py:227: Requires 2+ CUDA devices to construct a genuine cross-device call\n61 passed, 3 skipped in 0.56s\n",
+    "summary": "61 passed, 3 skipped in 0.56s"
+   }
+  ]
+ }
+}

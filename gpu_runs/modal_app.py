@@ -1,0 +1,324 @@
+"""GPU runs of moe-engine on Modal.
+
+One function per stage. Every function has a hard timeout, no retries, at
+most one container, no warm containers and no Volumes. Results come back as
+the function's return value and are written to ``gpu_runs/results/``.
+
+    .venv/bin/modal run gpu_runs/modal_app.py --stage cpu_rehearsal
+    .venv/bin/modal run gpu_runs/modal_app.py --stage t4_smoke
+
+``modal`` is a tool dependency of this directory only; it is not a
+dependency of the ``moe-engine`` package.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import modal
+
+REPO = Path(__file__).resolve().parents[1]
+RESULTS = REPO / "gpu_runs" / "results"
+
+# Prices from modal.com/pricing, read 2026-12-01 (USD per second).
+PRICE_DATE = "2026-12-01"
+GPU_PER_S = {"T4": 0.000164, "H100": 0.001097}
+CPU_CORE_PER_S = 0.0000131
+MEM_GIB_PER_S = 0.00000222
+
+TORCH = "torch==2.14.1"
+TORCH_INDEX = "https://download.pytorch.org/whl/cu126"  # sm_75 (T4) to sm_90 (H100)
+DEPS = [
+    "numpy==2.5.4",
+    "pydantic==2.14.1",
+    "PyYAML==6.0.3",
+    "boto3==1.43.117",
+    "botocore==1.43.117",
+    "psutil==7.2.2",
+    "tensorboard==2.21.0",
+    "pytest==9.1.1",
+    "pytest-timeout==2.4.0",
+    "pytest-mock==3.17.0",
+    "pytest-repeat==0.9.4",
+    "hypothesis==6.170.5",
+    "moto==5.2.4",
+    "typer==0.27.3",
+]
+
+# Heavy, rarely changing layers first; the source tree last, so a code change
+# does not rebuild the torch layer.
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install(TORCH, index_url=TORCH_INDEX)
+    .pip_install(*DEPS)
+    .env({"PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
+    .add_local_dir(
+        REPO / "moe-engine",
+        remote_path="/root/moe-engine",
+        ignore=["**/__pycache__", "**/.pytest_cache", "**/*.egg-info", "_chaos_logs", "notebooks"],
+    )
+)
+
+app = modal.App("moe-engine-gpu-runs", image=image)
+
+# stage -> (gpu spec, gpu type, gpu count, cpu cores, memory GiB, timeout s, expected s)
+STAGES = {
+    # Expected durations are from the CPU rehearsal on 2026-12-01 (9 min for the
+    # differential suite on 8 cores) plus image pull and CUDA start-up.
+    "cpu_rehearsal": (None, None, 0, 8.0, 16, 1200, 600),
+    "t4_smoke": ("T4", "T4", 1, 4.0, 16, 900, 600),
+    "t4x2_nccl": ("T4:2", "T4", 2, 8.0, 32, 1800, 1200),
+    "t4x4_nccl": ("T4:4", "T4", 4, 8.0, 32, 1800, 1200),
+    "h100_triton": ("H100", "H100", 1, 4.0, 32, 2700, 900),
+}
+
+
+def cost(stage: str, seconds: float) -> float:
+    _, gpu, n, cores, mem, *_ = STAGES[stage]
+    per_s = (GPU_PER_S[gpu] * n if gpu else 0.0) + cores * CPU_CORE_PER_S + mem * MEM_GIB_PER_S
+    return per_s * seconds
+
+
+# --------------------------------------------------------------------------
+# Remote side
+# --------------------------------------------------------------------------
+
+WD = "/root/moe-engine"
+
+
+def _sh(cmd: list, env: dict | None = None, timeout: int = 1500) -> dict:
+    import os
+
+    t0 = time.time()
+    p = subprocess.run(
+        cmd,
+        cwd=WD,
+        env={**os.environ, **(env or {})},
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
+    out = (p.stdout + p.stderr).replace("/root/moe-engine/", "")
+    return {
+        "cmd": " ".join(cmd),
+        "env": env or {},
+        "rc": p.returncode,
+        "seconds": round(time.time() - t0, 1),
+        "tail": out[-6000:],
+    }
+
+
+def _env_info() -> dict:
+    import platform
+
+    import torch
+
+    info = {
+        "python": platform.python_version(),
+        "torch": str(torch.__version__),
+        "cuda_runtime": str(torch.version.cuda),
+        "cuda_available": torch.cuda.is_available(),
+        "gpus": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
+        "capability": [
+            ".".join(map(str, torch.cuda.get_device_capability(i)))
+            for i in range(torch.cuda.device_count())
+        ],
+    }
+    try:
+        import triton
+
+        info["triton"] = str(triton.__version__)
+    except Exception as exc:  # noqa: BLE001
+        info["triton"] = f"unavailable: {exc}"
+    if torch.cuda.is_available():
+        info["nccl"] = ".".join(map(str, torch.cuda.nccl.version()))
+        smi = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+        )
+        info["nvidia_smi"] = smi.stdout.strip().splitlines()
+    return info
+
+
+def _pytest(args: list, env: dict | None = None, timeout: int = 1500) -> dict:
+    r = _sh(
+        [
+            "python",
+            "-m",
+            "pytest",
+            *args,
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-rfEsxX",
+        ],
+        env=env,
+        timeout=timeout,
+    )
+    lines = [ln for ln in r["tail"].splitlines() if ln.strip()]
+    r["summary"] = lines[-1] if lines else ""
+    return r
+
+
+DIFFERENTIAL = [
+    "tests/test_differential.py",
+    "tests/test_comm_ops.py",
+    "tests/test_grad_sync.py",
+    "tests/test_train_step.py",
+]
+KERNELS = [
+    "tests/test_kernels.py",
+    "tests/test_kernels_numerics.py",
+    "tests/test_gpu_portability.py",
+]
+
+
+def _run_stage(stage: str) -> dict:
+    steps = []
+    nccl = {"MOE_TEST_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
+    if stage == "cpu_rehearsal":
+        # Same image, no GPU: the Gloo path that CI runs, plus the kernel
+        # tests' CPU path and the benchmark's CPU sweep.
+        steps.append(_pytest([*DIFFERENTIAL, "-x", "--timeout=600"], {"GLOO_SOCKET_IFNAME": "lo"}))
+        steps.append(_pytest([*KERNELS, "-x"]))
+    elif stage in ("t4_smoke", "h100_triton"):
+        steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"]))
+        if stage == "t4_smoke":
+            steps.append(_sh(["python", "train.py", "--config", "configs/smoke.yaml", "--smoke"]))
+        steps.append(
+            _sh(["python", "benchmarks/run_benchmark.py", "--cuda", "--json", "/tmp/bench.json"])
+        )
+        steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
+    elif stage == "t4x2_nccl":
+        # 2-rank cases; 4-rank cases skip (2 GPUs visible).
+        steps.append(_pytest([*DIFFERENTIAL, "-x", "--timeout=600"], nccl))
+    elif stage == "t4x4_nccl":
+        # 4-rank cases only; the 2-rank cases ran in t4x2_nccl.
+        steps.append(
+            _pytest([*DIFFERENTIAL, "-x", "--timeout=600"], {**nccl, "MOE_TEST_MIN_WORLD": "4"})
+        )
+    else:
+        raise ValueError(stage)
+    return {"env": _env_info(), "steps": steps}
+
+
+def _opts(stage: str) -> dict:
+    gpu, _, _, cores, mem, timeout, _ = STAGES[stage]
+    return dict(
+        gpu=gpu,
+        cpu=cores,
+        memory=mem * 1024,
+        timeout=timeout,
+        retries=0,
+        max_containers=1,
+        min_containers=0,
+        scaledown_window=2,
+    )
+
+
+@app.function(**_opts("cpu_rehearsal"))
+def cpu_rehearsal() -> dict:
+    return _run_stage("cpu_rehearsal")
+
+
+@app.function(**_opts("t4_smoke"))
+def t4_smoke() -> dict:
+    return _run_stage("t4_smoke")
+
+
+@app.function(**_opts("t4x2_nccl"))
+def t4x2_nccl() -> dict:
+    return _run_stage("t4x2_nccl")
+
+
+@app.function(**_opts("t4x4_nccl"))
+def t4x4_nccl() -> dict:
+    return _run_stage("t4x4_nccl")
+
+
+@app.function(**_opts("h100_triton"))
+def h100_triton() -> dict:
+    return _run_stage("h100_triton")
+
+
+FUNCTIONS = {
+    "cpu_rehearsal": cpu_rehearsal,
+    "t4_smoke": t4_smoke,
+    "t4x2_nccl": t4x2_nccl,
+    "t4x4_nccl": t4x4_nccl,
+    "h100_triton": h100_triton,
+}
+
+
+# --------------------------------------------------------------------------
+# Local side
+# --------------------------------------------------------------------------
+
+
+@app.local_entrypoint()
+def main(stage: str):
+    if stage not in STAGES:
+        raise SystemExit(f"unknown stage {stage!r}; choose from {sorted(STAGES)}")
+    gpu, _, n, cores, mem, timeout, expected = STAGES[stage]
+    commit = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True
+    ).stdout.strip()
+    dirty = bool(
+        subprocess.run(
+            ["git", "status", "--porcelain", "--", "moe-engine"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    )
+    print(
+        f"stage={stage} gpu={gpu or 'none'} cpu={cores} mem={mem}GiB timeout={timeout}s "
+        f"commit={commit}{'+dirty' if dirty else ''}"
+    )
+    print(
+        f"estimated cost (prices {PRICE_DATE}): expected ~${cost(stage, expected):.2f} "
+        f"(~{expected // 60} min), ceiling ${cost(stage, timeout):.2f} at the {timeout // 60} min timeout"
+    )
+    t0 = time.time()
+    status, payload = "ok", None
+    try:
+        payload = FUNCTIONS[stage].remote()
+    except Exception as exc:  # noqa: BLE001 - recorded, not retried
+        status, payload = f"error: {type(exc).__name__}: {exc}", None
+    elapsed = time.time() - t0
+    record = {
+        "stage": stage,
+        "status": status,
+        "commit": commit,
+        "tree_dirty": dirty,
+        "started_utc": datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),
+        "elapsed_s": round(elapsed, 1),
+        "gpu_spec": gpu,
+        "gpu_count": n,
+        "backend": "nccl"
+        if stage.endswith("_nccl")
+        else ("gloo/cpu" if gpu is None else "single-gpu"),
+        "cpu_cores": cores,
+        "memory_gib": mem,
+        "timeout_s": timeout,
+        "modal_app_id": app.app_id,
+        "cost_estimate_usd": round(cost(stage, elapsed), 4),
+        "price_date": PRICE_DATE,
+        "result": payload,
+    }
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    out = RESULTS / f"{stage}-{commit}.json"
+    out.write_text(json.dumps(record, indent=1) + "\n")
+    print(f"status={status} elapsed={elapsed:.0f}s (wall clock incl. image build and queue)")
+    print(f"cost at that elapsed time: ~${record['cost_estimate_usd']:.2f}")
+    if payload:
+        for s in payload["steps"]:
+            print(f"  rc={s['rc']} {s['seconds']:>6}s  {s['cmd'][:90]}  {s.get('summary', '')}")
+    print(f"wrote {out.relative_to(REPO)}")

@@ -1,0 +1,24 @@
+# GPU runs (Modal)
+
+`modal_app.py` runs the GPU stages of the test plan on Modal, one function
+per stage. Each function has a hard timeout, no retries, at most one
+container, no warm containers and no Volumes. `modal` is needed only to run
+this file; it is not a dependency of the `moe-engine` package.
+
+```bash
+.venv/bin/modal run gpu_runs/modal_app.py --stage cpu_rehearsal
+```
+
+| Stage | Hardware | What it runs |
+|---|---|---|
+| `cpu_rehearsal` | CPU only | Differential suite on Gloo and kernel tests (CPU path), in the GPU image |
+| `t4_smoke` | 1× T4 | Kernel tests incl. Triton, `train.py --smoke` on CUDA, router benchmark with an eager PyTorch GPU baseline |
+| `t4x2_nccl` | 2× T4 | Differential suite on NCCL; 4-rank cases skip |
+| `t4x4_nccl` | 4× T4 | Differential suite on NCCL, 2- and 4-rank cases |
+| `h100_triton` | 1× H100 | Kernel tests incl. Triton, router benchmark with the GPU baseline |
+
+Each run writes `results/<stage>-<commit>.json`: commit, whether the
+`moe-engine/` tree had uncommitted changes, GPU type and count, backend,
+torch/CUDA/NCCL/Triton versions, per-step command, exit code, duration and
+output tail, and an estimated cost from the per-second prices dated in
+`modal_app.py`. One node only; nothing here is multi-node.
