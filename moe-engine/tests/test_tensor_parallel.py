@@ -254,11 +254,11 @@ def test_scatter_gather_round_trip_tp1():
 # ---------------------------------------------------------------------------
 
 
-def _tp2_worker(rank: int, world_size: int, result_queue, H: int, F: int, seed: int):
+def _tp2_worker(rank: int, world_size: int, port: int, result_queue, H: int, F: int, seed: int):
     """Worker: builds a 2-rank TP group, runs ColumnParallel→RowParallel,
     and verifies the combined output matches a single-rank nn.Linear reference."""
     os.environ["MASTER_ADDR"] = "127.0.0.1"
-    os.environ["MASTER_PORT"] = "29510"
+    os.environ["MASTER_PORT"] = str(port)
     dist.init_process_group("gloo", rank=rank, world_size=world_size)
 
     torch.manual_seed(seed)
@@ -318,13 +318,14 @@ def test_column_row_parallel_2rank_numerically_correct():
     6. Asserts max absolute difference < 1e-5.
     """
     H, F, seed = 64, 128, 7
+    port = _free_port_tp()
     ctx = mp.get_context("spawn")
     q = ctx.Queue()
     procs = []
     for rank in range(2):
         p = ctx.Process(
             target=_tp2_worker,
-            args=(rank, 2, q, H, F, seed),
+            args=(rank, 2, port, q, H, F, seed),
         )
         p.start()
         procs.append(p)

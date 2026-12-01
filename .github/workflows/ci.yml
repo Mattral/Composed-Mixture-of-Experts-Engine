@@ -7,6 +7,7 @@
 #   lint          every push + PR          ruff + mypy
 #   test-cpu      every push + PR          Tier-0: 417 passed, 3 skipped, 17 deselected, 1 xfailed
 #   test-differential every push + PR      243 passed (not part of test-cpu)
+#   test-multiprocess every push + PR      the multi-process tests test-cpu deselects
 #   test-config   every push + PR          38 passed (also included in test-cpu)
 #   benchmark     every push + PR          CPU benchmark + conservation
 #   docker        workflow_dispatch only   Docker CPU-stage build + smoke
@@ -190,6 +191,61 @@ jobs:
         if: always()
         with:
           name: test-results-differential-${{ github.run_id }}
+          path: moe-engine/test-results/
+          retention-days: 7
+
+# ---------------------------------------------------------------------------
+# Job: test-multiprocess  (every push + PR)
+#
+# The tests that test-cpu deselects with its name filter
+# (2rank / multiprocess / distributed_invariants): 2-rank TP, SP and EP
+# layer tests and 2- and 3-stage pipeline parallelism, each spawning real
+# processes over Gloo on CPU. Same file set and marker as test-cpu with the
+# -k filter inverted, so every cpu-marked test outside the differential
+# files runs in exactly one of the two jobs. pytest exits non-zero if the
+# filter selects nothing.
+# ---------------------------------------------------------------------------
+  test-multiprocess:
+    name: "Multi-process tests (TP/SP/EP/PP, Gloo, CPU)"
+    runs-on: ubuntu-22.04
+    needs: lint
+    timeout-minutes: 20
+    env:
+      GLOO_SOCKET_IFNAME: lo
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+          python -c "import torch; print('torch', torch.__version__)"
+
+      - name: Run multi-process suite
+        run: |
+          pytest tests/ \
+            --ignore=tests/test_chaos.py \
+            --ignore=tests/test_smoke_e2e.py \
+            --ignore=tests/test_differential.py \
+            --ignore=tests/test_comm_ops.py \
+            --ignore=tests/test_grad_sync.py \
+            --ignore=tests/test_train_step.py \
+            -m cpu \
+            -k "2rank or multiprocess or distributed_invariants" \
+            -v -rxXfE --tb=short --timeout=300 --durations=0 \
+            --junitxml=test-results/junit-multiprocess.xml
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-multiprocess-${{ github.run_id }}
           path: moe-engine/test-results/
           retention-days: 7
 
