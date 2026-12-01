@@ -4,11 +4,13 @@
 #
 # Job tiers and when they run:
 #
-#   lint          every push + PR          ruff + mypy
-#   test-cpu      every push + PR          Tier-0: 417 passed, 3 skipped, 17 deselected, 1 xfailed
-#   test-differential every push + PR      243 passed (not part of test-cpu)
+#   lint          every push + PR          ruff + mypy + generated-docs check
+#   test-cpu      every push + PR          Tier-0 single-process CPU suite
+#   test-differential every push + PR      multi-process differential suite
 #   test-multiprocess every push + PR      the multi-process tests test-cpu deselects
-#   test-config   every push + PR          38 passed (also included in test-cpu)
+#   test-config   every push + PR          config tests (also included in test-cpu)
+#
+# Current counts per job: docs/status.md (generated from docs/evidence/evidence.json).
 #   benchmark     every push + PR          CPU benchmark + conservation
 #   docker        workflow_dispatch only   Docker CPU-stage build + smoke
 #   test-gpu      workflow_dispatch only   Tier-1 Triton kernel tests
@@ -95,6 +97,9 @@ jobs:
       - name: mypy (non-blocking)
         run: mypy pkg/ --ignore-missing-imports --no-error-summary
         continue-on-error: true
+
+      - name: Generated docs are up to date (status counts, figures)
+        run: python ../docs/figures/make_figures.py --check
 
 # ---------------------------------------------------------------------------
 # Job: test-cpu  (every push + PR — the gate that must always be green)
