@@ -35,6 +35,8 @@ x-moe-base: &moe-base
     - TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC=30
     - NCCL_DEBUG=WARN
     - PYTHONUNBUFFERED=1
+    # Fresh rendezvous store per restart; see scripts/launch.sh.
+    - TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1
   volumes:
     - ./../../:/workspace/moe-engine:ro
     - moe_checkpoints:/mnt/ckpts

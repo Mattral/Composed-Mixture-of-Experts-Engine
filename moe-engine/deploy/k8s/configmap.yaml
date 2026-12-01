@@ -11,3 +11,5 @@ data:
   TORCH_NCCL_TRACE_BUFFER_SIZE: "1048576"
   NCCL_DEBUG: "WARN"
   RDZV_BACKEND: "c10d"
+  # Fresh rendezvous store per torchrun restart; see scripts/launch.sh.
+  TORCH_DISABLE_SHARE_RDZV_TCP_STORE: "1"

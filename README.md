@@ -101,8 +101,10 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 - Pipeline parallelism is tested with DP (dp=2 × pp=2), not with EP or TP,
   and `train.py` does not use it.
 - The CUDA-stream overlap in `expert_parallel.py` has never run with ep > 1.
-- Chaos A (node kill) recovered in about 17 of 20 recorded runs. The failures
-  are attributed to a Gloo race but not root-caused.
+- Chaos A (node kill), measured 2026-12-01 on CPU/Gloo (WSL2, torch 2.14.1):
+  2/20 runs recovered with torchrun's shared rendezvous store, 20/20 with a
+  fresh store per restart, which the harness and launchers now set. Not run
+  on NCCL or with `train.py`. Detail: [`docs/status.md`](docs/status.md#chaos-scenario-a).
 - `configs/default.yaml` (H=4096, E=64, dp=8, ep=8) and `large_scale.yaml`
   (E=256) are validated as configs and have not been run at that size.
 - Claims marked not yet validated: about 2.7× lower memory traffic for the

@@ -208,14 +208,16 @@ and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 |---|---|---|
 | Multi-process pipeline parallelism (`run_1f1b_distributed`, F16) | **P0** | ✅ Fixed 2026-11-23; see below |
 | CI job for the multi-process tests the Tier-0 name filter deselects | **P0** | ✅ `test-multiprocess` push job, 2026-12-01; see below |
-| Pipeline parallelism combined with DP/EP/TP, and with `train.py` | P1 | ⚠️ DP done: dp=2 × pp=2 matches a dense reference (push CI). EP, TP and `train.py` ❌ |
-| Fix Chaos Scenario A (Gloo → NCCL in chaos harness) | P0 | ❌ Needs GPU |
+| Pipeline parallelism combined with DP | P1 | ✅ dp=2 × pp=2 matches a dense reference (push CI) |
+| Pipeline parallelism combined with EP or TP | P1 | ❌ Not done |
+| Pipeline parallelism in `train.py` | P1 | ❌ Not done |
+| Chaos Scenario A recovery | P0 | ✅ CPU/Gloo: 20/20 with a fresh rendezvous store per restart, 2/20 without (2026-12-01; `docs/status.md`). The cause was stale keys in torchrun's shared store, not Gloo. NCCL ❌ not run |
 | Real 8-GPU+ benchmark data + MFU validation | P0 | ⚠️ Two single-GPU architectures validated (T4 June 2026, A100 July 2026 — see ADR-005); multi-GPU and multi-node data ❌, needs 2+ GPUs in one job |
 | GPU/NCCL run of the EP/TP/SP/FSDP2 paths and the CUDA-stream overlap | P0 | ❌ Needs GPU |
 | Nsight/CUPTI roofline integration | P1 | ❌ Needs GPU |
 | Expert capacity overflow **re-routing** (vs. dropping) | P1 | ❌ Dropping done (v0.3.3); re-routing to next-best expert needs real EP bandwidth data to tune |
 | Non-divisible sequence length in SP | P1 | ✅ ADR-007 |
-| Pipeline PP → end-to-end chaos scenarios | P1 | ❌ |
+| Pipeline parallelism in chaos scenarios | P1 | ❌ Not done |
 | Console-script entry point for the Typer CLI (`moe`) | P2 | ✅ `moe = pkg.cli:main`; editable install from a checkout only; `test-cpu` runs it |
 | Direct CUDA-to-NVMe checkpoint streaming | P2 | ❌ |
 | Kubernetes operator (auto-scaling) | P2 | ❌ |
@@ -280,6 +282,25 @@ as failing. ADRs are not edited; this section is the current status.
 
 ---
 
+### Known issue, not exercised: process-group fallback in `mesh.py`
+
+`tp_process_group` and `pp_process_group` use the DeviceMesh group when the
+topology has a mesh, which `build_topology` always builds for more than one
+rank. Without a mesh they fall back to `dist.new_group`, and that path has two
+defects. No test or code path reaches it today.
+
+- The `pp_process_group` cache key, `(dp_rank * ep_size + ep_rank, pp_size)`,
+  leaves out `tp_rank`, so two topologies that differ only in TP rank map to
+  the same cached group.
+- Each rank calls `dist.new_group` only for its own group. PyTorch requires
+  every rank to create every group, in the same order, so with more than one
+  group per dimension the fallback can hang or pair the wrong ranks. The TP
+  fallback also asserts `world_size == dp × tp × ep`, which is false when
+  pp > 1.
+
+The fix is to create all groups of a dimension on every rank, or to drop the
+fallback and require a mesh.
+
 ## Status Summary (2026-12-01)
 
 Test counts per job: [`docs/status.md`](docs/status.md).
@@ -301,8 +322,8 @@ Test counts per job: [`docs/status.md`](docs/status.md).
 - `test_smoke_e2e.py` (3 passed), including the S3 tier under moto
 - Chaos Scenario B: recorded 10/10 (`RESULTS.md`), and 10/10 again on
   2026-11-23 on a laptop CPU; the `chaos-b` job has no recorded run
-- Chaos Scenario A: recorded ~17/20, failures attributed to a Gloo race in
-  containers
+- Chaos Scenario A: 2/20 with torchrun's shared rendezvous store, 20/20 with a
+  fresh store per restart (2026-12-01, CPU/Gloo; `docs/status.md`)
 
 **Single T4 GPU** (June 2026, Google Colab):
 - Triton kernel compiles and runs at H ∈ {256, 512, 1024, 2048}, E ∈ {16, 32, 64}

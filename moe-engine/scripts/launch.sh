@@ -62,6 +62,11 @@ if [[ -n "${PROMETHEUS_PORT:-}" ]]; then
   EXTRA_ARGS+=("--prometheus-port" "${PROMETHEUS_PORT}")
 fi
 
+# Each restart gets a fresh rendezvous store. With torchrun's default shared
+# store, workers of a restarted generation can read the previous generation's
+# process-group keys and block forming the group (Chaos A, docs/status.md).
+export TORCH_DISABLE_SHARE_RDZV_TCP_STORE="${TORCH_DISABLE_SHARE_RDZV_TCP_STORE:-1}"
+
 exec torchrun \
   --nnodes="${NUM_NODES}" \
   --nproc_per_node="${GPUS_PER_NODE}" \

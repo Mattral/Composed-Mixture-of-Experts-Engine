@@ -236,6 +236,90 @@ def render_status(ev: dict, current: str) -> str:
     return head + render_counts(ev) + tail
 
 
+CHAOS = ROOT / "docs" / "evidence" / "chaos_a.json"
+CHAOS_SVG = ROOT / "docs" / "figures" / "chaos_a.svg"
+
+
+def wilson(k: int, n: int, z: float = 1.959964) -> tuple:
+    """Wilson score interval for k passes out of n runs."""
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    den = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / den
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / den
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def render_chaos_svg(data: dict) -> str:
+    rows = data["series"]
+    x0, x1 = 350, 680
+    row_h, top = 46, 84
+    h = top + row_h * len(rows) + 62
+
+    def xp(f: float) -> float:
+        return round(x0 + f * (x1 - x0), 1)
+
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" '
+        f'height="{h}" role="img" aria-labelledby="t d">',
+        '<title id="t">Chaos scenario A recovery rate</title>',
+        '<desc id="d">Passes out of N runs with Wilson 95% intervals, from '
+        "docs/evidence/chaos_a.json.</desc>",
+        "<style>",
+        ".bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}"
+        ".ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}",
+        "@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}"
+        ".t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.ci{stroke:#3987e5}.pt{fill:#3987e5}"
+        ".ring{stroke:#1a1a19}}",
+        "text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}",
+        "</style>",
+        f'<rect class="bg" width="{W}" height="{h}" rx="6"/>',
+        '<text class="t1" x="16" y="26" font-size="16" font-weight="600">'
+        "Chaos scenario A: runs that recovered and finished</text>",
+        f'<text class="t2" x="16" y="45" font-size="12">{escape(data["scenario"])}. '
+        "Dot: passes/N. Bar: Wilson 95% interval.</text>",
+    ]
+    for f in (0.0, 0.25, 0.5, 0.75, 1.0):
+        out.append(
+            f'<line class="grid" x1="{xp(f)}" x2="{xp(f)}" y1="{top - 10}" '
+            f'y2="{top + row_h * len(rows)}"/>'
+        )
+        out.append(
+            f'<text class="t2" x="{xp(f)}" y="{top + row_h * len(rows) + 16}" font-size="11" '
+            f'text-anchor="middle">{int(f * 100)}%</text>'
+        )
+    for i, r in enumerate(rows):
+        k = sum(1 for o in r["outcomes"] if o == "pass")
+        n = len(r["outcomes"])
+        lo, hi = wilson(k, n)
+        cy = top + i * row_h + row_h / 2
+        out.append(
+            f'<text class="t1" x="16" y="{cy - 2}" font-size="13">{escape(r["label"])}</text>'
+        )
+        out.append(
+            f'<text class="t2" x="16" y="{cy + 14}" font-size="11">{escape(r["sublabel"])}</text>'
+        )
+        out.append(f'<line class="ci" x1="{xp(lo)}" x2="{xp(hi)}" y1="{cy}" y2="{cy}"/>')
+        for e in (lo, hi):
+            out.append(f'<line class="ci" x1="{xp(e)}" x2="{xp(e)}" y1="{cy - 5}" y2="{cy + 5}"/>')
+        out.append(f'<circle class="pt ring" cx="{xp(k / n)}" cy="{cy}" r="5"/>')
+        out.append(
+            f'<text class="t1" x="{W - 16}" y="{cy - 2}" font-size="12" text-anchor="end">'
+            f"{k}/{n}</text>"
+        )
+        out.append(
+            f'<text class="t2" x="{W - 16}" y="{cy + 14}" font-size="11" text-anchor="end">'
+            f"{lo * 100:.0f}–{hi * 100:.0f}%</text>"
+        )
+    out.append(
+        f'<text class="t2" x="16" y="{h - 14}" font-size="11">Source: docs/evidence/chaos_a.json '
+        "(one outcome per run; raw logs are not committed)</text>"
+    )
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="fail if outputs are stale")
@@ -244,6 +328,11 @@ def main() -> int:
     targets = {
         SVG_OUT: render_svg(ev),
         ROUTER_SVG: render_router_svg(),
+        **(
+            {CHAOS_SVG: render_chaos_svg(json.loads(CHAOS.read_text(encoding="utf-8")))}
+            if CHAOS.exists()
+            else {}
+        ),
         STATUS_MD: render_status(ev, STATUS_MD.read_text(encoding="utf-8")),
     }
     stale = [p for p, text in targets.items() if not p.exists() or p.read_text("utf-8") != text]

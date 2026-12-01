@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 238" width="760" height="238" role="img" aria-labelledby="t d">
+<title id="t">Chaos scenario A recovery rate</title>
+<desc id="d">Passes out of N runs with Wilson 95% intervals, from docs/evidence/chaos_a.json.</desc>
+<style>
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}.ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.ci{stroke:#3987e5}.pt{fill:#3987e5}.ring{stroke:#1a1a19}}
+text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+</style>
+<rect class="bg" width="760" height="238" rx="6"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">Chaos scenario A: runs that recovered and finished</text>
+<text class="t2" x="16" y="45" font-size="12">torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2. Dot: passes/N. Bar: Wilson 95% interval.</text>
+<line class="grid" x1="350.0" x2="350.0" y1="74" y2="176"/>
+<text class="t2" x="350.0" y="192" font-size="11" text-anchor="middle">0%</text>
+<line class="grid" x1="432.5" x2="432.5" y1="74" y2="176"/>
+<text class="t2" x="432.5" y="192" font-size="11" text-anchor="middle">25%</text>
+<line class="grid" x1="515.0" x2="515.0" y1="74" y2="176"/>
+<text class="t2" x="515.0" y="192" font-size="11" text-anchor="middle">50%</text>
+<line class="grid" x1="597.5" x2="597.5" y1="74" y2="176"/>
+<text class="t2" x="597.5" y="192" font-size="11" text-anchor="middle">75%</text>
+<line class="grid" x1="680.0" x2="680.0" y1="74" y2="176"/>
+<text class="t2" x="680.0" y="192" font-size="11" text-anchor="middle">100%</text>
+<text class="t1" x="16" y="105.0" font-size="13">Shared rendezvous store (torchrun default)</text>
+<text class="t2" x="16" y="121.0" font-size="11">2026-12-01, commit ad81c23, WSL2, torch 2.14.1+cpu</text>
+<line class="ci" x1="359.2" x2="449.3" y1="107.0" y2="107.0"/>
+<line class="ci" x1="359.2" x2="359.2" y1="102.0" y2="112.0"/>
+<line class="ci" x1="449.3" x2="449.3" y1="102.0" y2="112.0"/>
+<circle class="pt ring" cx="383.0" cy="107.0" r="5"/>
+<text class="t1" x="744" y="105.0" font-size="12" text-anchor="end">2/20</text>
+<text class="t2" x="744" y="121.0" font-size="11" text-anchor="end">3–30%</text>
+<text class="t1" x="16" y="151.0" font-size="13">Fresh store per restart</text>
+<text class="t2" x="16" y="167.0" font-size="11">2026-12-01, same, TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1</text>
+<line class="ci" x1="626.8" x2="680.0" y1="153.0" y2="153.0"/>
+<line class="ci" x1="626.8" x2="626.8" y1="148.0" y2="158.0"/>
+<line class="ci" x1="680.0" x2="680.0" y1="148.0" y2="158.0"/>
+<circle class="pt ring" cx="680.0" cy="153.0" r="5"/>
+<text class="t1" x="744" y="151.0" font-size="12" text-anchor="end">20/20</text>
+<text class="t2" x="744" y="167.0" font-size="11" text-anchor="end">84–100%</text>
+<text class="t2" x="16" y="224" font-size="11">Source: docs/evidence/chaos_a.json (one outcome per run; raw logs are not committed)</text>
+</svg>

@@ -1,0 +1,72 @@
+{
+ "_comment": "One outcome per run, in run order. Rendered by docs/figures/make_figures.py. Raw logs are not committed.",
+ "scenario": "torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2",
+ "test": "moe-engine/tests/test_chaos.py::test_chaos_scenario_a_sudden_node_failure (240 s timeout per run)",
+ "historical": "RESULTS.md records ~17/20 from a June 2026 manual run on an i9 workstation. The torch version and exact count were not recorded, so it is not charted.",
+ "series": [
+  {
+   "label": "Shared rendezvous store (torchrun default)",
+   "sublabel": "2026-12-01, commit ad81c23, WSL2, torch 2.14.1+cpu",
+   "date": "2026-12-01",
+   "commit": "ad81c23",
+   "environment": "WSL2 Ubuntu 24.04 on an i9-9900 (16 threads), Python 3.12.3, torch 2.14.1+cpu, Gloo over loopback (GLOO_SOCKET_IFNAME=lo), CHAOS_FAULT_TOLERANT=1, OMP_NUM_THREADS=1",
+   "setting": "TORCH_DISABLE_SHARE_RDZV_TCP_STORE unset",
+   "machine_load": "No other heavy work on the machine during the runs (05:25-06:39 UTC); only file edits and a Modal client waiting on a remote job.",
+   "failure_signature": "All failures in generation 1 (after the restart) while forming the process group. 17/18: some ranks fail init_process_group with 'Connection refused' to a dead generation-0 peer address and retry under the next group name while the others stay in attempt 1. 1/18: all four ranks block in attempt 1 with no error until the test timeout.",
+   "outcomes": [
+    "fail",
+    "pass",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "pass",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  {
+   "label": "Fresh store per restart",
+   "sublabel": "2026-12-01, same, TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1",
+   "date": "2026-12-01",
+   "commit": "ad81c23",
+   "environment": "WSL2 Ubuntu 24.04 on an i9-9900 (16 threads), Python 3.12.3, torch 2.14.1+cpu, Gloo over loopback (GLOO_SOCKET_IFNAME=lo), CHAOS_FAULT_TOLERANT=1, OMP_NUM_THREADS=1",
+   "setting": "TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1",
+   "machine_load": "Ran 06:39-06:45 UTC while a Modal client waited on a remote image build; no other local work.",
+   "failure_signature": "None. No init_process_group retry in any run.",
+   "outcomes": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ]
+  }
+ ]
+}

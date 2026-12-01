@@ -219,21 +219,24 @@ GLOO_SOCKET_IFNAME=lo pytest tests/test_chaos.py -v -k "scenario_b" -m chaos
 
 ### Scenario A: Node Kill + Recovery
 
-SIGKILL sent to one rank. The recorded result is ~17 of 20 runs resuming. Failures are attributed to a Gloo `connectFullMesh` race in containerised environments. This job does not run on push CI.
+Measured 2026-12-01 on CPU/Gloo (WSL2 Ubuntu 24.04, torch 2.14.1+cpu):
+2/20 runs recovered with torchrun's default shared rendezvous store and 20/20
+with `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`, which the harness now sets. The
+cause, per-run outcomes and the chart are in
+[`docs/status.md`](docs/status.md#chaos-scenario-a). Not run on NCCL.
 
 ```bash
 CHAOS_FAULT_TOLERANT=1 GLOO_SOCKET_IFNAME=lo \
   pytest tests/test_chaos.py -v -k "scenario_a" -m chaos --count=20
+# add TORCH_DISABLE_SHARE_RDZV_TCP_STORE=0 to reproduce the failure
 ```
 
-| Scenario | Runs | Passed | **Pass Rate** | Status |
-|----------|-----:|-------:|--------------:|--------|
-| A (node kill) | 20 | ~17 | **~17/20** | Failures attributed to a Gloo race in containers. Not a push CI job. |
-
-**Attributed cause:** Failures are attributed to `connectFullMesh` in the Gloo
-CPU backend racing with socket cleanup after SIGKILL. The recorded result is
-~17 of 20 runs. A switch to NCCL (GPU-only) is planned for v0.4. Do not treat
-Scenario A failures as regressions until that migration is complete.
+**Historical record (June 2026, i9 workstation):** ~17 of 20 runs resumed.
+Failures were attributed to a Gloo `connectFullMesh` race in containers, and
+a switch to NCCL was planned as the fix. The torch version and exact count
+were not recorded. The December 2026 runs show the same `connectFullMesh`
+error comes from stale keys in the shared rendezvous store, which NCCL would
+read in the same way.
 
 ---
 

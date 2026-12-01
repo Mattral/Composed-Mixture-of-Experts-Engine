@@ -58,8 +58,36 @@ recorded run.
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | Manual | [`RESULTS.md`](../RESULTS.md): 10/10 | `chaos-b` job has no recorded run |
-| Chaos A (node kill) | ⚠️ Manual | [`RESULTS.md`](../RESULTS.md): ~17/20 | Failures attributed to a Gloo race; not root-caused |
+| Chaos A (node kill) | ✅ Manual, CPU/Gloo | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store | Not in CI; not run on NCCL or with `train.py` |
 | Multi-GPU, NCCL, multi-node | ❌ | None | |
+
+## Chaos scenario A
+
+![Chaos scenario A](figures/chaos_a.svg)
+
+`torchrun` starts 4 CPU ranks; rank 2 sends itself SIGKILL at step 3; the
+agent restarts the group (`--max-restarts=2`), which resumes from the sharded
+snapshot and must finish with exact token counts and bit-identical weights.
+Per-run outcomes: [`evidence/chaos_a.json`](evidence/chaos_a.json).
+Environment: WSL2 Ubuntu 24.04, i9-9900, Python 3.12.3, torch 2.14.1+cpu,
+Gloo on loopback, 2026-12-01, commit `ad81c23`.
+
+- **With torchrun's shared rendezvous store (its default): 2/20.** Every
+  failure happened after the restart, while the new workers formed their
+  process group. torchrun keeps one TCP store across restarts, and the
+  process-group keys are not namespaced per restart, so new workers can read
+  the dead workers' peer addresses. In 17 of 18 failures some ranks got
+  `Connection refused`, retried under a new group name and never met the
+  ranks still waiting in their first attempt. In the other one all four ranks
+  blocked in their first attempt with no error.
+- **With `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`: 20/20,** with no retry in any
+  run. The chaos harness, `scripts/launch.sh`, the docker-compose file and
+  the Kubernetes config map now set it.
+- `train.py` initialises its process group the same way, so the shipped
+  launchers carry the setting, but no chaos scenario restarts `train.py`.
+- `RESULTS.md` records ~17/20 from a June 2026 run on an i9 workstation.
+  Its torch version and exact count were not recorded, so it is kept as a
+  historical figure and not charted.
 
 ## Running each job locally
 

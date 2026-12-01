@@ -76,7 +76,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <circle class="m-none" cx="188" cy="400.0" r="5.25"/>
 <text class="t2" x="200" y="404.0" font-size="12">not run</text>
 <circle class="m-manual-ring" cx="335" cy="400.0" r="5.25"/><path class="m-manual" d="M335 394.0A6 6 0 0 0 335 406.0Z"/>
-<text class="t1" x="347" y="404.0" font-size="12">~17/20</text>
+<text class="t1" x="347" y="404.0" font-size="12">2/20 → 20/20 fixed</text>
 <circle class="m-none" cx="629" cy="400.0" r="5.25"/>
 <text class="t2" x="641" y="404.0" font-size="12">not run</text>
 <line class="grid" x1="16" x2="744" y1="416" y2="416"/>

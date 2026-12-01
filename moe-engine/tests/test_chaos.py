@@ -133,6 +133,13 @@ def _torchrun_session(
     full_env.setdefault("MKL_NUM_THREADS", "1")
     full_env.setdefault("TORCHELASTIC_RUN_ID", f"chaos-{int(time.time())}")
     full_env.setdefault("TORCHELASTIC_USE_AGENT_STORE", "0")
+    # torchrun shares one rendezvous TCP store across restarts by default, and
+    # process-group keys are not namespaced per restart. Workers of the
+    # restarted generation then read the dead generation's peer addresses,
+    # fail with "Connection refused", and block forming the group. Measured
+    # on CPU/Gloo, 2026-12-01: 2/20 runs passed with sharing, 20/20 without
+    # (docs/evidence/chaos_a.json). Set to 0 to reproduce the failure.
+    full_env.setdefault("TORCH_DISABLE_SHARE_RDZV_TCP_STORE", "1")
     # Make sure the worker can `import pkg.*`.
     pp = full_env.get("PYTHONPATH", "")
     full_env["PYTHONPATH"] = str(ROOT) + (os.pathsep + pp if pp else "")
