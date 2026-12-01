@@ -1,0 +1,57 @@
+{
+ "stage": "t4x2_nccl",
+ "status": "ok",
+ "commit": "865b322",
+ "tree_dirty": false,
+ "started_utc": "2026-12-01T07:36:55+00:00",
+ "elapsed_s": 539.3,
+ "gpu_spec": "T4:2",
+ "gpu_count": 2,
+ "backend": "nccl",
+ "cpu_cores": 8.0,
+ "memory_gib": 32,
+ "timeout_s": 1800,
+ "modal_app_id": "ap-UH12tYaOnD461NeFZsBuab",
+ "cost_estimate_usd": 0.2717,
+ "price_date": "2026-12-01",
+ "result": {
+  "env": {
+   "python": "3.12.10",
+   "torch": "2.14.1+cu126",
+   "cuda_runtime": "12.6",
+   "cuda_available": true,
+   "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+   ],
+   "capability": [
+    "7.5",
+    "7.5"
+   ],
+   "triton": "3.8.0",
+   "nccl": "2.29.3",
+   "nvidia_smi": [
+    "Tesla T4, 620.70.06, 15360 MiB",
+    "Tesla T4, 620.70.06, 15360 MiB"
+   ]
+  },
+  "steps": [
+   {
+    "cmd": "python -m pytest tests/test_differential.py tests/test_comm_ops.py tests/test_grad_sync.py tests/test_train_step.py --maxfail=10 --timeout=60 -p no:cacheprovider -o addopts= -q -rfEsxX",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN"
+    },
+    "rc": 1,
+    "seconds": 531.8,
+    "tail": " _fsdp_moe_worker\n    sum(\n  File \"tests/test_grad_sync.py\", line 235, in <genexpr>\n    (dense_moe(x, gate_w, ref_experts, 1) * c).sum() for x, c in map(batch, range(ws))\n                                                                 ^^^^^^^^^^^^^^^^^^^^^\n  File \"tests/test_grad_sync.py\", line 228, in batch\n    x = torch.randn(N, H, generator=g)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cuda' device type for generator but found 'cpu'\n\nrank 1: raised\nTraceback (most recent call last):\n  File \"tests/_differential.py\", line 317, in _entry\n    result = {\"rank\": rank, \"error\": None, \"checks\": worker(rank, world_size, cfg)}\n                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tests/test_grad_sync.py\", line 234, in _fsdp_moe_worker\n    sum(\n  File \"tests/test_grad_sync.py\", line 235, in <genexpr>\n    (dense_moe(x, gate_w, ref_experts, 1) * c).sum() for x, c in map(batch, range(ws))\n                                                                 ^^^^^^^^^^^^^^^^^^^^^\n  File \"tests/test_grad_sync.py\", line 228, in batch\n    x = torch.randn(N, H, generator=g)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cuda' device type for generator but found 'cpu'\n\n__________________ test_tp2_train_step_matches_dense[clipped] __________________\nrank 0: raised\nTraceback (most recent call last):\n  File \"tests/_differential.py\", line 317, in _entry\n    result = {\"rank\": rank, \"error\": None, \"checks\": worker(rank, world_size, cfg)}\n                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tests/test_train_step.py\", line 122, in _step_worker\n    batches = [micro_batch(7, 0, a, topo, 2, m.sequence_length, V) for a in range(G)]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"train.py\", line 137, in micro_batch\n    ids = torch.randint(0, vocab, (batch, seq), generator=g)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cuda' device type for generator but found 'cpu'\n\nrank 1: raised\nTraceback (most recent call last):\n  File \"tests/_differential.py\", line 317, in _entry\n    result = {\"rank\": rank, \"error\": None, \"checks\": worker(rank, world_size, cfg)}\n                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tests/test_train_step.py\", line 122, in _step_worker\n    batches = [micro_batch(7, 0, a, topo, 2, m.sequence_length, V) for a in range(G)]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"train.py\", line 137, in micro_batch\n    ids = torch.randint(0, vocab, (batch, seq), generator=g)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cuda' device type for generator but found 'cpu'\n\n----------------------------- Captured stdout call -----------------------------\nNCCL version 2.29.3+cuda12.9\n_________________ test_tp2_train_step_matches_dense[unclipped] _________________\nrank 0: raised\nTraceback (most recent call last):\n  File \"tests/_differential.py\", line 317, in _entry\n    result = {\"rank\": rank, \"error\": None, \"checks\": worker(rank, world_size, cfg)}\n                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tests/test_train_step.py\", line 122, in _step_worker\n    batches = [micro_batch(7, 0, a, topo, 2, m.sequence_length, V) for a in range(G)]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"train.py\", line 137, in micro_batch\n    ids = torch.randint(0, vocab, (batch, seq), generator=g)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cuda' device type for generator but found 'cpu'\n\nrank 1: raised\nTraceback (most recent call last):\n  File \"tests/_differential.py\", line 317, in _entry\n    result = {\"rank\": rank, \"error\": None, \"checks\": worker(rank, world_size, cfg)}\n                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"tests/test_train_step.py\", line 122, in _step_worker\n    batches = [micro_batch(7, 0, a, topo, 2, m.sequence_length, V) for a in range(G)]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"train.py\", line 137, in micro_batch\n    ids = torch.randint(0, vocab, (batch, seq), generator=g)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'cuda' device type for generator but found 'cpu'\n\n----------------------------- Captured stdout call -----------------------------\nNCCL version 2.29.3+cuda12.9\n=========================== short test summary info ============================\nFAILED tests/test_grad_sync.py::test_fsdp2_moe_grads_correct_when_ranks_use_different_experts\nFAILED tests/test_train_step.py::test_tp2_train_step_matches_dense[clipped]\nFAILED tests/test_train_step.py::test_tp2_train_step_matches_dense[unclipped]\nSKIPPED [90] tests/_differential.py:337: needs 4 GPUs, 2 visible\n3 failed, 150 passed, 90 skipped in 527.31s (0:08:47)\n",
+    "failure_lines": [
+     "FAILED tests/test_grad_sync.py::test_fsdp2_moe_grads_correct_when_ranks_use_different_experts",
+     "FAILED tests/test_train_step.py::test_tp2_train_step_matches_dense[clipped]",
+     "FAILED tests/test_train_step.py::test_tp2_train_step_matches_dense[unclipped]"
+    ],
+    "summary": "3 failed, 150 passed, 90 skipped in 527.31s (0:08:47)"
+   }
+  ]
+ }
+}
