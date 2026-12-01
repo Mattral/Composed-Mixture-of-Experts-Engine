@@ -1,8 +1,8 @@
 # moe-engine Roadmap
 
-**Last Updated:** 2026-11-24  
+**Last Updated:** 2026-12-01  
 **Version:** v0.3.4 (2026-11-24)  
-**Status:** P0, P1 and the CPU-doable part of P2.2 are complete. The October 2026 correctness work (M0–M2, ADR-010, ADR-011) is in v0.3.3. Multi-process pipeline parallelism was fixed in v0.3.4 (F16; its tests run outside CI). Remaining P2 items require GPU cluster access.
+**Status:** P0, P1 and the CPU-doable part of P2.2 are complete. The October 2026 correctness work (M0–M2, ADR-010, ADR-011) is in v0.3.3. Multi-process pipeline parallelism was fixed in v0.3.4 (F16). Since 2026-12-01 the multi-process tests the Tier-0 filter deselects run in the `test-multiprocess` push CI job. Remaining P2 items require GPU cluster access. Current test counts: [`docs/status.md`](docs/status.md).
 
 ## Legend
 - ✅ Complete; where it is tested is in the row or in the README status table
@@ -10,7 +10,7 @@
 - ❌ Not started
 - 🔜 In progress
 
-Push CI runs lint, the Tier-0 CPU suite, the multi-process differential suite (CPU/Gloo), the config tests and the CPU benchmark. The GPU, Docker and Chaos B jobs are `workflow_dispatch` only and have no recorded run in this repository's Actions history. mypy is `continue-on-error` and reports type errors.
+Push CI runs lint, the Tier-0 CPU suite, the multi-process tests Tier-0 deselects, the multi-process differential suite (CPU/Gloo), the config tests and the CPU benchmark. The GPU, Docker and Chaos B jobs are `workflow_dispatch` only and have no recorded run in this repository's Actions history. mypy is `continue-on-error` and reports type errors.
 
 ---
 
@@ -38,8 +38,8 @@ Key fixes in v0.2.x:
 | Item | Status | Notes |
 |---|---|---|
 | PP `dist.send`/`recv` inter-stage wiring | ✅ | `run_1f1b_distributed`: Gloo send/recv; activation tagging; 3-phase 1F1B. Did not run correctly across processes until the F16 fix on 2026-11-23 |
-| PP 2-rank `mp.spawn` tests | ✅ | Pass since the F16 fix, plus 2- and 3-stage gradient tests vs a dense reference. Not in any CI job; see "Multi-process tests outside push CI" |
-| SP `next_weight` fusion | ✅ | Zero collectives for a replicated weight (ADR-007, August 2026). The v0.3 description, "halves collectives", was replaced by ADR-007, which removed an incorrect `all_reduce` and fixed `gather_from_sequence_parallel` for batch size > 1. The `*_2rank` tests pass when run manually; no CI job runs them. SP itself is in the push differential job |
+| PP 2-rank `mp.spawn` tests | ✅ | Pass since the F16 fix, plus 2- and 3-stage and dp=2 × pp=2 gradient tests vs a dense reference. In the `test-multiprocess` push job since 2026-12-01 |
+| SP `next_weight` fusion | ✅ | Zero collectives for a replicated weight (ADR-007, August 2026). The v0.3 description, "halves collectives", was replaced by ADR-007, which removed an incorrect `all_reduce` and fixed `gather_from_sequence_parallel` for batch size > 1. The `*_2rank` tests run in the `test-multiprocess` push job. SP itself is in the push differential job |
 | Comm/compute overlap ratio telemetry | ✅ | `dispatch_ms / expert_compute_ms` in every step record |
 | WandB `WandBSink` + `log_config()` | ✅ | inactive when `WANDB_API_KEY` is absent. A zero-cost claim is not yet validated. |
 | Prometheus `/metrics` (10 gauges) | ✅ | optional, port-configurable |
@@ -80,7 +80,7 @@ This release addressed all P0 and P1 items from MOE instructions v2.1.
 | `test_config.py` | ✅ | 38 tests in the current file; all 38 run inside the Tier-0 job |
 | `test_mock_dist.py` / `mock_dist.py` | ✅ | 17 tests; `MockTopology`, `MockDistEnv` |
 | `test_properties.py` | ✅ | 9 property-based tests (Hypothesis); token conservation, expert ownership, config invariants |
-| **Push CI pytest** | ✅ | Tier-0 and config jobs. Current counts (2026-11-23): Tier-0 417 passed, 3 skipped, 17 deselected, 1 xfailed; differential job 243 passed. The 38 config tests are inside the Tier-0 count. |
+| **Push CI pytest** | ✅ | Tier-0 and config jobs; later also the differential and multi-process jobs. Current counts: [`docs/status.md`](docs/status.md) |
 | Real GPU data in all docs | ✅ | Committed T4 file is `moe-engine/benchmarks/gpu_results_t4.json` → `RESULTS.md`, `BENCHMARKS.md` |
 
 ### P0.3 — Basic DX ✅
@@ -88,7 +88,7 @@ This release addressed all P0 and P1 items from MOE instructions v2.1.
 | Item | Status | Detail |
 |---|---|---|
 | `Makefile` | ✅ | `test-cpu`, `test-gpu`, `smoke`, `benchmark`, `benchmark-gpu`, `validate-config`, `lint`, `chaos-a`, `chaos-b`, `clean` |
-| `scripts/cli.py` (Typer) | ✅ | `train / benchmark / validate / info`, run as `python scripts/cli.py ...`; no `moe` console script is declared |
+| `scripts/cli.py` (Typer) | ✅ | `train / benchmark / validate / info`; installed as the `moe` command since 2026-12-01 (editable install) |
 | `scripts/validate_config.py` | ✅ | Coloured output, exit code 1 on failure |
 | Config error messages | ✅ | Field-level path + actionable description |
 
@@ -185,7 +185,7 @@ gradients were wrong whenever any parallel dimension was > 1. Details are in
 | F14 — global gradient-norm clipping; experts sharded over DP | ✅ | `clip-*` layouts; dp2×ep2 three-step replica test |
 | F18 — seeded, TP-consistent training batches | ✅ | `test_train_step.py` (tp = 2 step vs dense reference) |
 | F27 — remove the unparsable `signal-correctness.yml` | ✅ | Workflow removed |
-| F16 — multi-process pipeline parallelism | ✅ Fixed in v0.3.4 (2026-11-23) | 4 `test_pp_multiprocess_*` tests, run manually; see "Multi-process tests outside push CI" |
+| F16 — multi-process pipeline parallelism | ✅ Fixed in v0.3.4 (2026-11-23) | `test_pp_multiprocess_*` tests, in the `test-multiprocess` push job since 2026-12-01 |
 
 Not verified by any of the above: GPU, NCCL, the CUDA-stream overlap path,
 dp > 2, multi-node.
@@ -196,7 +196,7 @@ dp > 2, multi-node.
 
 Released 2026-11-24 as a tag. `run_1f1b_distributed` works across processes
 (F16): outputs and every stage's gradients match a dense reference at 2 and 3
-stages on CPU/Gloo. Details under "Multi-process tests outside push CI" below
+stages on CPU/Gloo. Details under "Multi-process tests (push CI since 2026-12-01)" below
 and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 2026-11-23 documentation pass.
 
@@ -207,8 +207,8 @@ and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 | Item | Priority | Status |
 |---|---|---|
 | Multi-process pipeline parallelism (`run_1f1b_distributed`, F16) | **P0** | ✅ Fixed 2026-11-23; see below |
-| CI job for the multi-process tests the Tier-0 name filter deselects | **P0** | ❌ 17 tests, run manually only (all pass); see below |
-| Pipeline parallelism combined with DP/EP/TP, and with `train.py` | P1 | ❌ `run_1f1b_distributed` is tested as a standalone pipeline of `nn.Module` stages |
+| CI job for the multi-process tests the Tier-0 name filter deselects | **P0** | ✅ `test-multiprocess` push job, 2026-12-01; see below |
+| Pipeline parallelism combined with DP/EP/TP, and with `train.py` | P1 | ⚠️ DP done: dp=2 × pp=2 matches a dense reference (push CI). EP, TP and `train.py` ❌ |
 | Fix Chaos Scenario A (Gloo → NCCL in chaos harness) | P0 | ❌ Needs GPU |
 | Real 8-GPU+ benchmark data + MFU validation | P0 | ⚠️ Two single-GPU architectures validated (T4 June 2026, A100 July 2026 — see ADR-005); multi-GPU and multi-node data ❌, needs 2+ GPUs in one job |
 | GPU/NCCL run of the EP/TP/SP/FSDP2 paths and the CUDA-stream overlap | P0 | ❌ Needs GPU |
@@ -216,7 +216,7 @@ and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 | Expert capacity overflow **re-routing** (vs. dropping) | P1 | ❌ Dropping done (v0.3.3); re-routing to next-best expert needs real EP bandwidth data to tune |
 | Non-divisible sequence length in SP | P1 | ✅ ADR-007 |
 | Pipeline PP → end-to-end chaos scenarios | P1 | ❌ |
-| Console-script entry point for the Typer CLI (`moe`) | P2 | ❌ `pyproject.toml` declares none; use `python scripts/cli.py` |
+| Console-script entry point for the Typer CLI (`moe`) | P2 | ✅ `moe = pkg.cli:main`; editable install from a checkout only; `test-cpu` runs it |
 | Direct CUDA-to-NVMe checkpoint streaming | P2 | ❌ |
 | Kubernetes operator (auto-scaling) | P2 | ❌ |
 | HuggingFace integration examples | P2 | ❌ |
@@ -224,26 +224,19 @@ and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 
 ---
 
-### Multi-process tests outside push CI (updated 2026-11-23)
+### Multi-process tests (push CI since 2026-12-01)
 
 The Tier-0 job deselects tests whose names match
-`2rank or multiprocess or distributed_invariants` (17 on the current tree).
-The differential job runs other multi-process tests
-(`test_differential.py`, `test_comm_ops.py`, `test_grad_sync.py`,
-`test_train_step.py`) and does not run these 17. No CI job runs them.
-Run them with:
+`2rank or multiprocess or distributed_invariants` (18 on the current tree).
+Until 2026-12-01 no CI job ran them. The `test-multiprocess` job now runs
+exactly that set: the same files and `cpu` marker as Tier-0, name filter
+inverted, CPU/Gloo, torch 2.14.1. The commands are in
+[`docs/status.md`](docs/status.md).
 
-```bash
-cd moe-engine
-GLOO_SOCKET_IFNAME=lo pytest tests/ \
-  --ignore=tests/test_chaos.py --ignore=tests/test_smoke_e2e.py \
-  --ignore=tests/test_differential.py --ignore=tests/test_comm_ops.py \
-  --ignore=tests/test_grad_sync.py --ignore=tests/test_train_step.py \
-  -k "2rank or multiprocess or distributed_invariants" -v
-```
-
-Result on 2026-11-23 (WSL Ubuntu, Python 3.12, CPU torch 2.14.1): 17 passed.
-The four pipeline tests also passed in 5 repeated runs.
+Before the job was trusted, the set was run 10 times locally (WSL Ubuntu,
+Python 3.12, `OMP_NUM_THREADS=1`, 18 passed each time) and the job passed on
+two pushes and on reruns in GitHub Actions. The TP column/row test used the
+fixed port 29510; it now takes a free port like the others.
 
 | Test | File | Status | History |
 |---|---|---|---|
@@ -256,6 +249,7 @@ The four pipeline tests also passed in 5 repeated runs.
 | `test_token_conservation_distributed`, `test_distributed_backward_no_nan` | `test_distributed_invariants.py` | ✅ Pass | Fixed in ADR-009 |
 | `test_pp_multiprocess_2stage_activation_flow`, `test_pp_multiprocess_correct_micro_batch_count` | `test_pipeline_parallel.py` | ✅ Pass | Failed until the F16 fix (2026-11-23) |
 | `test_pp_multiprocess_2stage_grads_match_dense`, `test_pp_multiprocess_3stage_shape_change_grads_match_dense` | `test_pipeline_parallel.py` | ✅ Pass | Added with the F16 fix: outputs and every stage's weight gradients vs a dense reference; the 3-stage case changes the activation width |
+| `test_pp_multiprocess_dp2_pp2_grads_match_dense` | `test_pipeline_parallel.py` | ✅ Pass | Added 2026-12-01: 4 processes on one DeviceMesh; each DP replica pipelines its own micro-batches, stage gradients summed over DP with `sum_over_data_ranks`; fails if the DP sum is removed |
 
 **F16 fix (2026-11-23).** `run_1f1b_distributed` had three defects, each
 enough to stop a multi-process run:
@@ -286,25 +280,24 @@ as failing. ADRs are not edited; this section is the current status.
 
 ---
 
-## Status Summary (2026-11-23)
+## Status Summary (2026-12-01)
+
+Test counts per job: [`docs/status.md`](docs/status.md).
 
 **Push CI (CPU), every push and PR:**
 - Routing invariants (conservation, NaN, bounds, normalisation), router
   numerics vs an fp64 reference, single-process 1F1B scheduling, config
   validation, checkpointing (local and `file://` tiers), telemetry, fault
-  state machine, capacity dropping, router auxiliary losses
-- Tier-0: `417 passed, 3 skipped, 17 deselected, 1 xfailed` (includes the
-  38 config tests)
-- Differential job (multi-process, Gloo): `243 passed`. EP, TP, SP, FSDP2 at
-  dp = 2 and their combinations at 2 and 4 processes match a dense
-  single-device reference for outputs, every gradient and post-step
-  parameters
+  state machine, capacity dropping, router auxiliary losses, the `moe` CLI
+- Multi-process job (Gloo): 2-rank TP, SP and EP layer tests, 2-process
+  invariants, pipeline parallelism at 2 and 3 stages and at dp=2 × pp=2
+- Differential job (Gloo): EP, TP, SP, FSDP2 at dp = 2 and their
+  combinations at 2 and 4 processes match a dense single-device reference
+  for outputs, every gradient and post-step parameters
 - ruff check and `ruff format --check` pass. mypy is `continue-on-error` and
   reports type errors
 
 **Manual runs on CPU (not in any CI job):**
-- All 17 deselected multi-process tests pass, including 2- and 3-stage
-  pipeline parallelism against a dense reference (see above)
 - `test_smoke_e2e.py` (3 passed), including the S3 tier under moto
 - Chaos Scenario B: recorded 10/10 (`RESULTS.md`), and 10/10 again on
   2026-11-23 on a laptop CPU; the `chaos-b` job has no recorded run
@@ -330,7 +323,7 @@ as failing. ADRs are not edited; this section is the current status.
   `moe-engine/benchmarks/gpu_results_a100.json`.
 
 **Not yet verified:**
-- Pipeline parallelism in CI, combined with DP/EP/TP, or inside `train.py`
+- Pipeline parallelism combined with EP or TP, or inside `train.py`
 - Anything on NCCL or with more than one GPU, including the CUDA-stream
   compute/communication overlap
 - End-to-end MFU at 8+ GPUs. The single-GPU notebooks (T4 and A100) exercise

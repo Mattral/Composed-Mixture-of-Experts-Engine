@@ -36,7 +36,7 @@ No GPU. No Docker. No cluster. You're ready to develop.
 
 ## Essential reading (in order)
 
-1. [`README.md`](../moe-engine/README.md) — what is actually built, key results
+1. [`README.md`](../README.md) — what is built, key results; counts in [`status.md`](status.md)
 2. [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) — component map, token lifecycle, design principles
 3. [`docs/LIMITED_HARDWARE_GUIDE.md`](LIMITED_HARDWARE_GUIDE.md) — how to develop without a GPU cluster
 4. [`docs/testing.md`](testing.md) — four-tier test model, markers, fixtures

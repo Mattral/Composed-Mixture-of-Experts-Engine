@@ -331,9 +331,8 @@ python scripts/cli.py validate configs/default.yaml
 python train.py --config configs/smoke.yaml --smoke
 
 # 3. CPU tests. This command matches `make test-cpu` (wider than CI Tier-0).
-#    The CI Tier-0 job also ignores the four differential files and reports
-#    417 passed, 3 skipped, 17 deselected, 1 xfailed.
-#    The differential job reports 243 passed.
+#    The CI Tier-0 job also ignores the four differential files.
+#    Per-job counts: docs/status.md.
 pytest tests/ -m cpu \
   -k "not (2rank or multiprocess or distributed_invariants)" \
   --ignore=tests/test_chaos.py --ignore=tests/test_smoke_e2e.py -v

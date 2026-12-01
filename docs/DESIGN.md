@@ -116,7 +116,8 @@ header tensor sent immediately before the activation, allowing receivers to
 match micro-batches without shared state. The multi-process path did not work
 until the F16 fix (2026-11-23), which also added dtype and shape to the header.
 Since then the `test_pp_multiprocess_*` tests pass, including 2- and 3-stage
-gradient comparisons with a dense reference; no CI job runs them.
+and dp=2 × pp=2 gradient comparisons with a dense reference. They run in the
+`test-multiprocess` push CI job.
 
 The single-process `run_1f1b` fast-path is preserved for tests and smoke runs.
 

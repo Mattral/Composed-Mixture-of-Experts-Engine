@@ -1,7 +1,7 @@
 # Testing Guide
 
 **Version:** v0.3.4  
-**Last updated:** July 2026
+**Last updated:** 2026-12-01
 
 ---
 
@@ -9,8 +9,9 @@
 
 Tests are written for reality: most contributors do not have constant access
 to a multi-GPU cluster. The Tier-0 job finishes in about 10 seconds on CPU.
-The differential job also runs on every push and takes several minutes.
-GPU and chaos jobs are manual.
+The multi-process and differential jobs also run on every push and take
+about 1 and 8 minutes. GPU and chaos jobs are manual. Current counts per job:
+[`docs/status.md`](status.md).
 
 The four-tier model matches the four-tier benchmark strategy in `docs/benchmarks.md`.
 
@@ -22,14 +23,14 @@ The four-tier model matches the four-tier benchmark strategy in `docs/benchmarks
 |------|----------|---------|------|-------------|
 | **0 — CPU** | Any machine | `make test-cpu` | ~60s | Every commit |
 | **1 — GPU** | T4 / RTX 4090 | `make test-gpu` | ~5 min | Daily on GPU machines |
-| **2 — Multi-process** | 2–8 processes (1 node) | `torchrun` or Docker Compose | ~15 min | Weekly |
+| **2 — Multi-process** | 2–4 processes, CPU/Gloo | see Tier 2 below | ~1 min + ~8 min | Every commit (push CI) |
 | **3 — Cluster chaos** | 4+ nodes | `make chaos-a` / `make chaos-b` | ~5 min | When cluster is available |
 
 ### Tier 0: CPU-only (must pass on every commit)
 
 ```bash
 # CI Tier-0 job. `make test-cpu` is wider: it does not ignore the four
-# differential files below.
+# differential files.
 pytest tests/ \
   --ignore=tests/test_chaos.py \
   --ignore=tests/test_smoke_e2e.py \
@@ -40,15 +41,6 @@ pytest tests/ \
   -m cpu \
   -k "not (2rank or multiprocess or distributed_invariants)" \
   -q
-
-# 417 passed, 3 skipped, 17 deselected, 1 xfailed
-# The 3 skips are the Triton GPU path and two CUDA-only tests in
-# test_gpu_portability.py. The xfail is seed=2 in test_routing_quality.py.
-# The 38 config tests are included in the 417 passed.
-
-# Differential job (separate; 243 passed). Also runs on every push.
-GLOO_SOCKET_IFNAME=lo pytest tests/test_differential.py tests/test_comm_ops.py \
-  tests/test_grad_sync.py tests/test_train_step.py -q
 ```
 
 ### Tier 1: GPU (Triton kernel, real CUDA)
@@ -64,29 +56,34 @@ pytest tests/test_kernels.py tests/test_kernels_numerics.py -m gpu -v
 # test_kernels_numerics.py (31 cases: forward, backward, determinism, edge cases)
 ```
 
-### Tier 2: Multi-process (2-rank mp.spawn)
+### Tier 2: Multi-process (CPU, Gloo)
 
-The Tier-0 job filters `2rank or multiprocess or distributed_invariants`
-out of its invocation (17 deselected). The differential job does not use
-that filter. It runs `test_differential.py`, `test_comm_ops.py`,
-`test_grad_sync.py`, and `test_train_step.py` (243 passed) and does not
-include the named tests in this section. Run those named tests manually
-with loopback networking (`GLOO_SOCKET_IFNAME=lo`):
+Two push CI jobs run real multi-process tests with `GLOO_SOCKET_IFNAME=lo`:
+
+- `test-multiprocess` runs the tests the Tier-0 name filter deselects
+  (`2rank`, `multiprocess`, `distributed_invariants`): 2-rank TP, SP and EP
+  layer tests, the 2-process invariants, and pipeline parallelism at 2 and 3
+  stages and at dp=2 × pp=2, compared with a dense reference.
+- `test-differential` runs `test_differential.py`, `test_comm_ops.py`,
+  `test_grad_sync.py` and `test_train_step.py`: EP, TP, SP and FSDP2 layouts
+  at 2 and 4 processes against a dense single-device reference.
 
 ```bash
-GLOO_SOCKET_IFNAME=lo pytest tests/ \
-  -k "2rank or multiprocess or distributed_invariants" -v
+# test-multiprocess: Tier-0's files and marker, name filter inverted
+GLOO_SOCKET_IFNAME=lo pytest tests/ -m cpu \
+  -k "2rank or multiprocess or distributed_invariants" \
+  --ignore=tests/test_chaos.py --ignore=tests/test_smoke_e2e.py \
+  --ignore=tests/test_differential.py --ignore=tests/test_comm_ops.py \
+  --ignore=tests/test_grad_sync.py --ignore=tests/test_train_step.py
+
+# test-differential
+GLOO_SOCKET_IFNAME=lo pytest tests/test_differential.py tests/test_comm_ops.py \
+  tests/test_grad_sync.py tests/test_train_step.py
 ```
 
-Status on 2026-11-23 (WSL Ubuntu, CPU torch 2.14.1): 17 passed.
-These cover TP (`test_tensor_parallel.py`), SP (`test_sequence_parallel_v03.py`),
-the EP layer (`test_moe_layer.py`), `test_distributed_invariants.py`, and four
-pipeline-parallel cases (`test_pipeline_parallel.py::test_pp_multiprocess_*`),
-two of which compare 2- and 3-stage outputs and gradients with a dense
-reference. The pipeline cases failed until the F16 fix on 2026-11-23; see
-`roadmap.md`, "Multi-process tests outside push CI". This status is from Linux.
-ADR-010 reported that the old pipeline tests hung on Windows; they have not
-been run on Windows since the fix.
+Linux only (GitHub ubuntu-22.04, WSL Ubuntu). ADR-010 reported that the old
+pipeline tests hung on Windows; they have not been run on Windows since the
+F16 fix.
 
 ### Tier 3: Chaos (fault injection)
 
@@ -116,7 +113,7 @@ make chaos-a
 | `test_kernels_numerics.py` | 0/1 | 31 | `atol=rtol=1e-5` vs fp64 ref; 30 `(H,E,K)` configs |
 | `test_routing_quality.py` | 0 | 16 | Load imbalance, z-loss; stochastic seed sweep |
 | `test_tensor_parallel.py` | 0/2 | 25 | Column/Row parallel at tp=1 incl. gather_output modes (ADR-008); 2-rank checks |
-| `test_pipeline_parallel.py` | 0/2 | 29 | 1F1B scheduling (25, Tier-0); 2- and 3-stage `mp.spawn` activation flow and gradients vs dense (4, deselected; all pass) |
+| `test_pipeline_parallel.py` | 0/2 | 30 | 1F1B scheduling (25, Tier-0); 2- and 3-stage and dp=2 × pp=2 `mp.spawn` activation flow and gradients vs dense (5, `test-multiprocess`) |
 | `test_sequence_parallel_v03.py` | 0/2 | 26 | SP scatter/gather incl. non-divisible-length padding; fused `next_weight` path (ADR-007) |
 | `test_distributed.py` | 0 | 5 | `DistributedMoELayer` expert-to-rank mapping |
 | `test_distributed_invariants.py` | 2 | 2 | Token conservation + backward NaN (4-process Gloo) — ✅ ADR-009 |
@@ -134,9 +131,9 @@ make chaos-a
 | `test_train_step.py` | differential | 4 | Train-step checks vs a dense reference |
 | `test_chaos.py` | 3 | 3 | Scenario A (node kill) + Scenario B (storage stall). Manual CI job. |
 
-Counts are `pytest --collect-only` items, including parametrized cases. Summing this table is not a passing total: Tier-0 deselects 16 items, skips 3, and xfails 1, and it does not run the differential, smoke, or chaos files.
+Counts are `pytest --collect-only` items, including parametrized cases. Summing this table is not a passing total; per-job results are in [`docs/status.md`](status.md).
 
-**Tier-0 job: 417 passed, 3 skipped, 17 deselected, 1 xfailed.** The 38 `test_config.py` items are inside that passed count. **Differential job: 243 passed.** Full collection is 687 items in 28 files.
+Full collection is 688 items in 28 files (2026-12-01).
 
 ---
 
@@ -312,16 +309,9 @@ def test_my_2rank_thing(free_port):
 
 The `.github/workflows/ci.yml` runs:
 
-```yaml
-- name: Tier-0 CPU tests
-  run: |
-    cd moe-engine
-    pytest tests/ -m cpu \
-      -k "not (2rank or multiprocess or distributed_invariants)" \
-      --tb=short -q
-```
-
-Tier-1 GPU tests run on a separate self-hosted runner with CUDA. Tier-3 chaos
-tests are not in CI — they run manually when cluster access is available.
+- On every push and PR: `lint`, `test-cpu` (Tier-0), `test-multiprocess`,
+  `test-differential`, `test-config`, `benchmark`.
+- `workflow_dispatch` only, no recorded run: `docker`, `test-gpu` (needs a
+  self-hosted CUDA runner), `chaos-b`. Scenario A has no CI job.
 
 See `.github/workflows/ci.yml` for the full pipeline.

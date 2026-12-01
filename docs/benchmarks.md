@@ -100,11 +100,11 @@ The profile JSON contains:
 ### CLI shortcut
 
 ```bash
-# Via the typer CLI (no `moe` console script is installed; run the module file)
-python scripts/cli.py benchmark --cuda --json benchmarks/gpu_results.json
+# Via the moe command (editable install from a checkout)
+moe benchmark --cuda --json benchmarks/gpu_results.json
 
 # Validate config before benchmarking
-python scripts/cli.py validate configs/default.yaml
+moe validate configs/default.yaml
 ```
 
 ---
@@ -511,4 +511,4 @@ If you run a benchmark on real hardware, contribute the results to
 6. **Caveats:** numa binding, CPU affinity, any non-default environment settings
 
 All GPU numbers in `BENCHMARKS.md` currently come from the T4 validation run.
-Single-GPU A100 router cells in the README are the rounded `tokens_per_sec` values from `moe-engine/benchmarks/gpu_results_a100.json` (forward 56.0× at N=4096, CPU 0.183 M tok/s; forward+backward 38.4×). Multi-node and 8+ GPU runs remain open.
+Single-GPU A100 router cells in `RESULTS.md` are the rounded `tokens_per_sec` values from `moe-engine/benchmarks/gpu_results_a100.json` (forward 56.0× at N=4096, CPU 0.183 M tok/s; forward+backward 38.4×). Multi-node and 8+ GPU runs remain open.

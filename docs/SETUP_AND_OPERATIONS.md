@@ -147,9 +147,7 @@ python train.py --config configs/smoke.yaml --smoke
 ## Running the Full Test Suite
 
 ```bash
-# CI Tier-0 job: 417 passed, 3 skipped, 17 deselected, 1 xfailed
-# (includes 38 config tests). Differential job: 243 passed.
-# `make test-cpu` also runs the differential files.
+# Tier-0 plus the differential files. Per-job counts: docs/status.md.
 make test-cpu
 
 # Single test file:
