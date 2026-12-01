@@ -148,12 +148,20 @@ def all_to_all_dispatch(
     in_splits = send_counts.tolist()
 
     if stream is not None and torch.cuda.is_available():
+        cur = torch.cuda.current_stream()
+        # tokens_sorted was written on the current stream: the comm stream
+        # must not send it before that work finishes. The result is read on
+        # the current stream, which must wait for the collective.
+        stream.wait_stream(cur)
+        tokens_sorted.record_stream(stream)
         start_evt = torch.cuda.Event(enable_timing=True)
         end_evt = torch.cuda.Event(enable_timing=True)
         start_evt.record(stream)
         with torch.cuda.stream(stream):
             received = all_to_all(tokens_sorted, out_splits, in_splits, ep_group)
             end_evt.record(stream)
+        cur.wait_stream(stream)
+        received.record_stream(cur)
         end_evt.synchronize()
         latency_ms = max(start_evt.elapsed_time(end_evt), 0.0)
         completion_event = torch.cuda.Event()
@@ -208,15 +216,20 @@ def all_to_all_combine(
     in_splits = recv_counts.tolist()
 
     if stream is not None and torch.cuda.is_available():
+        cur = torch.cuda.current_stream()
         if wait_event is not None:
             stream.wait_event(wait_event)
+        # expert_out was computed on the current stream.
+        stream.wait_stream(cur)
+        expert_out.record_stream(stream)
         start_evt = torch.cuda.Event(enable_timing=True)
         end_evt = torch.cuda.Event(enable_timing=True)
         start_evt.record(stream)
         with torch.cuda.stream(stream):
             combined = all_to_all(expert_out, out_splits, in_splits, ep_group)
             end_evt.record(stream)
-        torch.cuda.current_stream().wait_event(end_evt)
+        cur.wait_event(end_evt)
+        combined.record_stream(cur)
         end_evt.synchronize()
         latency_ms = max(start_evt.elapsed_time(end_evt), 0.0)
         return combined, latency_ms
@@ -238,10 +251,19 @@ def _all_to_all_single_on_stream(
     group: "Optional[dist.ProcessGroup]",
     stream: "Optional[torch.cuda.Stream]",
 ) -> None:
-    """Run all_to_all_single on the given CUDA stream (or default stream)."""
+    """Run all_to_all_single on the given CUDA stream (or default stream).
+
+    The current stream waits for the collective before returning, so callers
+    may read ``output`` on it (the count exchange reads it on the host right
+    after this call).
+    """
     if stream is not None and torch.cuda.is_available():
-        stream.wait_stream(torch.cuda.current_stream())
+        cur = torch.cuda.current_stream()
+        stream.wait_stream(cur)
+        input_.record_stream(stream)
+        output.record_stream(stream)
         with torch.cuda.stream(stream):
             dist.all_to_all_single(output, input_, group=group)
+        cur.wait_stream(stream)
     else:
         dist.all_to_all_single(output, input_, group=group)
