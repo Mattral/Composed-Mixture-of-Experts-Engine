@@ -29,6 +29,7 @@ import torch.nn as nn
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from pkg.distributed.grad_sync import sum_over_data_ranks  # noqa: E402
 from pkg.distributed.parallel_mesh import PipelineStage, build_topology  # noqa: E402
 
 pytestmark = pytest.mark.cpu
@@ -299,69 +300,92 @@ def _pp_loss(out: torch.Tensor) -> torch.Tensor:
     return (out**2).sum()
 
 
-def _pp_grad_worker(rank: int, world_size: int, port: int, result_queue, H: int, m: int, B: int):
+def _pp_grad_worker(
+    rank: int, world_size: int, port: int, result_queue, H: int, m: int, B: int, dp: int = 1
+):
+    """One rank of a dp x pp grid. DP replica d feeds micro-batches
+    [d*m, (d+1)*m) of the global list; stage gradients are then summed over
+    the DP group, so they equal the dense gradient of the summed loss."""
     os.environ["MASTER_ADDR"] = "127.0.0.1"
     os.environ["MASTER_PORT"] = str(port)
     dist.init_process_group("gloo", rank=rank, world_size=world_size)
-    error, grads, outputs = None, {}, []
+    error, grads, outputs, stage_id, dp_rank = None, {}, [], None, None
     try:
+        num_stages = world_size // dp
         topo = build_topology(
-            dp_size=1, ep_size=1, tp_size=1, pp_size=world_size, device_type="cpu"
+            dp_size=dp, ep_size=1, tp_size=1, pp_size=num_stages, device_type="cpu"
         )
-        module = _pp_build_stage(rank, world_size, H)
-        stage = PipelineStage(stage_id=rank, num_stages=world_size, module=module, topology=topo)
-        mbs = _pp_micro_batches(m, B, H) if rank == 0 else []
-        out_list, _ = stage.run_1f1b_distributed(mbs, loss_fn=_pp_loss)
+        stage_id, dp_rank = topo.pp_rank, topo.dp_rank
+        module = _pp_build_stage(stage_id, num_stages, H)
+        stage = PipelineStage(
+            stage_id=stage_id, num_stages=num_stages, module=module, topology=topo
+        )
+        mbs = _pp_micro_batches(m * dp, B, H)[dp_rank * m : (dp_rank + 1) * m]
+        out_list, _ = stage.run_1f1b_distributed(mbs if stage_id == 0 else [], loss_fn=_pp_loss)
+        for p in module.parameters():
+            sum_over_data_ranks(p.grad, topo)
         grads = {n: p.grad.clone() for n, p in module.named_parameters()}
         outputs = [o.detach().clone() for o in out_list]
     except Exception as exc:
         error = f"rank {rank}: {type(exc).__name__}: {exc}"
-    result_queue.put({"rank": rank, "error": error, "grads": grads, "outputs": outputs})
+    result_queue.put(
+        {
+            "rank": rank,
+            "stage": stage_id,
+            "dp_rank": dp_rank,
+            "error": error,
+            "grads": grads,
+            "outputs": outputs,
+        }
+    )
     dist.destroy_process_group()
 
 
-def _run_pp_grad_case(num_stages: int, H: int = 4, m: int = 5, B: int = 3):
+def _run_pp_grad_case(num_stages: int, H: int = 4, m: int = 5, B: int = 3, dp: int = 1):
+    world_size = num_stages * dp
     port = _free_port()
     ctx = mp.get_context("spawn")
     q = ctx.Queue()
     procs = [
-        ctx.Process(target=_pp_grad_worker, args=(r, num_stages, port, q, H, m, B))
-        for r in range(num_stages)
+        ctx.Process(target=_pp_grad_worker, args=(r, world_size, port, q, H, m, B, dp))
+        for r in range(world_size)
     ]
     for p in procs:
         p.start()
     results = {}
-    for _ in range(num_stages):
+    for _ in range(world_size):
         r = q.get(timeout=120)
         results[r["rank"]] = r
     for p in procs:
         p.join(timeout=60)
         assert p.exitcode == 0, f"Worker {procs.index(p)} exited {p.exitcode}"
-    for rank in range(num_stages):
+    for rank in range(world_size):
         assert results[rank]["error"] is None, results[rank]["error"]
 
-    # Dense reference: the same stages composed in one process.
+    # Dense reference: the same stages composed in one process, over the
+    # micro-batches of every DP replica.
     stages = [_pp_build_stage(s, num_stages, H) for s in range(num_stages)]
     ref_outputs = []
-    for x in _pp_micro_batches(m, B, H):
+    for x in _pp_micro_batches(m * dp, B, H):
         y = x
         for lin in stages:
             y = lin(y)
         _pp_loss(y).backward()
         ref_outputs.append(y.detach())
 
-    last = results[num_stages - 1]["outputs"]
-    assert len(last) == m
-    for got, ref in zip(last, ref_outputs):
-        torch.testing.assert_close(got, ref, atol=1e-5, rtol=1e-4)
-    for s, lin in enumerate(stages):
-        for name, p in lin.named_parameters():
+    for r in results.values():
+        s, d = r["stage"], r["dp_rank"]
+        if s == num_stages - 1:
+            assert len(r["outputs"]) == m
+            for got, ref in zip(r["outputs"], ref_outputs[d * m : (d + 1) * m]):
+                torch.testing.assert_close(got, ref, atol=1e-5, rtol=1e-4)
+        for name, p in stages[s].named_parameters():
             torch.testing.assert_close(
-                results[s]["grads"][name],
+                r["grads"][name],
                 p.grad,
                 atol=1e-5,
                 rtol=1e-4,
-                msg=lambda msg, s=s, name=name: f"stage {s} {name}.grad: {msg}",
+                msg=lambda msg, s=s, d=d, name=name: f"dp {d} stage {s} {name}.grad: {msg}",
             )
 
 
@@ -376,6 +400,15 @@ def test_pp_multiprocess_3stage_shape_change_grads_match_dense():
     """3-rank PP with a width change in the middle stage: outputs and gradients
     match a dense reference (the receiver takes the shape from the header)."""
     _run_pp_grad_case(num_stages=3)
+
+
+@pytest.mark.skipif(sys.platform == "darwin", reason="mp.spawn fork-safety on macOS CI")
+def test_pp_multiprocess_dp2_pp2_grads_match_dense():
+    """4 processes, dp=2 x pp=2 on one DeviceMesh: each DP replica pipelines
+    its own micro-batches through the 2 stages, stage gradients are summed
+    over DP (sum_over_data_ranks); outputs and gradients match a dense
+    reference over both replicas' micro-batches."""
+    _run_pp_grad_case(num_stages=2, dp=2)
 
 
 if __name__ == "__main__":
