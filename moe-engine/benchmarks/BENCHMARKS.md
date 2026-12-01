@@ -156,10 +156,12 @@ replaced with real T4 measurements. See `RESULTS.md` for full detail.
 
 ## Throughput Chart
 
-See `benchmarks/charts/router_throughput_gpu_v0_3_2.png` for the T4 GPU
-throughput curve (provided in the repository root as a PNG image from the
-June 2026 validation run).
+[`docs/figures/router_throughput.svg`](../../docs/figures/router_throughput.svg)
+plots router forward throughput for the T4 and A100 runs, generated from
+`gpu_results_t4.json` and `gpu_results_a100.json` by
+`docs/figures/make_figures.py`.
 
-The chart shows the characteristic GPU throughput profile: throughput is
-latency-bound at small N (sublinear) and bandwidth-bound at large N where
-the Triton single-HBM-pass advantage is fully realised.
+On the T4, Triton forward throughput is 2.1–4.8 M tok/s across the four
+shapes, while the CPU reference path falls from 0.75 to 0.056 M tok/s as N,
+H and K grow. Most of the growth in the speedup column comes from the CPU
+side. There is no GPU baseline comparison.

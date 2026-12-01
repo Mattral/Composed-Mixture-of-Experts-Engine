@@ -119,6 +119,36 @@ def bench_router_forward(
     )
 
 
+def _torch_route(tokens: torch.Tensor, gate_w: torch.Tensor, K: int):
+    """Eager PyTorch router on the input's device, fp32: the same math as the
+    kernel (matmul, softmax, top-k, renormalise), with no custom kernel."""
+    probs = torch.softmax(tokens @ gate_w, dim=-1)
+    vals, idx = torch.topk(probs, k=K, dim=-1)
+    return idx, vals / vals.sum(dim=-1, keepdim=True)
+
+
+def bench_router_forward_torch(N: int, H: int, E: int, K: int, device: str) -> BenchResult:
+    """GPU baseline for the router forward: eager PyTorch fp32 on the same
+    device and shapes as ``bench_router_forward``, timed the same way."""
+    tokens = torch.randn(N, H, device=device)
+    gate_w = torch.randn(H, E, device=device) * (H**-0.5)
+    mean_ms, std_ms = _time_fn(lambda: _torch_route(tokens, gate_w, K), sync_cuda=True)
+    return BenchResult(
+        name="router_fwd_torch",
+        device=device,
+        N=N,
+        H=H,
+        E=E,
+        K=K,
+        batch_ms_mean=mean_ms,
+        batch_ms_std=std_ms,
+        tokens_per_sec=N / (mean_ms / 1000),
+        mfu_estimate=0.0,
+        passed=True,
+        notes="eager PyTorch fp32 baseline",
+    )
+
+
 def bench_router_fwd_bwd(
     N: int, H: int, E: int, K: int, device: str, iters: int = 20
 ) -> BenchResult:
@@ -325,6 +355,20 @@ def run_suite(device: str) -> List[BenchResult]:
             results.append(
                 BenchResult("router_fwd", device, N, H, E, K, 0, 0, 0, 0, False, str(exc))
             )
+
+        if device != "cpu":
+            try:
+                r = bench_router_forward_torch(N, H, E, K, device)
+                print(
+                    f"  router_fwd_torch {tag}  {r.batch_ms_mean:.2f}±{r.batch_ms_std:.2f}ms  "
+                    f"{r.tokens_per_sec / 1e6:.2f}M tok/s"
+                )
+                results.append(r)
+            except Exception as exc:
+                print(f"  router_fwd_torch {tag}  FAILED: {exc}")
+                results.append(
+                    BenchResult("router_fwd_torch", device, N, H, E, K, 0, 0, 0, 0, False, str(exc))
+                )
 
         try:
             r = bench_router_fwd_bwd(N, H, E, K, device)
