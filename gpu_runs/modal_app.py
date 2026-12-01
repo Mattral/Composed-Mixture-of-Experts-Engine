@@ -109,6 +109,11 @@ def _sh(cmd: list, env: dict | None = None, timeout: int = 1500) -> dict:
         "rc": p.returncode,
         "seconds": round(time.time() - t0, 1),
         "tail": out[-6000:],
+        "failure_lines": [
+            ln[:400]
+            for ln in out.splitlines()
+            if ln.startswith(("FAILED", "ERROR")) or "Watchdog caught" in ln
+        ][:60],
     }
 
 
@@ -173,6 +178,9 @@ DIFFERENTIAL = [
     "tests/test_grad_sync.py",
     "tests/test_train_step.py",
 ]
+# NCCL stages report every failure up to 10 instead of stopping at the first;
+# a hung collective fails its test after 60 s.
+NCCL_ARGS = ["--maxfail=10", "--timeout=60"]
 KERNELS = [
     "tests/test_kernels.py",
     "tests/test_kernels_numerics.py",
@@ -198,12 +206,10 @@ def _run_stage(stage: str) -> dict:
         steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
     elif stage == "t4x2_nccl":
         # 2-rank cases; 4-rank cases skip (2 GPUs visible).
-        steps.append(_pytest([*DIFFERENTIAL, "-x", "--timeout=600"], nccl))
+        steps.append(_pytest([*DIFFERENTIAL, *NCCL_ARGS], nccl))
     elif stage == "t4x4_nccl":
         # 4-rank cases only; the 2-rank cases ran in t4x2_nccl.
-        steps.append(
-            _pytest([*DIFFERENTIAL, "-x", "--timeout=600"], {**nccl, "MOE_TEST_MIN_WORLD": "4"})
-        )
+        steps.append(_pytest([*DIFFERENTIAL, *NCCL_ARGS], {**nccl, "MOE_TEST_MIN_WORLD": "4"}))
     else:
         raise ValueError(stage)
     return {"env": _env_info(), "steps": steps}
