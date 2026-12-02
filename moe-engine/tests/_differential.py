@@ -350,23 +350,27 @@ def run_multiprocess(worker: Callable, world_size: int, cfg: dict) -> Dict[int, 
     results: Dict[int, Optional[dict]] = {r: None for r in range(world_size)}
     deadline = time.monotonic() + RUN_TIMEOUT_S
     received = 0
-    while received < world_size:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            break
-        try:
-            res = q.get(timeout=min(remaining, 5.0))
-        except queue.Empty:
-            if not any(p.is_alive() for p in procs) and q.empty():
+    # finally: a pytest-timeout interrupt in the wait below must not leave
+    # workers running (hung NCCL ranks would otherwise outlive the case).
+    try:
+        while received < world_size:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
                 break
-            continue
-        results[res["rank"]] = res
-        received += 1
-    for p in procs:
-        p.join(timeout=10)
-        if p.is_alive():
-            p.terminate()
-            p.join(timeout=5)
+            try:
+                res = q.get(timeout=min(remaining, 5.0))
+            except queue.Empty:
+                if not any(p.is_alive() for p in procs) and q.empty():
+                    break
+                continue
+            results[res["rank"]] = res
+            received += 1
+    finally:
+        for p in procs:
+            p.join(timeout=10)
+            if p.is_alive():
+                p.terminate()
+                p.join(timeout=5)
     return results
 
 
