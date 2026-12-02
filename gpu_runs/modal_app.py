@@ -71,7 +71,7 @@ STAGES = {
     # differential suite on 8 cores) plus image pull and CUDA start-up.
     "cpu_rehearsal": (None, None, 0, 8.0, 16, 1200, 600),
     "t4_smoke": ("T4", "T4", 1, 4.0, 16, 900, 600),
-    "t4x2_nccl": ("T4:2", "T4", 2, 8.0, 32, 1800, 1200),
+    "t4x2_nccl": ("T4:2", "T4", 2, 8.0, 32, 960, 600),
     "t4x4_nccl": ("T4:4", "T4", 4, 8.0, 32, 1800, 1200),
     "a100_router": ("A100-80GB", "A100-80GB", 1, 4.0, 32, 1200, 480),
     "h100_triton": ("H100", "H100", 1, 4.0, 32, 2700, 900),
@@ -231,7 +231,10 @@ def _run_stage(stage: str) -> dict:
         steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
     elif stage == "t4x2_nccl":
         # 2-rank cases; 4-rank cases skip (2 GPUs visible).
-        steps.append(_pytest([*DIFFERENTIAL, *NCCL_ARGS], nccl))
+        # Stops at the first failure; the step budget keeps under the stage's
+        # 960 s timeout (about $0.48 at most).
+        args = ["--maxfail=1", "--timeout=150", "-o", "junit_logging=system-err"]
+        steps.append(_pytest([*DIFFERENTIAL, *args], nccl, timeout=900))
     elif stage == "t4x4_nccl":
         # Degenerate-routing sweep first (forward, gradient and capacity
         # checks), then the 4-rank cases. Up to 5 failures; 150 s per test so
