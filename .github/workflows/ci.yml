@@ -464,19 +464,23 @@ jobs:
         run: |
           GLOO_SOCKET_IFNAME=lo pytest tests/test_chaos.py \
             -v -m chaos -k "scenario_b" --count=10 \
+            --junitxml=/tmp/chaos_b_junit.xml \
             2>&1 | tee /tmp/chaos_b_output.txt
 
+      # Counted from the JUnit XML: the repo's addopts include -q, which
+      # cancels -v, so the console output has no PASSED lines to count (the
+      # earlier check printed "0/0" and passed).
       - name: Assert 10/10 pass rate
         run: |
           python - << 'PYEOF'
-          import re, sys
-          text = open('/tmp/chaos_b_output.txt').read()
-          passed = len(re.findall('PASSED', text))
-          failed = len(re.findall('FAILED', text))
-          total  = passed + failed
-          print(f'Scenario B: {passed}/{total} passed')
-          if failed > 0:
-              print(f'REGRESSION: Scenario B should be 10/10, got {passed}/10')
+          import sys
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('/tmp/chaos_b_junit.xml').getroot().iter('testcase'))
+          bad = [c for c in cases if c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None]
+          passed = len(cases) - len(bad)
+          print(f'Scenario B: {passed}/{len(cases)} passed')
+          if len(cases) != 10 or bad:
+              print('REGRESSION: Scenario B must run 10 times and pass 10 times')
               sys.exit(1)
           print('PASS: 10/10')
           PYEOF
