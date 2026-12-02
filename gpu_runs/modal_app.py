@@ -70,7 +70,7 @@ STAGES = {
     # Expected durations are from the CPU rehearsal on 2026-12-01 (9 min for the
     # differential suite on 8 cores) plus image pull and CUDA start-up.
     "cpu_rehearsal": (None, None, 0, 8.0, 16, 1200, 600),
-    "t4_smoke": ("T4", "T4", 1, 4.0, 16, 900, 600),
+    "t4_smoke": ("T4", "T4", 1, 4.0, 16, 360, 120),  # cap about $0.09
     "t4x2_nccl": ("T4:2", "T4", 2, 8.0, 32, 960, 600),
     "t4x4_nccl": ("T4:4", "T4", 4, 8.0, 32, 1800, 1200),
     "a100_router": ("A100-80GB", "A100-80GB", 1, 4.0, 32, 1200, 480),
