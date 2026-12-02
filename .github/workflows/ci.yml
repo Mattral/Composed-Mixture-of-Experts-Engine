@@ -50,9 +50,15 @@ on:
         description: "Run Tier-1 GPU tests (requires self-hosted GPU runner)"
         type: boolean
         default: false
+      run_chaos_a:
+        description: "Run Chaos Scenario A N=20 with the shared and the fresh rendezvous store"
+        type: boolean
+        default: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Per event: a manual run (e.g. the long chaos-a job) and push runs do not
+  # cancel each other.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -482,3 +488,65 @@ jobs:
           name: chaos-b-output-${{ github.run_id }}
           path: /tmp/chaos_b_output.txt
           retention-days: 14
+
+# ---------------------------------------------------------------------------
+# Job: chaos-a  (manual workflow_dispatch only, input run_chaos_a)
+#
+# Chaos Scenario A, N=20, on GitHub's ubuntu-22.04 runners (native Linux,
+# not WSL2), once with torchrun's shared rendezvous store and once with a
+# fresh store per restart (the harness default). Compares with the WSL2
+# counts in docs/evidence/chaos_a.json. A failed run hangs until the test's
+# 240 s timeout, so the shared-store leg can take over an hour.
+# ---------------------------------------------------------------------------
+  chaos-a:
+    name: "Chaos Scenario A (store=${{ matrix.store }}, N=20)"
+    runs-on: ubuntu-22.04
+    if: github.event_name == 'workflow_dispatch' && inputs.run_chaos_a == true
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [shared, fresh]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+          python -c "import torch; print('torch', torch.__version__)"
+
+      - name: Run Chaos Scenario A 20 times
+        env:
+          CHAOS_FAULT_TOLERANT: "1"
+          GLOO_SOCKET_IFNAME: lo
+          TORCH_DISABLE_SHARE_RDZV_TCP_STORE: ${{ matrix.store == 'shared' && '0' || '1' }}
+        run: |
+          pytest tests/test_chaos.py -m chaos -k scenario_a --count=20 \
+            -v -p no:cacheprovider -o addopts="" \
+            --junitxml=test-results/junit-chaos-a-${{ matrix.store }}.xml || true
+
+      - name: Count passes
+        run: |
+          python - << 'PYEOF'
+          import xml.etree.ElementTree as ET
+          path = 'test-results/junit-chaos-a-${{ matrix.store }}.xml'
+          cases = ET.parse(path).getroot().iter('testcase')
+          outcomes = ['fail' if (c.find('failure') is not None or c.find('error') is not None) else 'pass' for c in cases]
+          print(f"store=${{ matrix.store }}: {outcomes.count('pass')}/{len(outcomes)} passed")
+          print('outcomes:', ' '.join(outcomes))
+          PYEOF
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chaos-a-${{ matrix.store }}-${{ github.run_id }}
+          path: moe-engine/test-results/
+          retention-days: 30
