@@ -26,7 +26,7 @@ This is the first sustained GPU validation of moe-engine. It confirms:
 2. Token conservation holds on CUDA: **violations=0/100** at N=512, H=128,
    E=32, K=2.
 3. Chaos Scenario B (storage stall): **10/10 runs passed** (100% pass rate).
-4. Router speedup versus the CPU reference path is **80.1× at N=4096, H=2048** on this T4 host. There is no GPU baseline comparison yet. The CPU baseline in this file (0.056 M tok/s) is not the CPU baseline in the A100 table.
+4. Router speedup versus the CPU reference path is **80.1× at N=4096, H=2048** on this T4 host. It is not a kernel speedup: a December 2026 run on a T4 measured eager PyTorch on the same GPU as faster than the Triton kernel (see "Router Kernel — GPU baseline" below). The CPU baseline in this file (0.056 M tok/s) is not the CPU baseline in the A100 table.
 
 ---
 
@@ -101,6 +101,47 @@ Source data: `benchmarks/cpu_results_colab.json`
 | 1024 |  512 | 32 | 2 |             4.720 |            0.691 |            216,927 |
 | 2048 | 1024 | 64 | 2 |            21.391 |            0.930 |             95,741 |
 | 4096 | 2048 | 64 | 4 |           136.603 |           17.722 |             29,985 |
+
+---
+
+## Router Kernel — GPU baseline (T4, Modal, December 2026)
+
+Measured on one Tesla T4 (sm_75, driver 620.70) on Modal, torch 2.14.1+cu126,
+Triton 3.8.0, commit `ab6616d`; result file
+`gpu_runs/results/t4_smoke-ab6616d.json`. Forward pass, mean ± standard
+deviation of 20 timed iterations after 3 warm-up iterations, one run. Eager
+PyTorch is the same math as the kernel (fp32 matmul, softmax, top-k,
+renormalise) with no custom kernel (`router_fwd_torch` in
+`benchmarks/run_benchmark.py`). The CPU reference path ran on the Modal host
+CPU.
+
+| Shape | Triton (ms) | Eager PyTorch fp32 (ms) | CPU reference path (ms) |
+|---|---:|---:|---:|
+| N=512, H=256, E=16, K=2 | 0.194 ± 0.018 | 0.113 ± 0.007 | 0.90 ± 0.34 |
+| N=1024, H=512, E=32, K=2 | 0.225 ± 0.016 | 0.130 ± 0.004 | 1.28 ± 0.40 |
+| N=2048, H=1024, E=64, K=2 | 0.386 ± 0.020 | 0.297 ± 0.003 | 3.16 ± 0.70 |
+| N=4096, H=2048, E=64, K=4 | 0.892 ± 0.019 | 0.766 ± 0.015 | 14.72 ± 0.31 |
+
+On this T4 the Triton kernel is slower than eager PyTorch on the same GPU at
+every shape: its throughput is 0.58×, 0.58×, 0.77× and 0.86× of eager. The
+80.1× (T4) and 56.0× (A100) figures elsewhere in this file compare Triton with
+the CPU reference path; they are not kernel speedups. No GPU baseline has been
+measured on an A100.
+
+June (Colab) and December (Modal) on the same GPU model:
+
+| Shape | Triton, June → December (ms) | CPU reference path, June → December (ms) |
+|---|---:|---:|
+| N=512, H=256, E=16, K=2 | 0.239 → 0.194 | 0.69 → 0.90 |
+| N=1024, H=512, E=32, K=2 | 0.281 → 0.225 | 2.43 → 1.28 |
+| N=2048, H=1024, E=64, K=2 | 0.424 → 0.386 | 8.66 → 3.16 |
+| N=4096, H=2048, E=64, K=4 | 0.920 → 0.892 | 73.67 → 14.72 |
+
+Measured: Triton's time is within 3–20% between the two hosts, so the GPU
+side did not change. The CPU reference path took 73.67 ms on the Colab host
+and 14.72 ms on the Modal host at N=4096 (5.0×), but was slower on the Modal
+host at N=512. Inferred: the 80.1× figure depends mostly on how slow the host
+CPU is at the largest shape. Both are single runs on shared cloud hosts.
 
 ---
 

@@ -43,7 +43,7 @@ Key fixes in v0.2.x:
 | Comm/compute overlap ratio telemetry | ✅ | `dispatch_ms / expert_compute_ms` in every step record |
 | WandB `WandBSink` + `log_config()` | ✅ | inactive when `WANDB_API_KEY` is absent. A zero-cost claim is not yet validated. |
 | Prometheus `/metrics` (10 gauges) | ✅ | optional, port-configurable |
-| T4 GPU validation | ✅ single-GPU router | 80.1× versus the CPU reference path at N=4096; no GPU baseline comparison yet. Chaos B 10/10 is a recorded manual run. |
+| T4 GPU validation | ✅ single-GPU router | 80.1× versus the CPU reference path at N=4096, not a kernel speedup: eager PyTorch on the same T4 was faster than the Triton kernel (December 2026, `RESULTS.md`). Chaos B 10/10 is a recorded manual run. |
 | Triton `K: tl.constexpr` fix (v0.3.2) | ✅ | Bug that prevented all real-GPU runs since v0.1 |
 | Real GPU numbers in all docs | ✅ | All "illustrative" entries replaced with real T4 measurements |
 
@@ -327,9 +327,16 @@ Test counts per job: [`docs/status.md`](docs/status.md).
 
 **Single T4 GPU** (June 2026, Google Colab):
 - Triton kernel compiles and runs at H ∈ {256, 512, 1024, 2048}, E ∈ {16, 32, 64}
-- 80.1× versus the CPU reference path at N=4096; no GPU baseline comparison
-  yet. The T4 host CPU baseline in that table is 0.056 M tok/s.
+- 80.1× versus the CPU reference path at N=4096. The T4 host CPU baseline in
+  that table is 0.056 M tok/s.
 - Token conservation: `violations=0/100` on CUDA
+
+**Single T4 GPU** (December 2026, Modal, torch 2.14.1+cu126):
+- Kernel tests 63 passed, 1 skipped (needs 2 GPUs); `violations=0/100`;
+  `train.py --smoke` runs
+- GPU baseline: eager PyTorch fp32 on the same T4 is faster than the Triton
+  forward kernel at all four shapes (Triton at 0.58–0.86× of its throughput).
+  Against this host's CPU reference path the ratio is 4.7–16.5×
 
 **Single A100-SXM4-80GB GPU** (July 2026, Lightning AI Studio,
 `torch==2.8.0+cu128`; ADR-005):

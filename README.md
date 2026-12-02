@@ -61,11 +61,12 @@ are in **[`docs/status.md`](docs/status.md)**.
 
 ![Router forward throughput](docs/figures/router_throughput.svg)
 
-At N=4096, H=2048, E=64, K=4 the Triton forward pass runs 80.1× (T4) and
-56.0× (A100) faster than the CPU reference path on the same host. There is no
-GPU baseline comparison yet, and the CPU reference path slows down as the
-shape grows, which accounts for much of the ratio. Raw numbers, hardware and
-reproduction notebooks: [`RESULTS.md`](RESULTS.md),
+On a T4 (December 2026), eager PyTorch fp32 on the same GPU is faster than
+the Triton forward kernel at all four shapes: Triton reaches 0.58–0.86× of
+its throughput. The 80.1× (T4) and 56.0× (A100) figures compare Triton with
+the CPU reference path, which slows down as the shape grows; they are not
+kernel speedups. No GPU baseline has been measured on an A100. Absolute
+times, hardware and reproduction: [`RESULTS.md`](RESULTS.md),
 [ADR-005](docs/adr/ADR-005-gpu-architecture-portability.md).
 
 ## Architecture

@@ -1,74 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 476" width="760" height="476" role="img" aria-labelledby="t d">
-<title id="t">Router forward throughput, Triton GPU vs CPU reference path</title>
-<desc id="d">Dumbbell chart per input shape on a log axis, from moe-engine/benchmarks/gpu_results_t4.json and gpu_results_a100.json.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 692" width="760" height="692" role="img" aria-labelledby="t d">
+<title id="t">Router forward throughput: Triton, eager PyTorch and the CPU path</title>
+<desc id="d">Per input shape on a log axis: the CPU reference path, eager PyTorch fp32 on the GPU (where measured) and the Triton kernel. Sources are listed at the bottom; the table version is in RESULTS.md.</desc>
 <style>
-.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}.link{stroke:#c3c2b7;stroke-width:2}.gpu{fill:#2a78d6}.cpu{fill:#eb6834}.ring{stroke:#fcfcfb;stroke-width:2}
-@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.link{stroke:#383835}.gpu{fill:#3987e5}.cpu{fill:#d95926}.ring{stroke:#1a1a19}}
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}.link{stroke:#c3c2b7;stroke-width:2}.gpu{fill:#2a78d6}.cpu{fill:#eb6834}.eager{fill:#1baf7a}.ring{stroke:#fcfcfb;stroke-width:2}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.link{stroke:#383835}.gpu{fill:#3987e5}.cpu{fill:#d95926}.eager{fill:#199e70}.ring{stroke:#1a1a19}}
 text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>
-<rect class="bg" width="760" height="476" rx="6"/>
-<text class="t1" x="16" y="26" font-size="16" font-weight="600">Router forward throughput: Triton on one GPU vs the CPU reference path</text>
-<text class="t2" x="16" y="45" font-size="12">Million tokens/s, log scale. Speedup is versus the CPU reference path on the same host; no GPU baseline.</text>
-<circle class="cpu ring" cx="22" cy="68" r="5"/><text class="t2" x="32" y="72" font-size="12">CPU reference path</text>
-<circle class="gpu ring" cx="172" cy="68" r="5"/><text class="t2" x="182" y="72" font-size="12">Triton kernel, GPU</text>
-<text class="t2" x="744" y="72" font-size="12" text-anchor="end">Speedup</text>
-<text class="t1" x="16" y="110" font-size="13" font-weight="600">T4 (June 2026)</text>
-<line class="grid" x1="222.0" x2="222.0" y1="122" y2="246"/>
-<line class="grid" x1="348.6" x2="348.6" y1="122" y2="246"/>
-<line class="grid" x1="475.3" x2="475.3" y1="122" y2="246"/>
-<line class="grid" x1="601.9" x2="601.9" y1="122" y2="246"/>
-<text class="t2" x="16" y="145.0" font-size="12">N=512  H=256  E=16  K=2</text>
-<line class="link" x1="459.2" x2="517.1" y1="141.0" y2="141.0"/>
-<circle class="cpu ring" cx="459.2" cy="141.0" r="5"/>
-<circle class="gpu ring" cx="517.1" cy="141.0" r="5"/>
-<text class="t1" x="744" y="145.0" font-size="12" text-anchor="end">2.9×</text>
-<text class="t2" x="16" y="175.0" font-size="12">N=1024  H=512  E=32  K=2</text>
-<line class="link" x1="427.7" x2="546.4" y1="171.0" y2="171.0"/>
-<circle class="cpu ring" cx="427.7" cy="171.0" r="5"/>
-<circle class="gpu ring" cx="546.4" cy="171.0" r="5"/>
-<text class="t1" x="744" y="175.0" font-size="12" text-anchor="end">8.7×</text>
-<text class="t2" x="16" y="205.0" font-size="12">N=2048  H=1024  E=64  K=2</text>
-<line class="link" x1="396.0" x2="561.9" y1="201.0" y2="201.0"/>
-<circle class="cpu ring" cx="396.0" cy="201.0" r="5"/>
-<circle class="gpu ring" cx="561.9" cy="201.0" r="5"/>
-<text class="t1" x="744" y="205.0" font-size="12" text-anchor="end">20.4×</text>
-<text class="t2" x="16" y="235.0" font-size="12">N=4096  H=2048  E=64  K=4</text>
-<line class="link" x1="316.3" x2="557.4" y1="231.0" y2="231.0"/>
-<circle class="cpu ring" cx="316.3" cy="231.0" r="5"/>
-<circle class="gpu ring" cx="557.4" cy="231.0" r="5"/>
-<text class="t1" x="744" y="235.0" font-size="12" text-anchor="end">80.1×</text>
-<text class="t2" x="222.0" y="260" font-size="11" text-anchor="middle">0.01</text>
-<text class="t2" x="348.6" y="260" font-size="11" text-anchor="middle">0.1</text>
-<text class="t2" x="475.3" y="260" font-size="11" text-anchor="middle">1</text>
-<text class="t2" x="601.9" y="260" font-size="11" text-anchor="middle">10</text>
-<text class="t1" x="16" y="288" font-size="13" font-weight="600">A100-SXM4-80GB (July 2026)</text>
-<line class="grid" x1="222.0" x2="222.0" y1="300" y2="424"/>
-<line class="grid" x1="348.6" x2="348.6" y1="300" y2="424"/>
-<line class="grid" x1="475.3" x2="475.3" y1="300" y2="424"/>
-<line class="grid" x1="601.9" x2="601.9" y1="300" y2="424"/>
-<text class="t2" x="16" y="323.0" font-size="12">N=512  H=256  E=16  K=2</text>
-<line class="link" x1="482.4" x2="514.7" y1="319.0" y2="319.0"/>
-<circle class="cpu ring" cx="482.4" cy="319.0" r="5"/>
-<circle class="gpu ring" cx="514.7" cy="319.0" r="5"/>
-<text class="t1" x="744" y="323.0" font-size="12" text-anchor="end">1.8×</text>
-<text class="t2" x="16" y="353.0" font-size="12">N=1024  H=512  E=32  K=2</text>
-<line class="link" x1="455.4" x2="550.6" y1="349.0" y2="349.0"/>
-<circle class="cpu ring" cx="455.4" cy="349.0" r="5"/>
-<circle class="gpu ring" cx="550.6" cy="349.0" r="5"/>
-<text class="t1" x="744" y="353.0" font-size="12" text-anchor="end">5.7×</text>
-<text class="t2" x="16" y="383.0" font-size="12">N=2048  H=1024  E=64  K=2</text>
-<line class="link" x1="436.7" x2="572.4" y1="379.0" y2="379.0"/>
-<circle class="cpu ring" cx="436.7" cy="379.0" r="5"/>
-<circle class="gpu ring" cx="572.4" cy="379.0" r="5"/>
-<text class="t1" x="744" y="383.0" font-size="12" text-anchor="end">11.8×</text>
-<text class="t2" x="16" y="413.0" font-size="12">N=4096  H=2048  E=64  K=4</text>
-<line class="link" x1="381.8" x2="603.2" y1="409.0" y2="409.0"/>
-<circle class="cpu ring" cx="381.8" cy="409.0" r="5"/>
-<circle class="gpu ring" cx="603.2" cy="409.0" r="5"/>
-<text class="t1" x="744" y="413.0" font-size="12" text-anchor="end">56.0×</text>
-<text class="t2" x="222.0" y="438" font-size="11" text-anchor="middle">0.01</text>
-<text class="t2" x="348.6" y="438" font-size="11" text-anchor="middle">0.1</text>
-<text class="t2" x="475.3" y="438" font-size="11" text-anchor="middle">1</text>
-<text class="t2" x="601.9" y="438" font-size="11" text-anchor="middle">10</text>
-<text class="t2" x="16" y="464" font-size="11">Source: moe-engine/benchmarks/gpu_results_t4.json, gpu_results_a100.json</text>
+<rect class="bg" width="760" height="692" rx="6"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">Router forward throughput on one GPU</text>
+<text class="t2" x="16" y="45" font-size="12">Million tokens/s, log scale. Ratios are Triton's throughput over the CPU reference path and over eager</text>
+<text class="t2" x="16" y="61" font-size="12">PyTorch fp32 on the same GPU. The June and July runs had no eager GPU baseline.</text>
+<circle class="cpu ring" cx="22" cy="86" r="5"/><text class="t2" x="32" y="90" font-size="12">CPU reference path</text>
+<rect class="eager ring" x="157" y="81" width="10" height="10"/><text class="t2" x="172" y="90" font-size="12">Eager PyTorch, GPU</text>
+<circle class="gpu ring" cx="302" cy="86" r="5"/><text class="t2" x="312" y="90" font-size="12">Triton kernel, GPU</text>
+<text class="t2" x="668" y="90" font-size="12" text-anchor="end">vs CPU</text>
+<text class="t2" x="744" y="90" font-size="12" text-anchor="end">vs eager</text>
+<text class="t1" x="16" y="128" font-size="13" font-weight="600">T4, Google Colab (June 2026)</text>
+<line class="grid" x1="222.0" x2="222.0" y1="140" y2="264"/>
+<line class="grid" x1="324.4" x2="324.4" y1="140" y2="264"/>
+<line class="grid" x1="426.8" x2="426.8" y1="140" y2="264"/>
+<line class="grid" x1="529.2" x2="529.2" y1="140" y2="264"/>
+<text class="t2" x="16" y="163.0" font-size="12">N=512  H=256  E=16  K=2</text>
+<line class="link" x1="413.8" x2="460.6" y1="159.0" y2="159.0"/>
+<circle class="cpu ring" cx="413.8" cy="159.0" r="5"/>
+<circle class="gpu ring" cx="460.6" cy="159.0" r="5"/>
+<text class="t1" x="668" y="163.0" font-size="12" text-anchor="end">2.9×</text>
+<text class="t1" x="744" y="163.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="16" y="193.0" font-size="12">N=1024  H=512  E=32  K=2</text>
+<line class="link" x1="388.3" x2="484.3" y1="189.0" y2="189.0"/>
+<circle class="cpu ring" cx="388.3" cy="189.0" r="5"/>
+<circle class="gpu ring" cx="484.3" cy="189.0" r="5"/>
+<text class="t1" x="668" y="193.0" font-size="12" text-anchor="end">8.7×</text>
+<text class="t1" x="744" y="193.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="16" y="223.0" font-size="12">N=2048  H=1024  E=64  K=2</text>
+<line class="link" x1="362.7" x2="496.8" y1="219.0" y2="219.0"/>
+<circle class="cpu ring" cx="362.7" cy="219.0" r="5"/>
+<circle class="gpu ring" cx="496.8" cy="219.0" r="5"/>
+<text class="t1" x="668" y="223.0" font-size="12" text-anchor="end">20.4×</text>
+<text class="t1" x="744" y="223.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="16" y="253.0" font-size="12">N=4096  H=2048  E=64  K=4</text>
+<line class="link" x1="298.3" x2="493.2" y1="249.0" y2="249.0"/>
+<circle class="cpu ring" cx="298.3" cy="249.0" r="5"/>
+<circle class="gpu ring" cx="493.2" cy="249.0" r="5"/>
+<text class="t1" x="668" y="253.0" font-size="12" text-anchor="end">80.1×</text>
+<text class="t1" x="744" y="253.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="222.0" y="278" font-size="11" text-anchor="middle">0.01</text>
+<text class="t2" x="324.4" y="278" font-size="11" text-anchor="middle">0.1</text>
+<text class="t2" x="426.8" y="278" font-size="11" text-anchor="middle">1</text>
+<text class="t2" x="529.2" y="278" font-size="11" text-anchor="middle">10</text>
+<text class="t1" x="16" y="306" font-size="13" font-weight="600">T4, Modal (December 2026)</text>
+<line class="grid" x1="222.0" x2="222.0" y1="318" y2="442"/>
+<line class="grid" x1="324.4" x2="324.4" y1="318" y2="442"/>
+<line class="grid" x1="426.8" x2="426.8" y1="318" y2="442"/>
+<line class="grid" x1="529.2" x2="529.2" y1="318" y2="442"/>
+<text class="t2" x="16" y="341.0" font-size="12">N=512  H=256  E=16  K=2</text>
+<line class="link" x1="401.7" x2="494.2" y1="337.0" y2="337.0"/>
+<circle class="cpu ring" cx="401.7" cy="337.0" r="5"/>
+<rect class="eager ring" x="489.2" y="332.0" width="10" height="10"/>
+<circle class="gpu ring" cx="470.0" cy="337.0" r="5"/>
+<text class="t1" x="668" y="341.0" font-size="12" text-anchor="end">4.7×</text>
+<text class="t1" x="744" y="341.0" font-size="12" text-anchor="end">0.58×</text>
+<text class="t2" x="16" y="371.0" font-size="12">N=1024  H=512  E=32  K=2</text>
+<line class="link" x1="416.7" x2="518.4" y1="367.0" y2="367.0"/>
+<circle class="cpu ring" cx="416.7" cy="367.0" r="5"/>
+<rect class="eager ring" x="513.4" y="362.0" width="10" height="10"/>
+<circle class="gpu ring" cx="494.2" cy="367.0" r="5"/>
+<text class="t1" x="668" y="371.0" font-size="12" text-anchor="end">5.7×</text>
+<text class="t1" x="744" y="371.0" font-size="12" text-anchor="end">0.58×</text>
+<text class="t2" x="16" y="401.0" font-size="12">N=2048  H=1024  E=64  K=2</text>
+<line class="link" x1="407.4" x2="512.6" y1="397.0" y2="397.0"/>
+<circle class="cpu ring" cx="407.4" cy="397.0" r="5"/>
+<rect class="eager ring" x="507.6" y="392.0" width="10" height="10"/>
+<circle class="gpu ring" cx="501.0" cy="397.0" r="5"/>
+<text class="t1" x="668" y="401.0" font-size="12" text-anchor="end">8.2×</text>
+<text class="t1" x="744" y="401.0" font-size="12" text-anchor="end">0.77×</text>
+<text class="t2" x="16" y="431.0" font-size="12">N=4096  H=2048  E=64  K=4</text>
+<line class="link" x1="369.9" x2="501.3" y1="427.0" y2="427.0"/>
+<circle class="cpu ring" cx="369.9" cy="427.0" r="5"/>
+<rect class="eager ring" x="496.3" y="422.0" width="10" height="10"/>
+<circle class="gpu ring" cx="494.6" cy="427.0" r="5"/>
+<text class="t1" x="668" y="431.0" font-size="12" text-anchor="end">16.5×</text>
+<text class="t1" x="744" y="431.0" font-size="12" text-anchor="end">0.86×</text>
+<text class="t2" x="222.0" y="456" font-size="11" text-anchor="middle">0.01</text>
+<text class="t2" x="324.4" y="456" font-size="11" text-anchor="middle">0.1</text>
+<text class="t2" x="426.8" y="456" font-size="11" text-anchor="middle">1</text>
+<text class="t2" x="529.2" y="456" font-size="11" text-anchor="middle">10</text>
+<text class="t1" x="16" y="484" font-size="13" font-weight="600">A100-SXM4-80GB, Lightning AI (July 2026)</text>
+<line class="grid" x1="222.0" x2="222.0" y1="496" y2="620"/>
+<line class="grid" x1="324.4" x2="324.4" y1="496" y2="620"/>
+<line class="grid" x1="426.8" x2="426.8" y1="496" y2="620"/>
+<line class="grid" x1="529.2" x2="529.2" y1="496" y2="620"/>
+<text class="t2" x="16" y="519.0" font-size="12">N=512  H=256  E=16  K=2</text>
+<line class="link" x1="432.5" x2="458.7" y1="515.0" y2="515.0"/>
+<circle class="cpu ring" cx="432.5" cy="515.0" r="5"/>
+<circle class="gpu ring" cx="458.7" cy="515.0" r="5"/>
+<text class="t1" x="668" y="519.0" font-size="12" text-anchor="end">1.8×</text>
+<text class="t1" x="744" y="519.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="16" y="549.0" font-size="12">N=1024  H=512  E=32  K=2</text>
+<line class="link" x1="410.7" x2="487.7" y1="545.0" y2="545.0"/>
+<circle class="cpu ring" cx="410.7" cy="545.0" r="5"/>
+<circle class="gpu ring" cx="487.7" cy="545.0" r="5"/>
+<text class="t1" x="668" y="549.0" font-size="12" text-anchor="end">5.7×</text>
+<text class="t1" x="744" y="549.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="16" y="579.0" font-size="12">N=2048  H=1024  E=64  K=2</text>
+<line class="link" x1="395.6" x2="505.3" y1="575.0" y2="575.0"/>
+<circle class="cpu ring" cx="395.6" cy="575.0" r="5"/>
+<circle class="gpu ring" cx="505.3" cy="575.0" r="5"/>
+<text class="t1" x="668" y="579.0" font-size="12" text-anchor="end">11.8×</text>
+<text class="t1" x="744" y="579.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="16" y="609.0" font-size="12">N=4096  H=2048  E=64  K=4</text>
+<line class="link" x1="351.2" x2="530.2" y1="605.0" y2="605.0"/>
+<circle class="cpu ring" cx="351.2" cy="605.0" r="5"/>
+<circle class="gpu ring" cx="530.2" cy="605.0" r="5"/>
+<text class="t1" x="668" y="609.0" font-size="12" text-anchor="end">56.0×</text>
+<text class="t1" x="744" y="609.0" font-size="12" text-anchor="end">—</text>
+<text class="t2" x="222.0" y="634" font-size="11" text-anchor="middle">0.01</text>
+<text class="t2" x="324.4" y="634" font-size="11" text-anchor="middle">0.1</text>
+<text class="t2" x="426.8" y="634" font-size="11" text-anchor="middle">1</text>
+<text class="t2" x="529.2" y="634" font-size="11" text-anchor="middle">10</text>
+<text class="t2" x="16" y="662" font-size="11">Sources: moe-engine/benchmarks/gpu_results_t4.json, gpu_results_a100.json,</text>
+<text class="t2" x="16" y="678" font-size="11">gpu_runs/results/t4_smoke-ab6616d.json. One run per host; 20-iteration means.</text>
 </svg>

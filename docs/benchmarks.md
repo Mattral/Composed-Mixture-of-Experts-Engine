@@ -480,7 +480,7 @@ deterministic and fast. Real GPU throughput numbers require at least Tier 1.
 The June 2026 T4 validation confirmed the Triton kernel is functionally correct
 at production-like shapes. These numbers are in `moe-engine/benchmarks/BENCHMARKS.md`.
 
-**Headline: 80.1× versus the CPU reference path at N=4096, H=2048, E=64, K=4 on the T4 host. There is no GPU baseline comparison yet. The CPU baseline in this table is 0.056 M tok/s, which differs from the A100 table's 0.183 M tok/s.**
+**Headline: 80.1× versus the CPU reference path at N=4096, H=2048, E=64, K=4 on the T4 host. It is not a kernel speedup: on a T4 in December 2026, eager PyTorch on the same GPU was faster than the Triton kernel at every shape (`RESULTS.md`, "Router Kernel — GPU baseline"). The CPU baseline in this table is 0.056 M tok/s, which differs from the A100 table's 0.183 M tok/s.**
 
 | Config | CPU (M tok/s) | T4 (M tok/s) | Speedup |
 |--------|:---:|:---:|:---:|

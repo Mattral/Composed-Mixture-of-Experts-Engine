@@ -92,10 +92,11 @@ Path: Triton fused kernel (single HBM pass)
 | 2048 | 1024 | 64 | 2 |         0.236 |        4.832 |   **20.4×** |
 | 4096 | 2048 | 64 | 4 |         0.056 |        4.454 |   **80.1×** |
 
-Speedup in this table is versus the CPU reference path on the T4 host. There is no GPU baseline comparison yet.
-
-The 80× figure at N=4096, H=2048 is the most production-relevant data point:
-it corresponds to a realistic MoE router at Mixtral-style scale.
+Speedup in this table is versus the CPU reference path on the T4 host, not a
+kernel speedup. A December 2026 run on a T4 measured eager PyTorch fp32 on the
+same GPU as faster than the Triton kernel at all four shapes (Triton at
+0.58–0.86× of its throughput); see `RESULTS.md`, "Router Kernel — GPU
+baseline", and `benchmarks/run_benchmark.py` (`router_fwd_torch`).
 
 ---
 

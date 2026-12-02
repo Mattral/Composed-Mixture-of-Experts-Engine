@@ -113,64 +113,86 @@ def render_svg(ev: dict) -> str:
 
 BENCH = ROOT / "moe-engine" / "benchmarks"
 ROUTER_SVG = ROOT / "docs" / "figures" / "router_throughput.svg"
+GPU_RESULTS = ROOT / "gpu_runs" / "results"
+# (panel title, source file). A list of benchmark entries, or a gpu_runs result
+# file whose step carries the benchmark output under "bench".
 ROUTER_RUNS = [
-    ("T4 (June 2026)", "gpu_results_t4.json"),
-    ("A100-SXM4-80GB (July 2026)", "gpu_results_a100.json"),
+    ("T4, Google Colab (June 2026)", BENCH / "gpu_results_t4.json"),
+    ("T4, Modal (December 2026)", GPU_RESULTS / "t4_smoke-ab6616d.json"),
+    ("A100-SXM4-80GB, Lightning AI (July 2026)", BENCH / "gpu_results_a100.json"),
 ]
 
 
-def _router_rows(path: Path) -> list:
-    """(label, cpu_tok_s, gpu_tok_s) for each router_fwd shape, in file order."""
+def _bench_entries(path: Path) -> list:
     data = json.loads(path.read_text(encoding="utf-8"))
-    cpu, gpu = {}, {}
-    for r in data:
-        if r["name"] != "router_fwd":
-            continue
+    if isinstance(data, list):
+        return data
+    return next(st["bench"] for st in data["result"]["steps"] if "bench" in st)
+
+
+def _router_rows(path: Path) -> list:
+    """(label, cpu, triton, eager or None) tokens/s per router_fwd shape."""
+    cpu, tri, eager = {}, {}, {}
+    for r in _bench_entries(path):
         key = (r["N"], r["H"], r["E"], r["K"])
-        (gpu if r["device"] == "cuda" else cpu)[key] = r["tokens_per_sec"]
-    return [(f"N={k[0]}  H={k[1]}  E={k[2]}  K={k[3]}", cpu[k], gpu[k]) for k in cpu if k in gpu]
+        if r["name"] == "router_fwd":
+            (tri if r["device"] == "cuda" else cpu)[key] = r["tokens_per_sec"]
+        elif r["name"] == "router_fwd_torch" and r["device"] == "cuda":
+            eager[key] = r["tokens_per_sec"]
+    return [
+        (f"N={k[0]}  H={k[1]}  E={k[2]}  K={k[3]}", cpu[k], tri[k], eager.get(k))
+        for k in cpu
+        if k in tri
+    ]
 
 
 def render_router_svg() -> str:
     import math
 
     lo, hi = 0.01, 20.0  # M tokens/s, log axis
-    x0, x1 = 222, 640
+    x0, x1 = 222, 560
 
     def xpos(v: float) -> float:
         return round(
             x0 + (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (x1 - x0), 1
         )
 
-    panels = [(title, _router_rows(BENCH / f)) for title, f in ROUTER_RUNS]
+    panels = [(title, _router_rows(f)) for title, f in ROUTER_RUNS]
     row_h, panel_head = 30, 34
-    top = 92
-    h = top + sum(panel_head + row_h * len(rows) + 10 for _, rows in panels) + 56
+    top = 110
+    h = top + sum(panel_head + row_h * len(rows) + 10 for _, rows in panels) + 90
+    c_cpu, c_eager = W - 92, W - 16
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" '
         f'height="{h}" role="img" aria-labelledby="t d">',
-        '<title id="t">Router forward throughput, Triton GPU vs CPU reference path</title>',
-        '<desc id="d">Dumbbell chart per input shape on a log axis, from '
-        "moe-engine/benchmarks/gpu_results_t4.json and gpu_results_a100.json.</desc>",
+        '<title id="t">Router forward throughput: Triton, eager PyTorch and the CPU path</title>',
+        '<desc id="d">Per input shape on a log axis: the CPU reference path, eager '
+        "PyTorch fp32 on the GPU (where measured) and the Triton kernel. Sources are listed "
+        "at the bottom; the table version is in RESULTS.md.</desc>",
         "<style>",
         ".bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}"
         ".link{stroke:#c3c2b7;stroke-width:2}.gpu{fill:#2a78d6}.cpu{fill:#eb6834}"
-        ".ring{stroke:#fcfcfb;stroke-width:2}",
+        ".eager{fill:#1baf7a}.ring{stroke:#fcfcfb;stroke-width:2}",
         "@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}"
         ".t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.link{stroke:#383835}.gpu{fill:#3987e5}"
-        ".cpu{fill:#d95926}.ring{stroke:#1a1a19}}",
+        ".cpu{fill:#d95926}.eager{fill:#199e70}.ring{stroke:#1a1a19}}",
         "text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}",
         "</style>",
         f'<rect class="bg" width="{W}" height="{h}" rx="6"/>',
         '<text class="t1" x="16" y="26" font-size="16" font-weight="600">'
-        "Router forward throughput: Triton on one GPU vs the CPU reference path</text>",
+        "Router forward throughput on one GPU</text>",
         '<text class="t2" x="16" y="45" font-size="12">Million tokens/s, log scale. '
-        "Speedup is versus the CPU reference path on the same host; no GPU baseline.</text>",
-        '<circle class="cpu ring" cx="22" cy="68" r="5"/><text class="t2" x="32" y="72" '
+        "Ratios are Triton's throughput over the CPU reference path and over eager</text>",
+        '<text class="t2" x="16" y="61" font-size="12">PyTorch fp32 on the same GPU. '
+        "The June and July runs had no eager GPU baseline.</text>",
+        '<circle class="cpu ring" cx="22" cy="86" r="5"/><text class="t2" x="32" y="90" '
         'font-size="12">CPU reference path</text>',
-        '<circle class="gpu ring" cx="172" cy="68" r="5"/><text class="t2" x="182" y="72" '
+        '<rect class="eager ring" x="157" y="81" width="10" height="10"/>'
+        '<text class="t2" x="172" y="90" font-size="12">Eager PyTorch, GPU</text>',
+        '<circle class="gpu ring" cx="302" cy="86" r="5"/><text class="t2" x="312" y="90" '
         'font-size="12">Triton kernel, GPU</text>',
-        f'<text class="t2" x="{W - 16}" y="72" font-size="12" text-anchor="end">Speedup</text>',
+        f'<text class="t2" x="{c_cpu}" y="90" font-size="12" text-anchor="end">vs CPU</text>',
+        f'<text class="t2" x="{c_eager}" y="90" font-size="12" text-anchor="end">vs eager</text>',
     ]
     y = top
     for title, rows in panels:
@@ -184,16 +206,27 @@ def render_router_svg() -> str:
             out.append(
                 f'<line class="grid" x1="{tx}" x2="{tx}" y1="{y - 4}" y2="{y + row_h * len(rows)}"/>'
             )
-        for label, cpu, gpu in rows:
+        for label, cpu, gpu, eager in rows:
             cy = y + row_h / 2
             c, g = xpos(cpu / 1e6), xpos(gpu / 1e6)
+            xs = [c, g] + ([xpos(eager / 1e6)] if eager else [])
             out.append(f'<text class="t2" x="16" y="{cy + 4}" font-size="12">{label}</text>')
-            out.append(f'<line class="link" x1="{c}" x2="{g}" y1="{cy}" y2="{cy}"/>')
+            out.append(f'<line class="link" x1="{min(xs)}" x2="{max(xs)}" y1="{cy}" y2="{cy}"/>')
             out.append(f'<circle class="cpu ring" cx="{c}" cy="{cy}" r="5"/>')
+            if eager:
+                e = xpos(eager / 1e6)
+                out.append(
+                    f'<rect class="eager ring" x="{e - 5}" y="{cy - 5}" width="10" height="10"/>'
+                )
             out.append(f'<circle class="gpu ring" cx="{g}" cy="{cy}" r="5"/>')
             out.append(
-                f'<text class="t1" x="{W - 16}" y="{cy + 4}" font-size="12" '
+                f'<text class="t1" x="{c_cpu}" y="{cy + 4}" font-size="12" '
                 f'text-anchor="end">{gpu / cpu:.1f}×</text>'
+            )
+            ratio = f"{gpu / eager:.2f}×" if eager else "—"
+            out.append(
+                f'<text class="t1" x="{c_eager}" y="{cy + 4}" font-size="12" '
+                f'text-anchor="end">{ratio}</text>'
             )
             y += row_h
         for tick, lab in ((0.01, "0.01"), (0.1, "0.1"), (1, "1"), (10, "10")):
@@ -203,8 +236,12 @@ def render_router_svg() -> str:
             )
         y += 10 + 14
     out.append(
-        f'<text class="t2" x="16" y="{h - 12}" font-size="11">Source: '
-        "moe-engine/benchmarks/gpu_results_t4.json, gpu_results_a100.json</text>"
+        f'<text class="t2" x="16" y="{h - 30}" font-size="11">Sources: '
+        "moe-engine/benchmarks/gpu_results_t4.json, gpu_results_a100.json,</text>"
+    )
+    out.append(
+        f'<text class="t2" x="16" y="{h - 14}" font-size="11">'
+        "gpu_runs/results/t4_smoke-ab6616d.json. One run per host; 20-iteration means.</text>"
     )
     out.append("</svg>")
     return "\n".join(out) + "\n"
