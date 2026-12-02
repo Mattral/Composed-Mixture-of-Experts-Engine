@@ -20,10 +20,11 @@ some minutes. Credits only; no charges beyond the monthly credits so far.
 | 2026-12-02 | a100_router (1× A100-80GB), commit c42acd7 | ap-3tKwcz4YHfEkjCR99YznJa | 54 s | $0.39 / $0.98 | $0.0409 | passed: kernels 63 passed 1 skipped; router baselines (eager, compile, fp16, bf16) |
 | 2026-12-02 | a100_router rerun for the N=1024 Triton figure, commit 2e66221 | ap-elztRlKVcDC9gNPR11X9uD | 63 s | $0.39 / $0.98 | $0.0491 | passed; N=1024 Triton time reproduced (0.509 → 0.527 ms) |
 | 2026-12-02 | t4x4_nccl rerun with store diagnostics, commit 2e66221 | ap-znPjEKNfFtZIDxIBQhWi4G | 553 s | $1.00 / $1.50 | $0.4575 | passed: sweep 23 passed; 4-rank set 106 passed, 0 failed. No TCPStore timeout; store connect 1.58 s median, 2.40 s max over 220 rank connects |
+| 2026-12-02 | h100_router (1× H100, benchmark only), commit 9eb9d14 | ap-pMtvsAjjfNkJSEtDK0rfQX | 46 s | $0.14 / $0.35 | $0.0371 | ran: Triton router on sm_90; eager PyTorch faster at every shape and dtype. Kernel tests not run on H100 |
 
 Billed / expected on the rehearsals was 1.9× and 1.3×. The per-second
 formula applied to the actual elapsed time was within 5% of the bill; the
 expected durations were short. They were raised after these runs (see
 `STAGES` in `modal_app.py`).
 
-Running total billed: $2.23 (2026-12-02, `modal billing report`).
+Running total billed: $2.27 (2026-12-02, `modal billing report`).
