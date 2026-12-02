@@ -103,7 +103,9 @@ def _sh(cmd: list, env: dict | None = None, timeout: int = 1500) -> dict:
         timeout=timeout,
     )
     out = (p.stdout + p.stderr).replace("/root/moe-engine/", "")
+    full = {"full_output": out[-2_000_000:]} if p.returncode != 0 else {}
     return {
+        **full,
         "cmd": " ".join(cmd),
         "env": env or {},
         "rc": p.returncode,
@@ -163,10 +165,16 @@ def _pytest(args: list, env: dict | None = None, timeout: int = 1500) -> dict:
             "addopts=",
             "-q",
             "-rfEsxX",
+            "--tb=short",
+            "--junitxml=/tmp/junit.xml",
         ],
         env=env,
         timeout=timeout,
     )
+    junit = Path("/tmp/junit.xml")
+    if junit.exists():
+        r["junit_xml"] = junit.read_text().replace("/root/moe-engine/", "")
+        junit.unlink()
     lines = [ln for ln in r["tail"].splitlines() if ln.strip()]
     r["summary"] = lines[-1] if lines else ""
     return r
@@ -320,7 +328,23 @@ def main(stage: str):
         "result": payload,
     }
     RESULTS.mkdir(parents=True, exist_ok=True)
-    out = RESULTS / f"{stage}-{commit}.json"
+    base = f"{stage}-{commit}"
+    n = 2
+    while (RESULTS / f"{base}.json").exists():
+        base = f"{stage}-{commit}-run{n}"
+        n += 1
+    out = RESULTS / f"{base}.json"
+    # JUnit XML and the full output of failed steps go to their own files, so
+    # no failure is ever cut to the tail kept in the JSON.
+    for i, step in enumerate((payload or {}).get("steps", [])):
+        if "junit_xml" in step:
+            path = RESULTS / f"{base}.step{i}.junit.xml"
+            path.write_text(step.pop("junit_xml"))
+            step["junit_file"] = path.name
+        if "full_output" in step:
+            path = RESULTS / f"{base}.step{i}.failed.log"
+            path.write_text(step.pop("full_output"))
+            step["full_output_file"] = path.name
     out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"status={status} elapsed={elapsed:.0f}s (wall clock incl. image build and queue)")
     print(f"cost at that elapsed time: ~${record['cost_estimate_usd']:.2f}")

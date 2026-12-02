@@ -21,4 +21,7 @@ Each run writes `results/<stage>-<commit>.json`: commit, whether the
 `moe-engine/` tree had uncommitted changes, GPU type and count, backend,
 torch/CUDA/NCCL/Triton versions, per-step command, exit code, duration and
 output tail, and an estimated cost from the per-second prices dated in
-`modal_app.py`. One node only; nothing here is multi-node.
+`modal_app.py`. Each pytest step also writes `<run>.step<i>.junit.xml`, and
+any step that exits non-zero writes its full output to
+`<run>.step<i>.failed.log`. Cost per run, estimated and billed:
+[`ledger.md`](ledger.md). One node only; nothing here is multi-node.
