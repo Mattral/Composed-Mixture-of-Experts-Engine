@@ -28,8 +28,11 @@ under `torch.no_grad()`, with the **same seed on every rank** (so expert *j*
 was identical on every rank and a token sent to the wrong rank still
 matched), every EP case had `E % ep_size == 0`, and CI excluded the
 multi-process tier. 409 tests passed while EP/TP/SP training was broken (F15).
-It was found by an external audit that ran probes comparing against a
+It was found by an audit that ran probes comparing against a
 dense single-device reference with distinct per-rank weights.
+
+> **Correction (2 December 2026).** An earlier version of this ADR called
+> the October audit external. It was not: it was run within the project.
 
 ## Decision
 
