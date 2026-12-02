@@ -65,6 +65,18 @@ def _train_api():
 # ===========================================================================
 
 
+def _cpu_default(fn):
+    """``train.micro_batch`` draws from a CPU generator and moves the batch to
+    ``topology.device`` itself. Under the NCCL harness the default device is
+    the rank's GPU, so call it with CPU as the default device."""
+
+    def call(*args):
+        with torch.device("cpu"):
+            return fn(*args)
+
+    return call
+
+
 def _batch_worker(rank: int, ws: int, cfg: dict) -> list:
     topo = build_topology(
         dp_size=cfg["dp"], ep_size=cfg["ep"], tp_size=cfg["tp"], device_type=DEVICE_TYPE
@@ -72,6 +84,7 @@ def _batch_worker(rank: int, ws: int, cfg: dict) -> list:
     micro_batch, _, err = _train_api()
     if micro_batch is None:
         return [check("batch", "train.micro_batch", False, err)]
+    micro_batch = _cpu_default(micro_batch)
     a = micro_batch(11, 3, 1, topo, 2, 8, 128)
     again = micro_batch(11, 3, 1, topo, 2, 8, 128)
     other = micro_batch(11, 3, 0, topo, 2, 8, 128)
@@ -119,6 +132,7 @@ def _step_worker(rank: int, ws: int, cfg_in: dict) -> list:
     micro_batch, train_step, err = _train_api()
     if train_step is None:
         return [check("step", "train.train_step", False, err)]
+    micro_batch = _cpu_default(micro_batch)
     batches = [micro_batch(7, 0, a, topo, 2, m.sequence_length, V) for a in range(G)]
 
     # ---- Dense reference: full experts from both TP shards. ----

@@ -42,6 +42,7 @@ from tests._differential import (  # noqa: E402
     check,
     compare,
     failures_for,
+    gen,
     run_multiprocess,
 )
 
@@ -224,7 +225,7 @@ def _fsdp_moe_worker(rank: int, ws: int, cfg: dict) -> list:
     gate_w = layer.router.gate_w.detach().clone()
 
     def batch(r):
-        g = torch.Generator().manual_seed(100 + r)
+        g = gen(100 + r)
         x = torch.randn(N, H, generator=g)
         x[:, 0] = 5.0 if r == 0 else -5.0
         return x, torch.randn(N, H, generator=g)
@@ -411,7 +412,7 @@ def _edp_worker(rank: int, ws: int, cfg: dict) -> list:
         mesh = getattr(p, "device_mesh", None)
         checks.append(check("edp", f"{name} sharded over DP", ok, f"mesh={mesh}"))
 
-    g = torch.Generator().manual_seed(7 + rank)  # different tokens on every rank
+    g = gen(7 + rank)  # different tokens on every rank
     for _ in range(3):
         x = torch.randn(6, 4, generator=g)
         opt.zero_grad()
