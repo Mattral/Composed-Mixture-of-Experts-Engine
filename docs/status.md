@@ -159,23 +159,25 @@ The GPU runs found three defects the CPU CI did not: the stream ordering
 an empty rank until the sweep added in `a629aba`), and the harness's mixing
 of CPU generators with a CUDA default device.
 
-**Not yet verified:**
+**Not yet verified**, each with the kind of gap it is:
 
 - A TCPStore connect timeout at 4 ranks on Modal: a rank's store client
   could not reach rank 0's store within 30 s. Counts per run, tests run on
   4× T4: 1 of 91 at `ed2e243` (`dp2-tp2` token count), 1 of 24 at `0bf8eec`
   (`ep4-E10-k2-imbal-drop`), 0 of 129 at `2e66221` (120 s store timeout,
   per-rank logging: 220 connects, 2.4 s at most). On 2× T4: 0 of 306 tests.
-  Not seen on Gloo/CPU. Cause not determined
-- FSDP2 at dp > 2 on any backend
+  Not seen on Gloo/CPU. *Cause not determined.*
+- FSDP2 at dp > 2 on any backend. *No test case yet.*
 - An empty batch on one EP rank while its peers have tokens: the EP worker
   gives every rank the same token count, and a batch empty on every rank
-  cannot be checked against the dense reference
-- Chaos A over NCCL
-- Pipeline parallelism on NCCL (its tests are not in the GPU stages)
-- Kernel tests on H100: only the router benchmark ran there (it compiles and
-  runs on sm_90)
-- Multi-node
+  cannot be checked against the dense reference. *No test case yet.*
+- Chaos A over NCCL. *Harness is Gloo-only:* `_chaos_worker.py` hard-codes
+  `backend="gloo"`.
+- Pipeline parallelism on NCCL. *Harness gap:* its tests create Gloo
+  process groups (`test_pipeline_parallel.py`) and are not in the GPU stages.
+- Kernel tests on H100. *Not run:* only the router benchmark ran there (it
+  compiles and runs on sm_90).
+- Multi-node. *Needs hardware:* more than one node.
 
 ## Running each job locally
 
