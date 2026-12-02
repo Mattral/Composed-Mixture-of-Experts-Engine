@@ -26,7 +26,7 @@ RESULTS = REPO / "gpu_runs" / "results"
 
 # Prices from modal.com/pricing, read 2026-12-01 (USD per second).
 PRICE_DATE = "2026-12-01"
-GPU_PER_S = {"T4": 0.000164, "H100": 0.001097}
+GPU_PER_S = {"T4": 0.000164, "A100-80GB": 0.000694, "H100": 0.001097}
 CPU_CORE_PER_S = 0.0000131
 MEM_GIB_PER_S = 0.00000222
 
@@ -73,6 +73,7 @@ STAGES = {
     "t4_smoke": ("T4", "T4", 1, 4.0, 16, 900, 600),
     "t4x2_nccl": ("T4:2", "T4", 2, 8.0, 32, 1800, 1200),
     "t4x4_nccl": ("T4:4", "T4", 4, 8.0, 32, 1800, 1200),
+    "a100_router": ("A100-80GB", "A100-80GB", 1, 4.0, 32, 1200, 480),
     "h100_triton": ("H100", "H100", 1, 4.0, 32, 2700, 900),
 }
 
@@ -204,13 +205,14 @@ def _run_stage(stage: str) -> dict:
         # tests' CPU path and the benchmark's CPU sweep.
         steps.append(_pytest([*DIFFERENTIAL, "-x", "--timeout=600"], {"GLOO_SOCKET_IFNAME": "lo"}))
         steps.append(_pytest([*KERNELS, "-x"]))
-    elif stage in ("t4_smoke", "h100_triton"):
+    elif stage in ("t4_smoke", "h100_triton", "a100_router"):
         steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"]))
         if stage == "t4_smoke":
             steps.append(_sh(["python", "train.py", "--config", "configs/smoke.yaml", "--smoke"]))
-        steps.append(
-            _sh(["python", "benchmarks/run_benchmark.py", "--cuda", "--json", "/tmp/bench.json"])
-        )
+        bench = ["python", "benchmarks/run_benchmark.py", "--cuda", "--json", "/tmp/bench.json"]
+        if stage == "a100_router":
+            bench.append("--baselines")
+        steps.append(_sh(bench))
         steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
     elif stage == "t4x2_nccl":
         # 2-rank cases; 4-rank cases skip (2 GPUs visible).
@@ -257,6 +259,11 @@ def t4x4_nccl() -> dict:
     return _run_stage("t4x4_nccl")
 
 
+@app.function(**_opts("a100_router"))
+def a100_router() -> dict:
+    return _run_stage("a100_router")
+
+
 @app.function(**_opts("h100_triton"))
 def h100_triton() -> dict:
     return _run_stage("h100_triton")
@@ -267,6 +274,7 @@ FUNCTIONS = {
     "t4_smoke": t4_smoke,
     "t4x2_nccl": t4x2_nccl,
     "t4x4_nccl": t4x4_nccl,
+    "a100_router": a100_router,
     "h100_triton": h100_triton,
 }
 
