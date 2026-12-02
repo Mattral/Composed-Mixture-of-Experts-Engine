@@ -260,9 +260,11 @@ GLOO_SOCKET_IFNAME=lo pytest tests/test_chaos.py -v -k "scenario_b" -m chaos
 
 ### Scenario A: Node Kill + Recovery
 
-Measured 2026-12-01 on CPU/Gloo (WSL2 Ubuntu 24.04, torch 2.14.1+cpu):
-2/20 runs recovered with torchrun's default shared rendezvous store and 20/20
-with `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`, which the harness now sets. The
+Measured on CPU/Gloo with torch 2.14.1+cpu: with torchrun's default shared
+rendezvous store, 2/20 runs recovered on WSL2 Ubuntu 24.04 (2026-12-01) and
+1/20 on GitHub's ubuntu-22.04 runners (2026-12-02); with
+`TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`, which the harness now sets, 20/20 on
+both. The
 cause, per-run outcomes and the chart are in
 [`docs/status.md`](docs/status.md#chaos-scenario-a). Not run on NCCL.
 

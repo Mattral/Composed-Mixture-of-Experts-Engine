@@ -70,8 +70,17 @@ recorded run.
 agent restarts the group (`--max-restarts=2`), which resumes from the sharded
 snapshot and must finish with exact token counts and bit-identical weights.
 Per-run outcomes: [`evidence/chaos_a.json`](evidence/chaos_a.json).
-Environment: WSL2 Ubuntu 24.04, i9-9900, Python 3.12.3, torch 2.14.1+cpu,
-Gloo on loopback, 2026-12-01, commit `ad81c23`.
+Environments: WSL2 Ubuntu 24.04 on an i9-9900, Python 3.12.3, 2026-12-01,
+commit `ad81c23`; and GitHub's ubuntu-22.04 runners (native Linux),
+Python 3.11, 2026-12-02, run 46799754494. Both torch 2.14.1+cpu, Gloo on
+loopback.
+
+| Setting | WSL2 | Native Ubuntu |
+|---|---|---|
+| Shared rendezvous store (torchrun default) | 2/20 (3–30%) | 1/20 (1–24%) |
+| `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1` | 20/20 (84–100%) | 20/20 (84–100%) |
+
+The failure is not specific to WSL2.
 
 - **With torchrun's shared rendezvous store (its default): 2/20.** Every
   failure happened after the restart, while the new workers formed their
