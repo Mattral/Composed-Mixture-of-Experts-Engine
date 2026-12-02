@@ -127,14 +127,39 @@ def _torch_route(tokens: torch.Tensor, gate_w: torch.Tensor, K: int):
     return idx, vals / vals.sum(dim=-1, keepdim=True)
 
 
-def bench_router_forward_torch(N: int, H: int, E: int, K: int, device: str) -> BenchResult:
-    """GPU baseline for the router forward: eager PyTorch fp32 on the same
-    device and shapes as ``bench_router_forward``, timed the same way."""
-    tokens = torch.randn(N, H, device=device)
-    gate_w = torch.randn(H, E, device=device) * (H**-0.5)
-    mean_ms, std_ms = _time_fn(lambda: _torch_route(tokens, gate_w, K), sync_cuda=True)
+def bench_router_forward_torch(
+    N: int,
+    H: int,
+    E: int,
+    K: int,
+    device: str,
+    dtype: torch.dtype = torch.float32,
+    impl: str = "eager",
+) -> BenchResult:
+    """GPU baseline for the router forward, on the same device and shapes as
+    ``bench_router_forward`` and timed the same way.
+
+    ``impl``: ``"eager"`` (plain PyTorch ops), ``"compile"`` (``torch.compile``
+    of the same function; compilation happens in the warm-up calls) or
+    ``"triton"`` (this repository's kernel, for the fp16/bf16 inputs).
+    """
+    tokens = torch.randn(N, H, device=device, dtype=dtype)
+    gate_w = (torch.randn(H, E, device=device) * (H**-0.5)).to(dtype)
+    if impl == "compile":
+        fn = torch.compile(_torch_route)
+    elif impl == "triton":
+        fn = moe_topk_route
+    else:
+        fn = _torch_route
+    mean_ms, std_ms = _time_fn(lambda: fn(tokens, gate_w, K), sync_cuda=True)
+    dt = str(dtype).replace("torch.", "")
+    name = (
+        "router_fwd_torch"
+        if (impl, dtype) == ("eager", torch.float32)
+        else f"router_fwd_{impl}_{dt}"
+    )
     return BenchResult(
-        name="router_fwd_torch",
+        name=name,
         device=device,
         N=N,
         H=H,
@@ -145,7 +170,7 @@ def bench_router_forward_torch(N: int, H: int, E: int, K: int, device: str) -> B
         tokens_per_sec=N / (mean_ms / 1000),
         mfu_estimate=0.0,
         passed=True,
-        notes="eager PyTorch fp32 baseline",
+        notes=f"{impl} {dt} baseline",
     )
 
 
@@ -327,21 +352,48 @@ def bench_token_conservation(N: int, H: int, E: int, K: int, device: str) -> Ben
     )
 
 
+def run_router_baselines(device: str) -> List[BenchResult]:
+    """Extra router baselines on a GPU: Triton and eager at fp16/bf16, and
+    torch.compile of the eager router at fp32. A baseline that cannot run on
+    this device is recorded with its error and passed=False; it does not
+    fail the run (see main)."""
+    results = []
+    for N, H, E, K in ROUTER_CONFIGS:
+        for impl, dtype in (
+            ("triton", torch.float16),
+            ("eager", torch.float16),
+            ("triton", torch.bfloat16),
+            ("eager", torch.bfloat16),
+            ("compile", torch.float32),
+        ):
+            try:
+                r = bench_router_forward_torch(N, H, E, K, device, dtype=dtype, impl=impl)
+            except Exception as exc:  # noqa: BLE001 - recorded, see docstring
+                dt = str(dtype).replace("torch.", "")
+                r = BenchResult(
+                    f"router_fwd_{impl}_{dt}", device, N, H, E, K, 0, 0, 0, 0, False, str(exc)[:300]
+                )
+            print(f"  {r.name:<26} N={N}  {r.tokens_per_sec / 1e6:.2f}M tok/s  {r.notes}")
+            results.append(r)
+    return results
+
+
+ROUTER_CONFIGS = [
+    # (N,    H,   E,  K)  — varied scale
+    (512, 256, 16, 2),
+    (1024, 512, 32, 2),
+    (2048, 1024, 64, 2),
+    (4096, 2048, 64, 4),
+]
+
+
 def run_suite(device: str) -> List[BenchResult]:
     results = []
     print(f"\n{'=' * 60}")
     print(f"  moe-engine benchmark suite  |  device={device}")
     print(f"{'=' * 60}\n")
 
-    configs = [
-        # (N,    H,   E,  K)  — varied scale
-        (512, 256, 16, 2),
-        (1024, 512, 32, 2),
-        (2048, 1024, 64, 2),
-        (4096, 2048, 64, 4),
-    ]
-
-    for N, H, E, K in configs:
+    for N, H, E, K in ROUTER_CONFIGS:
         tag = f"N={N} H={H} E={E} K={K}"
         try:
             r = bench_router_forward(N, H, E, K, device)
@@ -441,6 +493,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cuda", action="store_true", help="Run GPU benchmarks (requires CUDA)")
     parser.add_argument("--csv", type=str, default=None, help="Save results to CSV file")
+    parser.add_argument(
+        "--baselines",
+        action="store_true",
+        help="With --cuda: also time fp16/bf16 and torch.compile router baselines",
+    )
     parser.add_argument("--json", type=str, default=None, help="Save results to JSON file")
     args = parser.parse_args()
 
@@ -453,6 +510,8 @@ def main():
             print("ERROR: --cuda requested but no CUDA device found")
             sys.exit(1)
         all_results.extend(run_suite("cuda"))
+        if args.baselines:
+            all_results.extend(run_router_baselines("cuda"))
 
     # JSON output
     json_data = [asdict(r) for r in all_results]
@@ -471,7 +530,17 @@ def main():
                 w.writerow(asdict(r))
         print(f"CSV saved to {args.csv}")
 
-    failed = [r for r in all_results if not r.passed]
+    # Extra baselines are context, not checks: one that cannot run on this
+    # GPU is in the JSON with its error but does not fail the run.
+    failed = [
+        r
+        for r in all_results
+        if not r.passed
+        and not r.notes.endswith("baseline")
+        and not r.name.startswith(
+            ("router_fwd_triton_", "router_fwd_eager_", "router_fwd_compile_")
+        )
+    ]
     if failed:
         print(f"\n{len(failed)} benchmark(s) FAILED:")
         for r in failed:
