@@ -30,6 +30,16 @@ from pkg.kernels.moe_router import (
 pytestmark = pytest.mark.cpu
 
 
+@pytest.fixture(autouse=True)
+def _triton_backend(monkeypatch):
+    """These tests exercise the Triton kernel on CUDA. Since eager became the
+    default router backend on CUDA, Triton is opt-in; select it here. On CPU
+    the reference path runs either way."""
+    import pkg.kernels.moe_router as _mr
+
+    monkeypatch.setattr(_mr, "ROUTER_BACKEND", "triton")
+
+
 @pytest.mark.parametrize(
     "B,S,H,E,K",
     [

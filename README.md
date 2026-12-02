@@ -23,7 +23,8 @@ clusters. What has been measured:
   (outputs and every gradient) on CPU at 2–4 processes, on every push. EP, TP,
   SP and FSDP2 also pass on NCCL with 2 and 4 T4 GPUs in one node.
 - **Router kernel:** correct on T4 and A100, runs on H100, and is slower than
-  eager PyTorch on the same GPU (0.20–0.86× of its throughput).
+  eager PyTorch on the same GPU (0.20–0.86× of its throughput), so eager
+  PyTorch is now the default router on GPU and the kernel is opt-in.
 - **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
   store per restart (CPU), against 1–2/20 with torchrun's default.
 - **Not yet:** more than 4 GPUs, multi-node, recovery on NCCL.

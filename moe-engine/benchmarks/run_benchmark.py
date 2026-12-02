@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 
 import torch  # noqa: E402
 
+import pkg.kernels.moe_router as moe_router  # noqa: E402
 from pkg.distributed.parallel_mesh import (  # noqa: E402
     DistributedMoELayer,
     _SwiGLUExpert,
@@ -58,6 +59,9 @@ class BenchResult:
     mfu_estimate: float  # rough MFU vs H100 peak
     passed: bool
     notes: str = ""
+    # Router path that actually ran: "triton", "eager", "reference" (fp64,
+    # CPU), "compile" (torch.compile of the eager router) or "" (no router).
+    router_path: str = ""
 
 
 def _time_fn(fn, warmup: int = 3, iters: int = 20, sync_cuda: bool = False):
@@ -87,7 +91,9 @@ def bench_router_forward(
     gate_w = torch.randn(H, E, device=device) * (H**-0.5)
 
     def fwd():
-        return moe_topk_route(tokens, gate_w, K, force_reference=(device == "cpu"))
+        return moe_topk_route(
+            tokens, gate_w, K, force_reference=(device == "cpu"), backend="triton"
+        )
 
     mean_ms, std_ms = _time_fn(fwd, sync_cuda=(device != "cpu"))
     tps = N / (mean_ms / 1000)
@@ -116,6 +122,7 @@ def bench_router_forward(
         tokens_per_sec=tps,
         mfu_estimate=mfu,
         passed=True,
+        router_path=moe_router.router_path(tokens, gate_w, device == "cpu", "triton"),
     )
 
 
@@ -148,7 +155,10 @@ def bench_router_forward_torch(
     if impl == "compile":
         fn = torch.compile(_torch_route)
     elif impl == "triton":
-        fn = moe_topk_route
+
+        def fn(t, g, k):
+            return moe_topk_route(t, g, k, backend="triton")
+
     else:
         fn = _torch_route
     mean_ms, std_ms = _time_fn(lambda: fn(tokens, gate_w, K), sync_cuda=True)
@@ -170,6 +180,9 @@ def bench_router_forward_torch(
         tokens_per_sec=N / (mean_ms / 1000),
         mfu_estimate=0.0,
         passed=True,
+        router_path=(
+            moe_router.router_path(tokens, gate_w, False, "triton") if impl == "triton" else impl
+        ),
         notes=f"{impl} {dt} baseline",
     )
 
@@ -183,7 +196,9 @@ def bench_router_fwd_bwd(
     gate_w.data *= H**-0.5
 
     def fwd_bwd():
-        idx, w = moe_topk_route(tokens, gate_w, K, force_reference=(device == "cpu"))
+        idx, w = moe_topk_route(
+            tokens, gate_w, K, force_reference=(device == "cpu"), backend="triton"
+        )
         loss = w.sum()
         loss.backward()
         if tokens.grad is not None:
@@ -216,6 +231,7 @@ def bench_router_fwd_bwd(
         tokens_per_sec=tps,
         mfu_estimate=mfu,
         passed=True,
+        router_path=moe_router.router_path(tokens, gate_w, device == "cpu", "triton"),
     )
 
 
@@ -262,6 +278,7 @@ def bench_moe_layer(
         tokens_per_sec=tps,
         mfu_estimate=mfu,
         passed=True,
+        router_path=layer.router.last_profile.router_path if layer.router.last_profile else "",
         notes=f"B={B} S={S} F={F}",
     )
 
@@ -509,6 +526,8 @@ def main():
         if not torch.cuda.is_available():
             print("ERROR: --cuda requested but no CUDA device found")
             sys.exit(1)
+        # Triton rows must not silently fall back to the reference path.
+        moe_router.ROUTER_STRICT = True
         all_results.extend(run_suite("cuda"))
         if args.baselines:
             all_results.extend(run_router_baselines("cuda"))

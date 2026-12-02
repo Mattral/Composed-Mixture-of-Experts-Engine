@@ -51,6 +51,7 @@ recorded run.
 | Component | Status | Evidence | Scope and notes |
 |---|---|---|---|
 | Triton router, forward and backward | ✅ | Push CI (CPU reference path); T4 and A100 notebooks (Triton path) | 31 cases vs an fp64 reference in `test_kernels_numerics.py`. GPU numbers: [`RESULTS.md`](../RESULTS.md) |
+| Router backend on GPU | ✅ | Push CI: `test_router_backend.py`; 1× T4 at `fe2331c` | Eager fp32 PyTorch is the default on CUDA; the Triton kernel is opt-in (`MOE_ROUTER_BACKEND=triton` or `backend="triton"`). `MOE_ROUTER_STRICT=1` raises instead of falling back to the reference path. CPU always uses the fp64 reference path. The router profile and each benchmark row record the path that ran. On 1× T4 the MoE layer ran the eager path, Triton rows ran strict, and the kernel tests passed with Triton selected |
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
 | EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, and degenerate routing (a rank with no tokens). NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`) |
