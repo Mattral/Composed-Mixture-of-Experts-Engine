@@ -218,8 +218,14 @@ def _run_stage(stage: str) -> dict:
         # 2-rank cases; 4-rank cases skip (2 GPUs visible).
         steps.append(_pytest([*DIFFERENTIAL, *NCCL_ARGS], nccl))
     elif stage == "t4x4_nccl":
-        # 4-rank cases only; the 2-rank cases ran in t4x2_nccl.
-        steps.append(_pytest([*DIFFERENTIAL, *NCCL_ARGS], {**nccl, "MOE_TEST_MIN_WORLD": "4"}))
+        # 4-rank cases only (the 2-rank cases ran in t4x2_nccl), then the
+        # degenerate-routing sweep at 2 ranks, which the first selection
+        # skips. Stops at the first failure.
+        args = ["--maxfail=1", "--timeout=60"]
+        steps.append(_pytest([*DIFFERENTIAL, *args], {**nccl, "MOE_TEST_MIN_WORLD": "4"}))
+        if steps[-1]["rc"] == 0:
+            sweep = ["-k", "allhot or N1 or N2 or capmin"]
+            steps.append(_pytest(["tests/test_differential.py", *sweep, *args], nccl))
     else:
         raise ValueError(stage)
     return {"env": _env_info(), "steps": steps}
