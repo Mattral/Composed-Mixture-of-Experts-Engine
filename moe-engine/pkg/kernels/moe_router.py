@@ -57,6 +57,7 @@ value, the same way it already does per ``BLOCK_E``.
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
@@ -92,6 +93,8 @@ class RouterProfile:
     # v0.2 additions — routing quality metrics
     expert_load_imbalance: float  # max_load / mean_load; 1.0 = perfect
     router_z_loss: float  # auxiliary z-loss magnitude (log-sum-exp)
+    # Path that computed this forward: "triton", "eager" or "reference".
+    router_path: str = "reference"
 
 
 # ==========================================================================
@@ -420,6 +423,57 @@ def _next_pow2(x: int) -> int:
 # actually ran.
 MIN_TRITON_DIM = 16
 
+# --------------------------------------------------------------------------
+# Router backend on CUDA. "eager" (default): plain fp32 PyTorch ops,
+# differentiated by autograd; measured faster than the Triton kernel on T4,
+# A100 and H100 (RESULTS.md). "triton": this module's kernel, opt-in. CPU
+# tensors always use the fp64 reference path, whatever the backend.
+# Strict mode: when Triton is requested but cannot run (not importable,
+# dimensions below MIN_TRITON_DIM, or the kernel raises), raise instead of
+# falling back to the reference path.
+# --------------------------------------------------------------------------
+ROUTER_BACKENDS = ("eager", "triton")
+ROUTER_BACKEND = os.environ.get("MOE_ROUTER_BACKEND", "eager")
+ROUTER_STRICT = os.environ.get("MOE_ROUTER_STRICT", "0") == "1"
+
+
+def router_path(
+    tokens: torch.Tensor,
+    gate_w: torch.Tensor,
+    force_reference: bool = False,
+    backend: Optional[str] = None,
+    strict: Optional[bool] = None,
+) -> str:
+    """Which path a forward takes: ``"reference"``, ``"eager"`` or ``"triton"``."""
+    backend = backend or ROUTER_BACKEND
+    if backend not in ROUTER_BACKENDS:
+        raise ValueError(f"router backend must be one of {ROUTER_BACKENDS}, got {backend!r}")
+    strict = ROUTER_STRICT if strict is None else strict
+    if force_reference or not tokens.is_cuda:
+        return "reference"
+    if backend == "eager":
+        return "eager"
+    if _should_use_triton(tokens, gate_w, False):
+        return "triton"
+    if strict:
+        raise RuntimeError(
+            "router backend 'triton' requested in strict mode but the kernel cannot run "
+            f"(Triton importable: {TRITON_AVAILABLE}, tokens {tuple(tokens.shape)}, "
+            f"gate_w {tuple(gate_w.shape)}, minimum dimension {MIN_TRITON_DIM})"
+        )
+    return "reference"
+
+
+def _eager_route(
+    tokens: torch.Tensor, gate_w: torch.Tensor, k: int
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """fp32 PyTorch routing (matmul, softmax, top-k, renormalise); autograd
+    gives the backward. Weights are returned in ``tokens``'s dtype."""
+    probs = torch.softmax(tokens.float() @ gate_w.float(), dim=-1)
+    vals, idx = torch.topk(probs, k=k, dim=-1)
+    w = vals / vals.sum(dim=-1, keepdim=True)
+    return idx.to(torch.long), w.to(tokens.dtype)
+
 
 def _should_use_triton(
     tokens: torch.Tensor,
@@ -483,6 +537,8 @@ class MoERouterFunction(torch.autograd.Function):
                     tokens, gate_w, k
                 )
             except Exception as e:
+                if ROUTER_STRICT:
+                    raise
                 print(f"Triton failed: {e}")
                 print("Falling back to reference router.")
                 use_triton = False
@@ -575,8 +631,10 @@ def moe_topk_route(
     gate_w: torch.Tensor,
     k: int,
     force_reference: bool = False,
+    backend: Optional[str] = None,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Differentiable top-K routing.
+    """Differentiable top-K routing. ``backend`` overrides ``ROUTER_BACKEND``
+    for CUDA tensors (see ``router_path``).
 
     Parameters
     ----------
@@ -596,7 +654,10 @@ def moe_topk_route(
         flat = tokens
     else:
         raise ValueError(f"tokens must be rank 2 or 3, got {tokens.dim()}")
-    return MoERouterFunction.apply(flat, gate_w, k, force_reference)
+    path = router_path(flat, gate_w, force_reference, backend)
+    if path == "eager":
+        return _eager_route(flat, gate_w, k)
+    return MoERouterFunction.apply(flat, gate_w, k, path != "triton")
 
 
 # ==========================================================================
@@ -674,6 +735,7 @@ class MoERouter(torch.nn.Module):
         self,
         tokens: torch.Tensor,
         force_reference: bool = False,
+        backend: Optional[str] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Returns (topk_idx [N, K], topk_w [N, K], dispatch_cnt [E]), plus the
         differentiable fp32 logits [N, E] as a 4th element when
@@ -701,8 +763,20 @@ class MoERouter(torch.nn.Module):
             topk_vals, idx = torch.topk(torch.softmax(logits64, dim=-1), k=self.top_k, dim=-1)
             w = (topk_vals / topk_vals.sum(-1, keepdim=True)).to(tokens.dtype)
         else:
-            idx, w = MoERouterAutograd.apply(
-                flat, gate_w, self.top_k, force_reference, _router_report
+            path = router_path(flat, gate_w, force_reference, backend)
+            if path == "eager":
+                idx, w = _eager_route(flat, gate_w, self.top_k)
+                _router_report["used_triton"] = False
+            else:
+                idx, w = MoERouterAutograd.apply(
+                    flat, gate_w, self.top_k, path != "triton", _router_report
+                )
+            _router_report["router_path"] = (
+                "triton"
+                if _router_report.get("used_triton")
+                else path
+                if path == "eager"
+                else "reference"
             )
 
         logits = None
@@ -767,6 +841,7 @@ class MoERouter(torch.nn.Module):
             tokens_per_expert_std=float(dispatch_cnt.float().std().item()),
             expert_load_imbalance=float(load_imbalance),
             router_z_loss=float(z_loss),
+            router_path=_router_report.get("router_path", "reference"),
         )
         if logits is not None:
             return idx, w, dispatch_cnt, logits

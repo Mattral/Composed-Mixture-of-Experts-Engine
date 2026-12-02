@@ -19,6 +19,9 @@ NCCL, or across multiple hosts unless it says so.
 - **NCCL test harness.** Under `MOE_TEST_BACKEND=nccl`, two `test_grad_sync` workers and `train.micro_batch` (via `test_train_step`) drew from CPU generators while CUDA was the default device; this failed three tests on 2× T4 and is fixed in the tests. `run_multiprocess` now terminates its workers when a case is interrupted.
 - **Chaos B check.** The `chaos-b` job counted `PASSED` lines that the repo's `-q` default suppresses, so it reported 0/0 and passed. It now counts from the JUnit XML and requires 10 of 10.
 
+### Changed
+- **Router default on GPU.** CUDA tensors now route with eager fp32 PyTorch by default; the Triton kernel is opt-in (`MOE_ROUTER_BACKEND=triton`, or `backend="triton"` on `moe_topk_route` and `MoERouter.forward`). Measured on T4, A100 and H100, eager was faster at every shape. `MOE_ROUTER_STRICT=1` makes a Triton request that cannot run, or a kernel exception, raise instead of falling back to the fp64 reference path. `RouterProfile.router_path` and a `router_path` field on every benchmark row record the path that ran; the benchmark's Triton rows run strict. CPU routing is unchanged (fp64 reference path). The new GPU default has not run on a GPU.
+
 ### Added
 - `test_pp_multiprocess_dp2_pp2_grads_match_dense`: 4 processes, dp=2 × pp=2 on one DeviceMesh. Each DP replica pipelines its own micro-batches, stage gradients are summed over DP with `sum_over_data_ranks`, and outputs and gradients match a dense reference. The test fails if the DP sum is removed. Pipeline parallelism with EP or TP, and inside `train.py`, is still untested.
 - `moe` console script (`pkg.cli:main`). It runs `scripts/cli.py` from the source tree, so it works for an editable install from a checkout and exits 1 with a message otherwise. `test-cpu` runs `moe --help`, `moe info` and `moe validate configs/`.

@@ -21,6 +21,16 @@ from pkg.kernels.moe_router import TRITON_AVAILABLE, moe_topk_route
 pytestmark = pytest.mark.cpu
 
 
+@pytest.fixture(autouse=True)
+def _triton_backend(monkeypatch):
+    """These tests exercise the Triton kernel on CUDA. Since eager became the
+    default router backend on CUDA, Triton is opt-in; select it here. On CPU
+    the reference path runs either way."""
+    import pkg.kernels.moe_router as _mr
+
+    monkeypatch.setattr(_mr, "ROUTER_BACKEND", "triton")
+
+
 def assert_close(a, b, atol=1e-5, rtol=1e-5, name=""):
     """Assert tensors are close with detailed error message.
 
