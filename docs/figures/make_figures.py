@@ -121,6 +121,7 @@ ROUTER_RUNS = [
     ("T4, Modal (December 2026)", GPU_RESULTS / "t4_smoke-ab6616d.json"),
     ("A100-SXM4-80GB, Lightning AI (July 2026)", BENCH / "gpu_results_a100.json"),
     ("A100-SXM4-80GB, Modal (December 2026)", GPU_RESULTS / "a100_router-2e66221.json"),
+    ("H100 80GB HBM3, Modal (December 2026)", GPU_RESULTS / "h100_router-9eb9d14.json"),
 ]
 
 
@@ -242,7 +243,7 @@ def render_router_svg() -> str:
     )
     out.append(
         f'<text class="t2" x="16" y="{h - 14}" font-size="11">'
-        "gpu_runs/results/t4_smoke-ab6616d.json, a100_router-2e66221.json. 20-iteration means.</text>"
+        "gpu_runs/results/t4_smoke-ab6616d.json, a100_router-2e66221.json, h100_router-9eb9d14.json.</text>"
     )
     out.append("</svg>")
     return "\n".join(out) + "\n"

@@ -69,7 +69,8 @@ Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, 
   4-rank cases on 4× T4. These runs found two EP bugs that CPU CI had
   missed; both are fixed.
 - **Not run**: pipeline parallelism on NCCL, Chaos A on NCCL, timing of the
-  CUDA-stream overlap, multi-node, H100.
+  CUDA-stream overlap, multi-node, kernel tests on H100 (only the router
+  benchmark ran there).
 
 Test counts, the CI job behind each row, and the commands to rerun each job
 are in **[`docs/status.md`](docs/status.md)**.
@@ -88,6 +89,7 @@ One row per input shape (N tokens, hidden size H, E experts, top-K). On a log ax
 - T4, Modal (December 2026): Triton 4.7–16.5× the CPU path; 0.58–0.86× eager PyTorch.
 - A100-SXM4-80GB, Lightning AI (July 2026): Triton 1.8–56.0× the CPU path; no eager baseline.
 - A100-SXM4-80GB, Modal (December 2026): Triton 3.7–50.1× the CPU path; 0.22–0.59× eager PyTorch.
+- H100 80GB HBM3, Modal (December 2026): Triton 2.1–95.7× the CPU path; 0.44–0.61× eager PyTorch.
 
 The CPU path differs between hosts and slows down as the shape grows, which drives most of the "vs CPU" ratio. Each panel is one run of 20 timed iterations on a shared cloud host. Absolute times: `RESULTS.md`.
 
@@ -96,8 +98,8 @@ The CPU path differs between hosts and slows down as the shape grows, which driv
 
 Measured in December 2026, eager PyTorch fp32 on the same GPU is faster than
 the Triton forward kernel at all four shapes: Triton reaches 0.58–0.86× of
-its throughput on a T4 and 0.20–0.59× on an A100 across two runs (also
-slower at fp16 and bf16). The 80.1× (T4) and 56.0× (A100) figures compare Triton with the CPU
+its throughput on a T4, 0.20–0.59× on an A100 across two runs and
+0.44–0.61× on an H100 (also slower at fp16 and bf16). The 80.1× (T4) and 56.0× (A100) figures compare Triton with the CPU
 reference path, which slows down as the shape grows; they are not kernel
 speedups. Absolute
 times, hardware and reproduction: [`RESULTS.md`](RESULTS.md),

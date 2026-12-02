@@ -170,7 +170,8 @@ of CPU generators with a CUDA default device.
   cannot be checked against the dense reference
 - Chaos A over NCCL
 - Pipeline parallelism on NCCL (its tests are not in the GPU stages)
-- H100
+- Kernel tests on H100: only the router benchmark ran there (it compiles and
+  runs on sm_90)
 - Multi-node
 
 ## Running each job locally

@@ -25,6 +25,7 @@ NCCL, or across multiple hosts unless it says so.
 
 - `MOE_TEST_BACKEND=nccl` runs the differential, comm-op, grad-sync and train-step tests with one CUDA device per rank (default `gloo`, unchanged). Cases needing more ranks than GPUs skip; `MOE_TEST_MIN_WORLD` skips smaller cases.
 - `router_fwd_torch` in `benchmarks/run_benchmark.py`: an eager PyTorch fp32 router on the GPU, as a GPU baseline for the Triton kernel. It runs only with `--cuda`.
+- **Router GPU baselines measured.** Eager PyTorch on the same GPU is faster than the Triton forward kernel at every shape: Triton at 0.58–0.86× on a T4, 0.20–0.59× on an A100 (two runs) and 0.44–0.61× on an H100, and also slower at fp16 and bf16 on the A100 and H100. The 80.1× and 56.0× figures are ratios against the CPU reference path. The H100 run is the kernel's first on Hopper (benchmark only). Results in `RESULTS.md`; runs in `gpu_runs/ledger.md`.
 - `--baselines` for `benchmarks/run_benchmark.py --cuda`: Triton and eager at fp16 and bf16, and `torch.compile` of the eager router at fp32.
 - `chaos-a` CI job (`workflow_dispatch`, input `run_chaos_a`): Chaos A 20 times with the shared and 20 times with a fresh rendezvous store, on ubuntu-22.04.
 - `gpu_runs/`: a Modal harness for single-node GPU stages, with per-run result files and a cost ledger. `modal` is not a package dependency.

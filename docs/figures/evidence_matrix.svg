@@ -54,7 +54,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <circle class="m-ci" cx="188" cy="304.0" r="6"/>
 <text class="t1" x="200" y="308.0" font-size="12">CPU path</text>
 <circle class="m-manual-ring" cx="482" cy="304.0" r="5.25"/><path class="m-manual" d="M482 298.0A6 6 0 0 0 482 310.0Z"/>
-<text class="t1" x="494" y="308.0" font-size="12">T4, A100</text>
+<text class="t1" x="494" y="308.0" font-size="12">T4, A100, H100</text>
 <line class="grid" x1="16" x2="744" y1="320" y2="320"/>
 <text class="t1" x="16" y="340.0" font-size="13">train.py loop</text>
 <circle class="m-none" cx="188" cy="336.0" r="5.25"/>
