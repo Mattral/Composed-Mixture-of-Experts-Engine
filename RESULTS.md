@@ -125,8 +125,8 @@ CPU.
 On this T4 the Triton kernel is slower than eager PyTorch on the same GPU at
 every shape: its throughput is 0.58×, 0.58×, 0.77× and 0.86× of eager. The
 80.1× (T4) and 56.0× (A100) figures elsewhere in this file compare Triton with
-the CPU reference path; they are not kernel speedups. No GPU baseline has been
-measured on an A100.
+the CPU reference path; they are not kernel speedups. The A100 baseline is in
+the next section.
 
 June (Colab) and December (Modal) on the same GPU model:
 
@@ -142,6 +142,40 @@ side did not change. The CPU reference path took 73.67 ms on the Colab host
 and 14.72 ms on the Modal host at N=4096 (5.0×), but was slower on the Modal
 host at N=512. Inferred: the 80.1× figure depends mostly on how slow the host
 CPU is at the largest shape. Both are single runs on shared cloud hosts.
+
+---
+
+## Router Kernel — GPU baseline (A100, Modal, December 2026)
+
+Measured on one NVIDIA A100-SXM4-80GB (sm_80, driver 620.70) on Modal,
+torch 2.14.1+cu126, Triton 3.8.0. Two runs: commit `c42acd7`
+(`gpu_runs/results/a100_router-c42acd7.json`) and `2e66221`
+(`a100_router-2e66221.json`). Forward pass, mean of 20 timed iterations after
+3 warm-up iterations. Eager PyTorch and `torch.compile` run the same router
+math as the kernel; at fp16 and bf16 the kernel takes half-precision inputs
+and computes in fp32.
+
+| Shape | Triton fp32, run 1 / run 2 (ms) | Eager fp32, run 1 / run 2 (ms) | `torch.compile` fp32, run 2 (ms) |
+|---|---:|---:|---:|
+| N=512, H=256, E=16, K=2 | 0.186 / 0.199 | 0.103 / 0.117 | 0.196 |
+| N=1024, H=512, E=32, K=2 | 0.509 / 0.527 | 0.104 / 0.115 | 0.211 |
+| N=2048, H=1024, E=64, K=2 | 0.306 / 0.321 | 0.105 / 0.107 | 0.209 |
+| N=4096, H=2048, E=64, K=4 | 0.469 / 0.483 | 0.187 / 0.189 | 0.267 |
+
+| Shape | Triton fp16 / eager fp16 (ms) | Triton bf16 / eager bf16 (ms) |
+|---|---:|---:|
+| N=512, H=256, E=16, K=2 | 0.224 / 0.119 | 0.217 / 0.106 |
+| N=1024, H=512, E=32, K=2 | 0.280 / 0.108 | 0.291 / 0.109 |
+| N=2048, H=1024, E=64, K=2 | 0.325 / 0.107 | 0.326 / 0.106 |
+| N=4096, H=2048, E=64, K=4 | 0.439 / 0.107 | 0.444 / 0.114 |
+
+Eager PyTorch is faster than the Triton kernel at every shape and dtype. In
+fp32 the kernel reaches 0.55–0.59×, 0.20–0.22×, 0.33–0.35× and 0.39–0.40× of
+eager's throughput. `torch.compile` was slower than eager at these shapes.
+The N=1024 Triton time is reproducible (0.509 and 0.527 ms, standard
+deviations under 0.01 ms) and slower than N=2048; the July 2026 run measured
+about 0.26 ms at that shape with torch 2.8.0. The cause of the difference has
+not been investigated.
 
 ---
 

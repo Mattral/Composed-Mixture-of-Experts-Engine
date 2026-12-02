@@ -65,11 +65,12 @@ are in **[`docs/status.md`](docs/status.md)**.
 
 ![Router forward throughput](docs/figures/router_throughput.svg)
 
-On a T4 (December 2026), eager PyTorch fp32 on the same GPU is faster than
+Measured in December 2026, eager PyTorch fp32 on the same GPU is faster than
 the Triton forward kernel at all four shapes: Triton reaches 0.58–0.86× of
-its throughput. The 80.1× (T4) and 56.0× (A100) figures compare Triton with
-the CPU reference path, which slows down as the shape grows; they are not
-kernel speedups. No GPU baseline has been measured on an A100. Absolute
+its throughput on a T4 and 0.20–0.59× on an A100 (also slower at fp16 and
+bf16). The 80.1× (T4) and 56.0× (A100) figures compare Triton with the CPU
+reference path, which slows down as the shape grows; they are not kernel
+speedups. Absolute
 times, hardware and reproduction: [`RESULTS.md`](RESULTS.md),
 [ADR-005](docs/adr/ADR-005-gpu-architecture-portability.md).
 

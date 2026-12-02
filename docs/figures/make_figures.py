@@ -120,6 +120,7 @@ ROUTER_RUNS = [
     ("T4, Google Colab (June 2026)", BENCH / "gpu_results_t4.json"),
     ("T4, Modal (December 2026)", GPU_RESULTS / "t4_smoke-ab6616d.json"),
     ("A100-SXM4-80GB, Lightning AI (July 2026)", BENCH / "gpu_results_a100.json"),
+    ("A100-SXM4-80GB, Modal (December 2026)", GPU_RESULTS / "a100_router-2e66221.json"),
 ]
 
 
@@ -149,7 +150,7 @@ def _router_rows(path: Path) -> list:
 def render_router_svg() -> str:
     import math
 
-    lo, hi = 0.01, 20.0  # M tokens/s, log axis
+    lo, hi = 0.01, 50.0  # M tokens/s, log axis
     x0, x1 = 222, 560
 
     def xpos(v: float) -> float:
@@ -160,7 +161,7 @@ def render_router_svg() -> str:
     panels = [(title, _router_rows(f)) for title, f in ROUTER_RUNS]
     row_h, panel_head = 30, 34
     top = 110
-    h = top + sum(panel_head + row_h * len(rows) + 10 for _, rows in panels) + 90
+    h = top + sum(panel_head + row_h * len(rows) + 10 for _, rows in panels) + 104
     c_cpu, c_eager = W - 92, W - 16
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" '
@@ -241,7 +242,7 @@ def render_router_svg() -> str:
     )
     out.append(
         f'<text class="t2" x="16" y="{h - 14}" font-size="11">'
-        "gpu_runs/results/t4_smoke-ab6616d.json. One run per host; 20-iteration means.</text>"
+        "gpu_runs/results/t4_smoke-ab6616d.json, a100_router-2e66221.json. 20-iteration means.</text>"
     )
     out.append("</svg>")
     return "\n".join(out) + "\n"
