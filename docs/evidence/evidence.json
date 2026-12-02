@@ -18,13 +18,13 @@
   "matrix": {
     "columns": ["Push CI (CPU, Gloo)", "Manual run (CPU)", "Single GPU", "Multi-GPU (NCCL)"],
     "rows": [
-      {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2"], ["na", ""], ["na", ""], ["manual", "dp=2, 2-4 T4"]]},
-      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4"], ["na", ""], ["na", ""], ["manual", "ep=2; ep=4 open"]]},
-      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2, 2× T4"]]},
-      {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2, 2-4 T4"]]},
+      {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2"], ["na", ""], ["na", ""], ["manual", "dp=2, 2-4 T4", "@ ed2e243, 2e66221"]]},
+      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4"], ["na", ""], ["na", ""], ["manual", "ep=2, 4", "@ ed2e243, 2e66221"]]},
+      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2, 2× T4", "@ ed2e243"]]},
+      {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2, 2-4 T4", "@ ed2e243, 2e66221"]]},
       {"name": "PP (1F1B)",         "cells": [["ci", "pp=2, 3; dp2×pp2"], ["na", ""], ["na", ""], ["none", "not run"]]},
-      {"name": "CUDA-stream overlap", "cells": [["na", ""], ["na", ""], ["none", "not run"], ["manual", "ep=2, no timing"]]},
-      {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "T4, A100"], ["na", ""]]},
+      {"name": "CUDA-stream overlap", "cells": [["na", ""], ["na", ""], ["none", "not run"], ["manual", "ep=2, no timing", "@ ed2e243, 2e66221"]]},
+      {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "tests: T4, A100", "H100: timing only"], ["na", ""]]},
       {"name": "train.py loop",     "cells": [["none", "not run"], ["manual", "1 rank, smoke"], ["none", "not run"], ["none", "not run"]]},
       {"name": "Chaos B (stall)",   "cells": [["none", "not run"], ["manual", "10/10"], ["na", ""], ["na", ""]]},
       {"name": "Chaos A (node kill)", "cells": [["none", "not run"], ["manual", "2/20 → 20/20 fixed"], ["na", ""], ["none", "not run"]]}

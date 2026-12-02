@@ -14,17 +14,19 @@
 
 ## What this is
 
-`moe-engine` is the systems layer an MoE model runs on, not a model. It
-provides a fused Triton router, data, expert, tensor, sequence and pipeline
-parallelism, async two-tier checkpointing with elastic recovery, and
-MoE-aware telemetry.
+`moe-engine` is the systems layer an MoE model runs on, not a model: a Triton
+router, data/expert/tensor/sequence/pipeline parallelism, async checkpointing
+with elastic recovery, and MoE telemetry. The design target is large GPU
+clusters. What has been measured:
 
-The design target is large GPU clusters. What has been run so far is
-smaller: every parallel mode on CPU with Gloo at 2–4 processes, checked
-against a dense single-device reference on every push, and the router
-kernel on single T4 and A100 GPUs. On NCCL, the same dense-reference tests
-have run on 2 and 4 T4 GPUs in one node (December 2026); nothing has run
-across nodes.
+- **Correctness:** every parallel mode matches a dense single-device reference
+  (outputs and every gradient) on CPU at 2–4 processes, on every push. EP, TP,
+  SP and FSDP2 also pass on NCCL with 2 and 4 T4 GPUs in one node.
+- **Router kernel:** correct on T4 and A100, runs on H100, and is slower than
+  eager PyTorch on the same GPU (0.20–0.86× of its throughput).
+- **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
+  store per restart (CPU), against 1–2/20 with torchrun's default.
+- **Not yet:** more than 4 GPUs, multi-node, recovery on NCCL.
 
 ## Quick start
 
@@ -46,17 +48,31 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 
 ![What backs each component](docs/figures/evidence_matrix.svg)
 
+<!-- BEGIN GENERATED: explain-evidence (docs/figures/make_figures.py) -->
+<details>
+<summary>About this figure</summary>
+
+Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` names the commit(s) the GPU run verified.
+
+As of 2026-12-02, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 5 manual, 3 not run.
+
+Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
+
+</details>
+<!-- END GENERATED: explain-evidence -->
+
 - **Push CI** (every push to `main`): DP (FSDP2), EP, TP, SP and PP across
   processes on CPU/Gloo, each compared with a dense reference for outputs
   and every gradient; router numerics vs an fp64 reference; config, telemetry,
   checkpointing and capacity-dropping tests.
 - **Manual runs**: the router kernel on one T4 and one A100, the
   single-rank `train.py` loop, chaos scenarios A and B, and the
-  dense-reference tests on NCCL: all 2-rank cases pass on 2× T4, and 85 of
-  91 4-rank tests on 4× T4. The 6 failures led to a fix that has not been
-  rerun on a GPU.
+  dense-reference tests on NCCL: all 2-rank cases pass on 2× T4 and all
+  4-rank cases on 4× T4. These runs found two EP bugs that CPU CI had
+  missed; both are fixed.
 - **Not run**: pipeline parallelism on NCCL, Chaos A on NCCL, timing of the
-  CUDA-stream overlap, multi-node, H100.
+  CUDA-stream overlap, multi-node, kernel tests on H100 (only the router
+  benchmark ran there).
 
 Test counts, the CI job behind each row, and the commands to rerun each job
 are in **[`docs/status.md`](docs/status.md)**.
@@ -65,10 +81,27 @@ are in **[`docs/status.md`](docs/status.md)**.
 
 ![Router forward throughput](docs/figures/router_throughput.svg)
 
+<!-- BEGIN GENERATED: explain-router (docs/figures/make_figures.py) -->
+<details>
+<summary>About this figure</summary>
+
+One row per input shape (N tokens, hidden size H, E experts, top-K). On a log axis of million tokens per second: the orange dot is the CPU reference path, the blue dot the Triton kernel on the GPU, and the green square eager PyTorch fp32 on the same GPU where it was measured. Further right is faster. "vs CPU" is Triton over the CPU path; "vs eager" is Triton over eager PyTorch, so a value below 1× means the kernel is slower than plain PyTorch.
+
+- T4, Google Colab (June 2026): Triton 2.9–80.1× the CPU path; no eager baseline.
+- T4, Modal (December 2026): Triton 4.7–16.5× the CPU path; 0.58–0.86× eager PyTorch.
+- A100-SXM4-80GB, Lightning AI (July 2026): Triton 1.8–56.0× the CPU path; no eager baseline.
+- A100-SXM4-80GB, Modal (December 2026): Triton 3.7–50.1× the CPU path; 0.22–0.59× eager PyTorch.
+- H100 80GB HBM3, Modal (December 2026): Triton 2.1–95.7× the CPU path; 0.44–0.61× eager PyTorch.
+
+The CPU path differs between hosts and slows down as the shape grows, which drives most of the "vs CPU" ratio. Each panel is one run of 20 timed iterations on a shared cloud host. Absolute times: `RESULTS.md`.
+
+</details>
+<!-- END GENERATED: explain-router -->
+
 Measured in December 2026, eager PyTorch fp32 on the same GPU is faster than
 the Triton forward kernel at all four shapes: Triton reaches 0.58–0.86× of
-its throughput on a T4 and 0.20–0.59× on an A100 (also slower at fp16 and
-bf16). The 80.1× (T4) and 56.0× (A100) figures compare Triton with the CPU
+its throughput on a T4, 0.20–0.59× on an A100 across two runs and
+0.44–0.61× on an H100 (also slower at fp16 and bf16). The 80.1× (T4) and 56.0× (A100) figures compare Triton with the CPU
 reference path, which slows down as the shape grows; they are not kernel
 speedups. Absolute
 times, hardware and reproduction: [`RESULTS.md`](RESULTS.md),

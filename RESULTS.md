@@ -179,6 +179,27 @@ not been investigated.
 
 ---
 
+## Router Kernel — GPU baseline (H100, Modal, December 2026)
+
+One NVIDIA H100 80GB HBM3 (sm_90, driver 620.70) on Modal, torch
+2.14.1+cu126, Triton 3.8.0, commit `9eb9d14`
+(`gpu_runs/results/h100_router-9eb9d14.json`). Router benchmark only: the
+kernel tests did not run on this GPU. Forward pass, mean of 20 timed
+iterations after 3 warm-up iterations, one run.
+
+| Shape | Triton / eager / `torch.compile`, fp32 (ms) | Triton / eager, fp16 (ms) | Triton / eager, bf16 (ms) |
+|---|---:|---:|---:|
+| N=512, H=256, E=16, K=2 | 0.185 / 0.113 / 0.183 | 0.204 / 0.110 | 0.203 / 0.113 |
+| N=1024, H=512, E=32, K=2 | 0.194 / 0.103 / 0.188 | 0.208 / 0.106 | 0.206 / 0.104 |
+| N=2048, H=1024, E=64, K=2 | 0.221 / 0.115 / 0.198 | 0.247 / 0.109 | 0.271 / 0.116 |
+| N=4096, H=2048, E=64, K=4 | 0.272 / 0.119 / 0.209 | 0.308 / 0.111 | 0.349 / 0.114 |
+
+The Triton kernel compiles and runs on Hopper. Eager PyTorch is faster at
+every shape and dtype; in fp32 the kernel reaches 0.61×, 0.53×, 0.52× and
+0.44× of eager's throughput.
+
+---
+
 ## Router Kernel — A100 (July 2026, real measurements)
 
 NVIDIA A100-SXM4-80GB on Lightning AI Studio, driver 580.159.03, torch
