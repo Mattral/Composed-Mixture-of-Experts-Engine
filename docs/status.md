@@ -103,6 +103,7 @@ Result files, JUnit XML and failure output are in
 | 2× T4, NCCL | `ab6616d` | ❌ hang | An EP all-to-all hung: CUDA-stream ordering bug, fixed in `fd594c9` |
 | 2× T4, NCCL | `865b322` | ❌ 150 passed, 3 failed | Test-harness bugs (CPU generators under a CUDA default device), fixed in `86e0414` |
 | 2× T4, NCCL | `ed2e243` | ✅ 153 passed, 90 skipped | Every 2-rank case of the differential, comm-op, grad-sync and train-step tests |
+| 4× T4, NCCL | `0bf8eec` | ❌ 23 passed, 1 failed (stopped at first failure) | The two `ep4-E5-k1-imbal` cases that hung on `ed2e243` complete. `ep4-E10-k2-imbal-drop` failed on a TCPStore connect timeout before its process group formed |
 | 4× T4, NCCL | `ed2e243` | ❌ 85 passed, 6 failed | All 21 4-rank layout tests (dp2×ep2, dp2×sp2, ep2×sp2, with aux losses and clipping) and 22 of 24 ep=4 forward cases pass. 5 EP cases hung (an EP rank with no tokens skipped the backward all-to-alls; fixed in `a629aba`, which CPU CI had missed); 1 TCPStore connect timeout, cause not determined |
 
 The GPU runs found three defects the CPU CI did not: the stream ordering
@@ -112,10 +113,16 @@ of CPU generators with a CUDA default device.
 
 **Not yet verified:**
 
-- The 5 empty-rank EP cases and the degenerate-routing sweep: fixed and
-  added in `a629aba`, which passes on Gloo but has not run on a GPU
-- The dp2×tp2 global-token-count test on NCCL: failed once with a TCPStore
-  connect timeout (cause not determined) and has not been rerun
+- The empty-rank fix on NCCL: verified on CPU/Gloo only. In the 4× T4 rerun
+  at `0bf8eec` the two `ep4-E5-k1-imbal` cases that hung before ran to
+  completion and passed their forward checks; their gradient checks, the
+  remaining 4-rank cases and the sweep did not run, because the run stopped
+  at the next failure
+- Intermittent TCPStore connect timeout at 4 ranks on Modal: a rank's store
+  client could not reach rank 0's store within 30 s, before the process
+  group formed (`dp2-tp2` token count on `ed2e243`, `ep4-E10-k2-imbal-drop`
+  on `0bf8eec`; 2 of about 120 four-rank cases). Not seen on Gloo/CPU. Cause
+  not determined
 - FSDP2 at dp > 2 on any backend
 - An empty batch on one EP rank while its peers have tokens: the EP worker
   gives every rank the same token count, and a batch empty on every rank

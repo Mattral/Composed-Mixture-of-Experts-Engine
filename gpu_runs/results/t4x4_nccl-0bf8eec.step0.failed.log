@@ -1,0 +1,160 @@
+ssssssssssssssssssssssss.......................F
+=================================== FAILURES ===================================
+_____________ test_ep_forward_matches_dense[ep4-E10-k2-imbal-drop] _____________
+tests/test_differential.py:337: in test_ep_forward_matches_dense
+    _assert_kind(_ep_result(cid), "fwd")
+                 ^^^^^^^^^^^^^^^
+tests/test_differential.py:309: in _ep_result
+    return run_multiprocess(_ep_worker, ws, cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:361: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (>60.0s) from pytest-timeout.
+----------------------------- Captured stderr call -----------------------------
+[E1202 04:00:31.020556562 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+[W1202 04:00:31.020965192 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:62233 - retrying (try=0, timeout=30000ms, delay=15939ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b8b602af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8b602b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8b602b0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b8c0a1b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b8c0f5a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b8c0f5a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b8c0f5a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b8c0f5009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b8c0f50975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b8c0836c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b8c08381f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b8c07810542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b8c0780e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b8b5ee2624a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b8b5ee26305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55c373008071 in /usr/local/bin/python)
+
+[E1202 04:00:35.314108604 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+[W1202 04:00:35.314423211 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:62233 - retrying (try=0, timeout=30000ms, delay=17249ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b718c95b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b718c95c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b718c95caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b7236db5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b723c1a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b723c1a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b723c1a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b723c1009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b723c10975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b7234f6c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b7234f81f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b7234410542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b723440e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b718b93e24a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b718b93e305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55c53c53b071 in /usr/local/bin/python)
+
+[E1202 04:00:35.403940927 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+[W1202 04:00:35.404203234 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:62233 - retrying (try=0, timeout=30000ms, delay=28453ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b8a79f5b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8a79f5c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8a79f5caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b8b243b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b8b297a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b8b297a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b8b297a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b8b297009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b8b2970975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b8b2256c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b8b22581f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b8b21a10542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b8b21a0e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b8a78ee424a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b8a78ee4305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55ccd1ff6071 in /usr/local/bin/python)
+
+[E1202 04:00:47.966255133 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+[E1202 04:00:47.966407161 TCPStore.cpp:328] [c10d] TCP client failed to connect/validate to host 127.0.0.1:62233 - timed out (try=1, timeout=30000ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b8b602af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8b602b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8b602b0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b8c0a1b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b8c0f5a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b8c0f5a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b8c0f5a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b8c0f5009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b8c0f50975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b8c0836c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b8c08381f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b8c07810542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b8c0780e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b8b5ee2624a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b8b5ee26305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55c373008071 in /usr/local/bin/python)
+
+[E1202 04:00:53.570324348 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+[E1202 04:00:53.570454325 TCPStore.cpp:328] [c10d] TCP client failed to connect/validate to host 127.0.0.1:62233 - timed out (try=1, timeout=30000ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b718c95b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b718c95c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b718c95caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b7236db5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b723c1a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b723c1a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b723c1a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b723c1009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b723c10975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b7234f6c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b7234f81f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b7234410542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b723440e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b718b93e24a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b718b93e305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55c53c53b071 in /usr/local/bin/python)
+
+[E1202 04:01:04.864109299 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+[E1202 04:01:04.864229096 TCPStore.cpp:328] [c10d] TCP client failed to connect/validate to host 127.0.0.1:62233 - timed out (try=1, timeout=30000ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 62233).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b8a79f5b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8a79f5c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b8a79f5caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b8b243b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b8b297a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b8b297a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b8b297a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b8b297009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b8b2970975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b8b2256c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b8b22581f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b8b21a10542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b8b21a0e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b8a78ee424a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b8a78ee4305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55ccd1ff6071 in /usr/local/bin/python)
+
+=========================== short test summary info ============================
+FAILED tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-imbal-drop]
+SKIPPED [24] tests/_differential.py:340: world size 2 below MOE_TEST_MIN_WORLD
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 23 passed, 24 skipped in 290.61s (0:04:50)

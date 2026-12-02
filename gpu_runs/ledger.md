@@ -16,10 +16,11 @@ some minutes. Credits only; no charges beyond the monthly credits so far.
 | 2026-12-01 | t4x2_nccl rerun 1 after the EP stream fix, commit 865b322 | ap-UH12tYaOnD461NeFZsBuab | 539 s | $0.60 / $0.91 | $0.2701 | 150 passed, 3 failed, 90 skipped (4-rank). All 2-rank differential cases pass incl. the case that hung. Failures: 2× test_train_step (harness: CPU generator under CUDA default device), 1× test_grad_sync FSDP2 (cause not captured) |
 | 2026-12-02 | t4x2_nccl rerun 2 (last allowed without asking), commit ed2e243 | ap-T0OsjF4Whj5ZShiz3md9hd | 1000 s (526 s tests; rest queued for GPUs) | $0.60 / $0.91 | $0.2691 | passed: 153 passed, 90 skipped (4-rank). FSDP2 grad-sync and both tp2 train-step cases pass |
 | 2026-12-02 | t4x4_nccl (4× T4, 4-rank cases), commit ed2e243 | ap-WWey2sMdNlcrJA0GgbuyiP | 1307 s (732 s tests) | $1.00 / $1.50 | $0.6122 | failed: 6 failed, 85 passed, 152 skipped. 5× EP `ep4-E5-k1-imbal` backward all-to-all hang (empty EP rank, fixed in a629aba); 1× `test_global_token_count_sums_over_data_ranks_only[dp2-tp2]` TCPStore connect timeout, unexplained. Stopped, no retry |
+| 2026-12-02 | t4x4_nccl rerun after the empty-rank fix, commit 0bf8eec | ap-ksywDw0xr6uFHQMEY4eun4 | 304 s | $1.00 / $1.50 | $0.2495 | failed at the first failure (--maxfail=1): 23 passed, 1 failed. `ep4-E5-k1-imbal-{nodrop,drop}`, which hung before, completed. `ep4-E10-k2-imbal-drop` failed: TCPStore client connect timeout before the process group formed (second occurrence). A100 stage not run |
 
 Billed / expected on the rehearsals was 1.9× and 1.3×. The per-second
 formula applied to the actual elapsed time was within 5% of the bill; the
 expected durations were short. They were raised after these runs (see
 `STAGES` in `modal_app.py`).
 
-Running total billed: $1.43 (2026-12-02, `modal billing report`).
+Running total billed: $1.68 (2026-12-02, `modal billing report`).
