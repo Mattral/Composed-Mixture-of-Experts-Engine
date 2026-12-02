@@ -1,0 +1,1212 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="105" tests="266" time="538.431" timestamp="2026-12-02T07:13:02.480164+00:00" hostname="modal"><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-bal-nodrop]" time="8.189"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=16 port=61897 start t=3.55s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=61897 start t=3.56s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=61897 store_connected t=4.21s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=61897 store_connected t=4.21s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=61897 pg_ready t=4.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=61897 pg_ready t=4.22s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-bal-drop]" time="8.170"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=62 port=61436 start t=3.60s cpus=24 affinity=24
+[harness-store] rank=0 pid=61 port=61436 start t=3.60s cpus=24 affinity=24
+[harness-store] rank=0 pid=61 port=61436 store_connected t=4.29s cpus=24 affinity=24
+[harness-store] rank=0 pid=61 port=61436 pg_ready t=4.30s cpus=24 affinity=24
+[harness-store] rank=1 pid=62 port=61436 store_connected t=4.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=62 port=61436 pg_ready t=4.91s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-imbal-nodrop]" time="7.940"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=107 port=52012 start t=3.54s cpus=24 affinity=24
+[harness-store] rank=1 pid=108 port=52012 start t=3.54s cpus=24 affinity=24
+[harness-store] rank=0 pid=107 port=52012 store_connected t=4.18s cpus=24 affinity=24
+[harness-store] rank=0 pid=107 port=52012 pg_ready t=4.19s cpus=24 affinity=24
+[harness-store] rank=1 pid=108 port=52012 store_connected t=4.68s cpus=24 affinity=24
+[harness-store] rank=1 pid=108 port=52012 pg_ready t=4.69s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-imbal-drop]" time="7.374"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=153 port=47964 start t=3.56s cpus=24 affinity=24[harness-store] rank=1 pid=154 port=47964 start t=3.56s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=153 port=47964 store_connected t=4.22s cpus=24 affinity=24
+[harness-store] rank=0 pid=153 port=47964 pg_ready t=4.23s cpus=24 affinity=24
+[harness-store] rank=1 pid=154 port=47964 store_connected t=4.24s cpus=24 affinity=24
+[harness-store] rank=1 pid=154 port=47964 pg_ready t=4.25s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-bal-nodrop]" time="7.789"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=200 port=63963 start t=3.46s cpus=24 affinity=24
+[harness-store] rank=0 pid=199 port=63963 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=199 port=63963 store_connected t=3.97s cpus=24 affinity=24
+[harness-store] rank=0 pid=199 port=63963 pg_ready t=3.98s cpus=24 affinity=24
+[harness-store] rank=1 pid=200 port=63963 store_connected t=4.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=200 port=63963 pg_ready t=4.51s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-bal-drop]" time="7.796"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=246 port=63714 start t=3.57s cpus=24 affinity=24
+[harness-store] rank=0 pid=245 port=63714 start t=3.58s cpus=24 affinity=24
+[harness-store] rank=0 pid=245 port=63714 store_connected t=4.10s cpus=24 affinity=24
+[harness-store] rank=0 pid=245 port=63714 pg_ready t=4.11s cpus=24 affinity=24
+[harness-store] rank=1 pid=246 port=63714 store_connected t=4.43s cpus=24 affinity=24
+[harness-store] rank=1 pid=246 port=63714 pg_ready t=4.44s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-imbal-nodrop]" time="7.985"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=292 port=29470 start t=3.37s cpus=24 affinity=24
+[harness-store] rank=0 pid=291 port=29470 start t=3.40s cpus=24 affinity=24
+[harness-store] rank=0 pid=291 port=29470 store_connected t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=291 port=29470 pg_ready t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=292 port=29470 store_connected t=4.56s cpus=24 affinity=24
+[harness-store] rank=1 pid=292 port=29470 pg_ready t=4.57s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-imbal-drop]" time="7.429"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=337 port=38704 start t=3.57s cpus=24 affinity=24
+[harness-store] rank=1 pid=338 port=38704 start t=3.57s cpus=24 affinity=24
+[harness-store] rank=0 pid=337 port=38704 store_connected t=4.14s cpus=24 affinity=24[harness-store] rank=1 pid=338 port=38704 store_connected t=4.14s cpus=24 affinity=24
+
+[harness-store] rank=1 pid=338 port=38704 pg_ready t=4.15s cpus=24 affinity=24
+[harness-store] rank=0 pid=337 port=38704 pg_ready t=4.15s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-bal-nodrop]" time="7.363"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=384 port=46278 start t=3.39s cpus=24 affinity=24
+[harness-store] rank=0 pid=383 port=46278 start t=3.39s cpus=24 affinity=24
+[harness-store] rank=0 pid=383 port=46278 store_connected t=4.06s cpus=24 affinity=24
+[harness-store] rank=1 pid=384 port=46278 store_connected t=4.07s cpus=24 affinity=24
+[harness-store] rank=0 pid=383 port=46278 pg_ready t=4.07s cpus=24 affinity=24
+[harness-store] rank=1 pid=384 port=46278 pg_ready t=4.08s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-bal-drop]" time="8.169"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=430 port=24148 start t=3.44s cpus=24 affinity=24
+[harness-store] rank=0 pid=429 port=24148 start t=3.48s cpus=24 affinity=24
+[harness-store] rank=0 pid=429 port=24148 store_connected t=4.16s cpus=24 affinity=24
+[harness-store] rank=0 pid=429 port=24148 pg_ready t=4.17s cpus=24 affinity=24
+[harness-store] rank=1 pid=430 port=24148 store_connected t=4.72s cpus=24 affinity=24
+[harness-store] rank=1 pid=430 port=24148 pg_ready t=4.73s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-imbal-nodrop]" time="7.845"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=476 port=35264 start t=3.57s cpus=24 affinity=24
+[harness-store] rank=0 pid=475 port=35264 start t=3.58s cpus=24 affinity=24
+[harness-store] rank=0 pid=475 port=35264 store_connected t=4.23s cpus=24 affinity=24
+[harness-store] rank=0 pid=475 port=35264 pg_ready t=4.24s cpus=24 affinity=24
+[harness-store] rank=1 pid=476 port=35264 store_connected t=4.63s cpus=24 affinity=24
+[harness-store] rank=1 pid=476 port=35264 pg_ready t=4.64s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-imbal-drop]" time="7.364"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=522 port=54869 start t=3.46s cpus=24 affinity=24
+[harness-store] rank=0 pid=521 port=54869 start t=3.46s cpus=24 affinity=24
+[harness-store] rank=0 pid=521 port=54869 store_connected t=4.12s cpus=24 affinity=24
+[harness-store] rank=0 pid=521 port=54869 pg_ready t=4.13s cpus=24 affinity=24
+[harness-store] rank=1 pid=522 port=54869 store_connected t=4.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=522 port=54869 pg_ready t=4.15s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-bal-nodrop]" time="7.558"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=567 port=24957 start t=3.58s cpus=24 affinity=24
+[harness-store] rank=1 pid=568 port=24957 start t=3.58s cpus=24 affinity=24
+[harness-store] rank=0 pid=567 port=24957 store_connected t=4.25s cpus=24 affinity=24
+[harness-store] rank=1 pid=568 port=24957 store_connected t=4.25s cpus=24 affinity=24
+[harness-store] rank=0 pid=567 port=24957 pg_ready t=4.26s cpus=24 affinity=24
+[harness-store] rank=1 pid=568 port=24957 pg_ready t=4.26s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-bal-drop]" time="7.708"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=614 port=29059 start t=3.50s cpus=24 affinity=24
+[harness-store] rank=0 pid=613 port=29059 start t=3.51s cpus=24 affinity=24
+[harness-store] rank=0 pid=613 port=29059 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=0 pid=613 port=29059 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=614 port=29059 store_connected t=4.46s cpus=24 affinity=24
+[harness-store] rank=1 pid=614 port=29059 pg_ready t=4.46s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-imbal-nodrop]" time="7.477"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=660 port=48640 start t=3.50s cpus=24 affinity=24
+[harness-store] rank=0 pid=659 port=48640 start t=3.50s cpus=24 affinity=24
+[harness-store] rank=0 pid=659 port=48640 store_connected t=4.31s cpus=24 affinity=24
+[harness-store] rank=0 pid=659 port=48640 pg_ready t=4.32s cpus=24 affinity=24
+[harness-store] rank=1 pid=660 port=48640 store_connected t=4.35s cpus=24 affinity=24
+[harness-store] rank=1 pid=660 port=48640 pg_ready t=4.36s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-imbal-drop]" time="8.158"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=706 port=61468 start t=4.22s cpus=24 affinity=24
+[harness-store] rank=0 pid=705 port=61468 start t=4.22s cpus=24 affinity=24
+[harness-store] rank=0 pid=705 port=61468 store_connected t=4.85s cpus=24 affinity=24
+[harness-store] rank=1 pid=706 port=61468 store_connected t=4.86s cpus=24 affinity=24
+[harness-store] rank=0 pid=705 port=61468 pg_ready t=4.86s cpus=24 affinity=24
+[harness-store] rank=1 pid=706 port=61468 pg_ready t=4.87s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-bal-nodrop]" time="7.676"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=751 port=51815 start t=3.65s cpus=24 affinity=24[harness-store] rank=1 pid=752 port=51815 start t=3.65s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=751 port=51815 store_connected t=4.37s cpus=24 affinity=24
+[harness-store] rank=0 pid=751 port=51815 pg_ready t=4.38s cpus=24 affinity=24
+[harness-store] rank=1 pid=752 port=51815 store_connected t=4.39s cpus=24 affinity=24
+[harness-store] rank=1 pid=752 port=51815 pg_ready t=4.40s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-bal-drop]" time="7.887"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=797 port=19152 start t=3.44s cpus=24 affinity=24
+[harness-store] rank=1 pid=798 port=19152 start t=3.44s cpus=24 affinity=24
+[harness-store] rank=0 pid=797 port=19152 store_connected t=3.99s cpus=24 affinity=24
+[harness-store] rank=0 pid=797 port=19152 pg_ready t=4.00s cpus=24 affinity=24
+[harness-store] rank=1 pid=798 port=19152 store_connected t=4.67s cpus=24 affinity=24
+[harness-store] rank=1 pid=798 port=19152 pg_ready t=4.68s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-imbal-nodrop]" time="7.704"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=844 port=55967 start t=3.48s cpus=24 affinity=24
+[harness-store] rank=0 pid=843 port=55967 start t=3.48s cpus=24 affinity=24
+[harness-store] rank=0 pid=843 port=55967 store_connected t=4.03s cpus=24 affinity=24
+[harness-store] rank=0 pid=843 port=55967 pg_ready t=4.03s cpus=24 affinity=24
+[harness-store] rank=1 pid=844 port=55967 store_connected t=4.45s cpus=24 affinity=24
+[harness-store] rank=1 pid=844 port=55967 pg_ready t=4.46s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-imbal-drop]" time="7.349"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=889 port=59428 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=1 pid=890 port=59428 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=889 port=59428 store_connected t=3.98s cpus=24 affinity=24[harness-store] rank=1 pid=890 port=59428 store_connected t=3.98s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=889 port=59428 pg_ready t=3.99s cpus=24 affinity=24
+[harness-store] rank=1 pid=890 port=59428 pg_ready t=3.99s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-bal-nodrop]" time="7.374"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=936 port=59787 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=935 port=59787 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=1 pid=936 port=59787 store_connected t=4.14s cpus=24 affinity=24
+[harness-store] rank=0 pid=935 port=59787 store_connected t=4.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=936 port=59787 pg_ready t=4.15s cpus=24 affinity=24
+[harness-store] rank=0 pid=935 port=59787 pg_ready t=4.15s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-bal-drop]" time="7.837"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=982 port=37123 start t=3.51s cpus=24 affinity=24
+[harness-store] rank=0 pid=981 port=37123 start t=3.51s cpus=24 affinity=24
+[harness-store] rank=0 pid=981 port=37123 store_connected t=4.22s cpus=24 affinity=24
+[harness-store] rank=0 pid=981 port=37123 pg_ready t=4.23s cpus=24 affinity=24
+[harness-store] rank=1 pid=982 port=37123 store_connected t=4.45s cpus=24 affinity=24
+[harness-store] rank=1 pid=982 port=37123 pg_ready t=4.46s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-imbal-nodrop]" time="7.937"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1028 port=54145 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=1027 port=54145 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=1027 port=54145 store_connected t=4.02s cpus=24 affinity=24
+[harness-store] rank=0 pid=1027 port=54145 pg_ready t=4.03s cpus=24 affinity=24
+[harness-store] rank=1 pid=1028 port=54145 store_connected t=4.62s cpus=24 affinity=24
+[harness-store] rank=1 pid=1028 port=54145 pg_ready t=4.63s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-imbal-drop]" time="7.771"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1074 port=62400 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=1073 port=62400 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=1073 port=62400 store_connected t=4.15s cpus=24 affinity=24
+[harness-store] rank=0 pid=1073 port=62400 pg_ready t=4.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=1074 port=62400 store_connected t=4.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=1074 port=62400 pg_ready t=4.51s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-bal-nodrop]" time="0.002"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-allhot-nodrop]" time="7.908"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1120 port=23655 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=1119 port=23655 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=1119 port=23655 store_connected t=4.08s cpus=24 affinity=24
+[harness-store] rank=0 pid=1119 port=23655 pg_ready t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=1120 port=23655 store_connected t=4.74s cpus=24 affinity=24
+[harness-store] rank=1 pid=1120 port=23655 pg_ready t=4.75s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-allhot-drop]" time="7.589"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1165 port=17292 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=1 pid=1166 port=17292 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=1165 port=17292 store_connected t=4.15s cpus=24 affinity=24
+[harness-store] rank=0 pid=1165 port=17292 pg_ready t=4.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=1166 port=17292 store_connected t=4.17s cpus=24 affinity=24
+[harness-store] rank=1 pid=1166 port=17292 pg_ready t=4.18s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E4-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-N2-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-N1-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k2-capmin-drop]" time="7.900"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1211 port=62982 start t=3.53s cpus=24 affinity=24
+[harness-store] rank=1 pid=1212 port=62982 start t=3.53s cpus=24 affinity=24
+[harness-store] rank=0 pid=1211 port=62982 store_connected t=4.04s cpus=24 affinity=24
+[harness-store] rank=0 pid=1211 port=62982 pg_ready t=4.05s cpus=24 affinity=24
+[harness-store] rank=1 pid=1212 port=62982 store_connected t=4.65s cpus=24 affinity=24
+[harness-store] rank=1 pid=1212 port=62982 pg_ready t=4.66s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-capmin-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-bal-nodrop]" time="0.002"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-allhot-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E4-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-N2-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-N1-nodrop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k2-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-capmin-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k1-allhot-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k2-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-capmin-drop]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_dispatch_bad_counts_abort_on_all_ranks[ep2-bad1]" time="7.180"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1257 port=55115 start t=3.52s cpus=24 affinity=24
+[harness-store] rank=1 pid=1258 port=55115 start t=3.52s cpus=24 affinity=24
+[harness-store] rank=0 pid=1257 port=55115 store_connected t=4.02s cpus=24 affinity=24
+[harness-store] rank=0 pid=1257 port=55115 pg_ready t=4.03s cpus=24 affinity=24
+[harness-store] rank=1 pid=1258 port=55115 store_connected t=4.69s cpus=24 affinity=24
+[harness-store] rank=1 pid=1258 port=55115 pg_ready t=4.70s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_dispatch_bad_counts_abort_on_all_ranks[ep4-bad2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-col_gather-nobias]" time="7.380"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1299 port=44681 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=1 pid=1300 port=44681 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=1299 port=44681 store_connected t=4.13s cpus=24 affinity=24
+[harness-store] rank=0 pid=1299 port=44681 pg_ready t=4.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=1300 port=44681 store_connected t=4.67s cpus=24 affinity=24
+[harness-store] rank=1 pid=1300 port=44681 pg_ready t=4.68s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-col_gather-bias]" time="7.077"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1350 port=40720 start t=3.54s cpus=24 affinity=24
+[harness-store] rank=0 pid=1349 port=40720 start t=3.54s cpus=24 affinity=24
+[harness-store] rank=0 pid=1349 port=40720 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=0 pid=1349 port=40720 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=1350 port=40720 store_connected t=4.60s cpus=24 affinity=24
+[harness-store] rank=1 pid=1350 port=40720 pg_ready t=4.61s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-mlp-nobias]" time="6.717"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1399 port=36770 start t=3.48s cpus=24 affinity=24
+[harness-store] rank=1 pid=1400 port=36770 start t=3.48s cpus=24 affinity=24
+[harness-store] rank=0 pid=1399 port=36770 store_connected t=4.08s cpus=24 affinity=24
+[harness-store] rank=0 pid=1399 port=36770 pg_ready t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=1400 port=36770 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=1400 port=36770 pg_ready t=4.10s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-mlp-rowbias]" time="7.033"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1450 port=53871 start t=3.61s cpus=24 affinity=24
+[harness-store] rank=0 pid=1449 port=53871 start t=3.61s cpus=24 affinity=24
+[harness-store] rank=0 pid=1449 port=53871 store_connected t=4.27s cpus=24 affinity=24
+[harness-store] rank=0 pid=1449 port=53871 pg_ready t=4.28s cpus=24 affinity=24
+[harness-store] rank=1 pid=1450 port=53871 store_connected t=4.53s cpus=24 affinity=24
+[harness-store] rank=1 pid=1450 port=53871 pg_ready t=4.54s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-col_gather-nobias]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-col_gather-bias]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-mlp-nobias]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-mlp-rowbias]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-gather-S6div]" time="6.507"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1499 port=42766 start t=3.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=1500 port=42766 start t=3.50s cpus=24 affinity=24
+[harness-store] rank=0 pid=1499 port=42766 store_connected t=4.15s cpus=24 affinity=24
+[harness-store] rank=1 pid=1500 port=42766 store_connected t=4.15s cpus=24 affinity=24
+[harness-store] rank=0 pid=1499 port=42766 pg_ready t=4.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=1500 port=42766 pg_ready t=4.17s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-unfused-S6div]" time="6.553"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1549 port=31548 start t=3.41s cpus=24 affinity=24
+[harness-store] rank=1 pid=1550 port=31548 start t=3.41s cpus=24 affinity=24
+[harness-store] rank=0 pid=1549 port=31548 store_connected t=3.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=1549 port=31548 pg_ready t=3.96s cpus=24 affinity=24
+[harness-store] rank=1 pid=1550 port=31548 store_connected t=3.97s cpus=24 affinity=24
+[harness-store] rank=1 pid=1550 port=31548 pg_ready t=3.98s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-S6div]" time="6.985"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1599 port=62737 start t=3.51s cpus=24 affinity=24
+[harness-store] rank=1 pid=1600 port=62737 start t=3.51s cpus=24 affinity=24
+[harness-store] rank=0 pid=1599 port=62737 store_connected t=4.16s cpus=24 affinity=24
+[harness-store] rank=0 pid=1599 port=62737 pg_ready t=4.17s cpus=24 affinity=24
+[harness-store] rank=1 pid=1600 port=62737 store_connected t=4.56s cpus=24 affinity=24
+[harness-store] rank=1 pid=1600 port=62737 pg_ready t=4.57s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-engine-sync-S6div]" time="7.000"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1650 port=40617 start t=3.46s cpus=24 affinity=24
+[harness-store] rank=0 pid=1649 port=40617 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=1649 port=40617 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=0 pid=1649 port=40617 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=1650 port=40617 store_connected t=4.62s cpus=24 affinity=24
+[harness-store] rank=1 pid=1650 port=40617 pg_ready t=4.63s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-gather-S7nondiv]" time="6.391"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1700 port=28036 start t=3.24s cpus=24 affinity=24
+[harness-store] rank=0 pid=1699 port=28036 start t=3.24s cpus=24 affinity=24
+[harness-store] rank=0 pid=1699 port=28036 store_connected t=3.75s cpus=24 affinity=24
+[harness-store] rank=1 pid=1700 port=28036 store_connected t=3.76s cpus=24 affinity=24
+[harness-store] rank=0 pid=1699 port=28036 pg_ready t=3.76s cpus=24 affinity=24
+[harness-store] rank=1 pid=1700 port=28036 pg_ready t=3.77s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-unfused-S7nondiv]" time="7.112"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1750 port=48735 start t=3.36s cpus=24 affinity=24
+[harness-store] rank=0 pid=1749 port=48735 start t=3.36s cpus=24 affinity=24
+[harness-store] rank=0 pid=1749 port=48735 store_connected t=3.85s cpus=24 affinity=24
+[harness-store] rank=0 pid=1749 port=48735 pg_ready t=3.86s cpus=24 affinity=24
+[harness-store] rank=1 pid=1750 port=48735 store_connected t=4.57s cpus=24 affinity=24
+[harness-store] rank=1 pid=1750 port=48735 pg_ready t=4.58s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-S7nondiv]" time="6.060"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1799 port=49446 start t=3.27s cpus=24 affinity=24
+[harness-store] rank=1 pid=1800 port=49446 start t=3.27s cpus=24 affinity=24
+[harness-store] rank=0 pid=1799 port=49446 store_connected t=3.77s cpus=24 affinity=24
+[harness-store] rank=1 pid=1800 port=49446 store_connected t=3.77s cpus=24 affinity=24
+[harness-store] rank=1 pid=1800 port=49446 pg_ready t=3.78s cpus=24 affinity=24
+[harness-store] rank=0 pid=1799 port=49446 pg_ready t=3.78s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-engine-sync-S7nondiv]" time="6.085"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1850 port=33767 start t=3.28s cpus=24 affinity=24
+[harness-store] rank=0 pid=1849 port=33767 start t=3.28s cpus=24 affinity=24
+[harness-store] rank=0 pid=1849 port=33767 store_connected t=3.78s cpus=24 affinity=24
+[harness-store] rank=0 pid=1849 port=33767 pg_ready t=3.79s cpus=24 affinity=24
+[harness-store] rank=1 pid=1850 port=33767 store_connected t=3.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=1850 port=33767 pg_ready t=3.81s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-gather-S6div]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-unfused-S6div]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-S6div]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-engine-sync-S6div]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-gather-S7nondiv]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-unfused-S7nondiv]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-S7nondiv]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-engine-sync-S7nondiv]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_ep2_forward_matches_dense" time="7.230"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1900 port=51154 start t=3.35s cpus=24 affinity=24
+[harness-store] rank=0 pid=1899 port=51154 start t=3.35s cpus=24 affinity=24
+[harness-store] rank=0 pid=1899 port=51154 store_connected t=3.89s cpus=24 affinity=24
+[harness-store] rank=1 pid=1900 port=51154 store_connected t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=1899 port=51154 pg_ready t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=1900 port=51154 pg_ready t=3.90s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_ep2_gradients_match_dense" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_ep2_sgd_step_matches_dense" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_forward_matches_dense[engine-sync]" time="7.595"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1946 port=38914 start t=3.42s cpus=24 affinity=24
+[harness-store] rank=0 pid=1945 port=38914 start t=3.42s cpus=24 affinity=24
+[harness-store] rank=0 pid=1945 port=38914 store_connected t=4.10s cpus=24 affinity=24
+[harness-store] rank=0 pid=1945 port=38914 pg_ready t=4.11s cpus=24 affinity=24
+[harness-store] rank=1 pid=1946 port=38914 store_connected t=4.46s cpus=24 affinity=24
+[harness-store] rank=1 pid=1946 port=38914 pg_ready t=4.47s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_forward_matches_dense[engine-init]" time="7.497"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1991 port=61290 start t=3.40s cpus=24 affinity=24
+[harness-store] rank=1 pid=1992 port=61290 start t=3.44s cpus=24 affinity=24
+[harness-store] rank=0 pid=1991 port=61290 store_connected t=4.14s cpus=24 affinity=24
+[harness-store] rank=0 pid=1991 port=61290 pg_ready t=4.15s cpus=24 affinity=24
+[harness-store] rank=1 pid=1992 port=61290 store_connected t=4.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=1992 port=61290 pg_ready t=4.23s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_forward_matches_dense[engine-all]" time="7.979"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2038 port=20251 start t=3.48s cpus=24 affinity=24
+[harness-store] rank=0 pid=2037 port=20251 start t=3.48s cpus=24 affinity=24
+[harness-store] rank=0 pid=2037 port=20251 store_connected t=4.03s cpus=24 affinity=24
+[harness-store] rank=0 pid=2037 port=20251 pg_ready t=4.04s cpus=24 affinity=24
+[harness-store] rank=1 pid=2038 port=20251 store_connected t=4.75s cpus=24 affinity=24
+[harness-store] rank=1 pid=2038 port=20251 pg_ready t=4.76s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_gradients_match_dense[engine-sync]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_gradients_match_dense[engine-init]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_gradients_match_dense[engine-all]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_sgd_step_matches_dense[engine-sync]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_sgd_step_matches_dense[engine-init]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_sgd_step_matches_dense[engine-all]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[single]" time="6.153"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2083 port=23410 start t=3.15s cpus=24 affinity=24
+[harness-store] rank=0 pid=2083 port=23410 store_connected t=3.45s cpus=24 affinity=24
+[harness-store] rank=0 pid=2083 port=23410 pg_ready t=3.46s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[dp2]" time="7.351"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2106 port=57933 start t=3.32s cpus=24 affinity=24
+[harness-store] rank=0 pid=2105 port=57933 start t=3.32s cpus=24 affinity=24
+[harness-store] rank=0 pid=2105 port=57933 store_connected t=3.98s cpus=24 affinity=24
+[harness-store] rank=0 pid=2105 port=57933 pg_ready t=3.99s cpus=24 affinity=24
+[harness-store] rank=1 pid=2106 port=57933 store_connected t=4.27s cpus=24 affinity=24
+[harness-store] rank=1 pid=2106 port=57933 pg_ready t=4.28s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[ep2]" time="7.613"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2152 port=52570 start t=3.28s cpus=24 affinity=24
+[harness-store] rank=0 pid=2151 port=52570 start t=3.28s cpus=24 affinity=24
+[harness-store] rank=0 pid=2151 port=52570 store_connected t=3.79s cpus=24 affinity=24
+[harness-store] rank=0 pid=2151 port=52570 pg_ready t=3.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=2152 port=52570 store_connected t=4.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=2152 port=52570 pg_ready t=4.51s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[sp2]" time="7.337"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2197 port=57354 start t=3.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=2198 port=57354 start t=3.50s cpus=24 affinity=24
+[harness-store] rank=0 pid=2197 port=57354 store_connected t=4.16s cpus=24 affinity=24
+[harness-store] rank=0 pid=2197 port=57354 pg_ready t=4.17s cpus=24 affinity=24
+[harness-store] rank=1 pid=2198 port=57354 store_connected t=4.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=2198 port=57354 pg_ready t=4.22s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[dp2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[ep2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-single]" time="6.487"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2247 port=54470 start t=3.22s cpus=24 affinity=24
+[harness-store] rank=0 pid=2247 port=54470 store_connected t=3.55s cpus=24 affinity=24
+[harness-store] rank=0 pid=2247 port=54470 pg_ready t=3.56s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-dp2]" time="7.423"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2269 port=62913 start t=3.51s cpus=24 affinity=24
+[harness-store] rank=1 pid=2270 port=62913 start t=3.52s cpus=24 affinity=24
+[harness-store] rank=0 pid=2269 port=62913 store_connected t=4.19s cpus=24 affinity=24
+[harness-store] rank=1 pid=2270 port=62913 store_connected t=4.19s cpus=24 affinity=24
+[harness-store] rank=0 pid=2269 port=62913 pg_ready t=4.20s cpus=24 affinity=24
+[harness-store] rank=1 pid=2270 port=62913 pg_ready t=4.20s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-ep2]" time="7.463"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2316 port=63714 start t=3.56s cpus=24 affinity=24
+[harness-store] rank=0 pid=2315 port=63714 start t=3.56s cpus=24 affinity=24
+[harness-store] rank=0 pid=2315 port=63714 store_connected t=4.25s cpus=24 affinity=24
+[harness-store] rank=0 pid=2315 port=63714 pg_ready t=4.26s cpus=24 affinity=24
+[harness-store] rank=1 pid=2316 port=63714 store_connected t=4.27s cpus=24 affinity=24
+[harness-store] rank=1 pid=2316 port=63714 pg_ready t=4.28s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-sp2]" time="7.416"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2361 port=31141 start t=3.35s cpus=24 affinity=24
+[harness-store] rank=1 pid=2362 port=31141 start t=3.35s cpus=24 affinity=24
+[harness-store] rank=0 pid=2361 port=31141 store_connected t=3.81s cpus=24 affinity=24
+[harness-store] rank=0 pid=2361 port=31141 pg_ready t=3.82s cpus=24 affinity=24
+[harness-store] rank=1 pid=2362 port=31141 store_connected t=4.28s cpus=24 affinity=24
+[harness-store] rank=1 pid=2362 port=31141 pg_ready t=4.29s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-single]" time="6.328"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2411 port=19141 start t=3.04s cpus=24 affinity=24
+[harness-store] rank=0 pid=2411 port=19141 store_connected t=3.61s cpus=24 affinity=24
+[harness-store] rank=0 pid=2411 port=19141 pg_ready t=3.62s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-dp2]" time="7.201"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2434 port=35626 start t=3.33s cpus=24 affinity=24
+[harness-store] rank=0 pid=2433 port=35626 start t=3.35s cpus=24 affinity=24
+[harness-store] rank=0 pid=2433 port=35626 store_connected t=3.85s cpus=24 affinity=24
+[harness-store] rank=0 pid=2433 port=35626 pg_ready t=3.86s cpus=24 affinity=24
+[harness-store] rank=1 pid=2434 port=35626 store_connected t=4.12s cpus=24 affinity=24
+[harness-store] rank=1 pid=2434 port=35626 pg_ready t=4.13s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-ep2]" time="7.859"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2480 port=31225 start t=3.53s cpus=24 affinity=24
+[harness-store] rank=0 pid=2479 port=31225 start t=3.54s cpus=24 affinity=24
+[harness-store] rank=0 pid=2479 port=31225 store_connected t=4.44s cpus=24 affinity=24
+[harness-store] rank=0 pid=2479 port=31225 pg_ready t=4.45s cpus=24 affinity=24
+[harness-store] rank=1 pid=2480 port=31225 store_connected t=4.66s cpus=24 affinity=24
+[harness-store] rank=1 pid=2480 port=31225 pg_ready t=4.67s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-sp2]" time="7.754"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2526 port=31112 start t=3.31s cpus=24 affinity=24
+[harness-store] rank=0 pid=2525 port=31112 start t=3.31s cpus=24 affinity=24
+[harness-store] rank=0 pid=2525 port=31112 store_connected t=4.08s cpus=24 affinity=24
+[harness-store] rank=0 pid=2525 port=31112 pg_ready t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=2526 port=31112 store_connected t=4.73s cpus=24 affinity=24
+[harness-store] rank=1 pid=2526 port=31112 pg_ready t=4.74s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-dp2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-ep2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[single]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[dp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[dp2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[ep2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-single]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-dp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-single]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-dp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-dp2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-ep2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[single]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[dp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[dp2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[ep2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-single]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-dp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-single]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-dp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-dp2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-ep2-sp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_all_to_all_forward_and_vjp[uneven]" time="5.766"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2576 port=25164 start t=3.30s cpus=24 affinity=24
+[harness-store] rank=0 pid=2575 port=25164 start t=3.32s cpus=24 affinity=24
+[harness-store] rank=0 pid=2575 port=25164 store_connected t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=2575 port=25164 pg_ready t=3.94s cpus=24 affinity=24
+[harness-store] rank=1 pid=2576 port=25164 store_connected t=4.12s cpus=24 affinity=24
+[harness-store] rank=1 pid=2576 port=25164 pg_ready t=4.13s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_all_to_all_forward_and_vjp[zero-splits]" time="5.896"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2618 port=31121 start t=3.37s cpus=24 affinity=24
+[harness-store] rank=0 pid=2617 port=31121 start t=3.38s cpus=24 affinity=24
+[harness-store] rank=1 pid=2618 port=31121 store_connected t=4.02s cpus=24 affinity=24
+[harness-store] rank=0 pid=2617 port=31121 store_connected t=4.02s cpus=24 affinity=24
+[harness-store] rank=0 pid=2617 port=31121 pg_ready t=4.03s cpus=24 affinity=24
+[harness-store] rank=1 pid=2618 port=31121 pg_ready t=4.03s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_all_to_all_forward_and_vjp[even]" time="6.354"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2659 port=16152 start t=3.34s cpus=24 affinity=24
+[harness-store] rank=1 pid=2660 port=16152 start t=3.34s cpus=24 affinity=24
+[harness-store] rank=0 pid=2659 port=16152 store_connected t=4.08s cpus=24 affinity=24
+[harness-store] rank=0 pid=2659 port=16152 pg_ready t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=2660 port=16152 store_connected t=4.58s cpus=24 affinity=24
+[harness-store] rank=1 pid=2660 port=16152 pg_ready t=4.59s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[copy]" time="5.565"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2702 port=22431 start t=3.18s cpus=24 affinity=24
+[harness-store] rank=0 pid=2701 port=22431 start t=3.20s cpus=24 affinity=24
+[harness-store] rank=0 pid=2701 port=22431 store_connected t=3.76s cpus=24 affinity=24
+[harness-store] rank=1 pid=2702 port=22431 store_connected t=3.76s cpus=24 affinity=24
+[harness-store] rank=0 pid=2701 port=22431 pg_ready t=3.77s cpus=24 affinity=24
+[harness-store] rank=1 pid=2702 port=22431 pg_ready t=3.77s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[reduce]" time="6.190"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2744 port=47927 start t=3.32s cpus=24 affinity=24
+[harness-store] rank=0 pid=2743 port=47927 start t=3.32s cpus=24 affinity=24
+[harness-store] rank=0 pid=2743 port=47927 store_connected t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=2743 port=47927 pg_ready t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=2744 port=47927 store_connected t=4.45s cpus=24 affinity=24
+[harness-store] rank=1 pid=2744 port=47927 pg_ready t=4.46s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[gather-last]" time="5.763"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2785 port=50732 start t=3.24s cpus=24 affinity=24
+[harness-store] rank=1 pid=2786 port=50732 start t=3.24s cpus=24 affinity=24
+[harness-store] rank=0 pid=2785 port=50732 store_connected t=3.97s cpus=24 affinity=24
+[harness-store] rank=1 pid=2786 port=50732 store_connected t=3.98s cpus=24 affinity=24
+[harness-store] rank=0 pid=2785 port=50732 pg_ready t=3.98s cpus=24 affinity=24
+[harness-store] rank=1 pid=2786 port=50732 pg_ready t=3.99s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[gather-dim1]" time="5.692"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2828 port=61373 start t=3.37s cpus=24 affinity=24
+[harness-store] rank=0 pid=2827 port=61373 start t=3.37s cpus=24 affinity=24
+[harness-store] rank=1 pid=2828 port=61373 store_connected t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=2827 port=61373 store_connected t=3.91s cpus=24 affinity=24
+[harness-store] rank=1 pid=2828 port=61373 pg_ready t=3.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=2827 port=61373 pg_ready t=3.92s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[split-last]" time="6.225"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2870 port=50171 start t=3.45s cpus=24 affinity=24
+[harness-store] rank=0 pid=2869 port=50171 start t=3.45s cpus=24 affinity=24
+[harness-store] rank=0 pid=2869 port=50171 store_connected t=3.96s cpus=24 affinity=24
+[harness-store] rank=0 pid=2869 port=50171 pg_ready t=3.97s cpus=24 affinity=24
+[harness-store] rank=1 pid=2870 port=50171 store_connected t=4.51s cpus=24 affinity=24
+[harness-store] rank=1 pid=2870 port=50171 pg_ready t=4.52s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[split-dim1]" time="5.830"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2911 port=17447 start t=3.44s cpus=24 affinity=24
+[harness-store] rank=1 pid=2912 port=17447 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=2911 port=17447 store_connected t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=2911 port=17447 pg_ready t=3.92s cpus=24 affinity=24
+[harness-store] rank=1 pid=2912 port=17447 store_connected t=3.98s cpus=24 affinity=24
+[harness-store] rank=1 pid=2912 port=17447 pg_ready t=3.99s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_reduces_over_exactly_the_right_group[dp2-ep2]" time="0.002"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_reduces_over_exactly_the_right_group[ep2]" time="6.456"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=2953 port=48283 start t=3.30s cpus=24 affinity=24
+[harness-store] rank=1 pid=2954 port=48283 start t=3.30s cpus=24 affinity=24
+[harness-store] rank=0 pid=2953 port=48283 store_connected t=3.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=2954 port=48283 store_connected t=3.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=2954 port=48283 pg_ready t=3.81s cpus=24 affinity=24
+[harness-store] rank=0 pid=2953 port=48283 pg_ready t=3.81s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_reduces_over_exactly_the_right_group[tp2-sp]" time="6.572"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2996 port=52456 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=2995 port=52456 start t=3.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=2995 port=52456 store_connected t=4.03s cpus=24 affinity=24
+[harness-store] rank=0 pid=2995 port=52456 pg_ready t=4.04s cpus=24 affinity=24
+[harness-store] rank=1 pid=2996 port=52456 store_connected t=4.04s cpus=24 affinity=24
+[harness-store] rank=1 pid=2996 port=52456 pg_ready t=4.05s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_is_noop_at_dp_only" time="5.858"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3041 port=17962 start t=3.33s cpus=24 affinity=24
+[harness-store] rank=1 pid=3042 port=17962 start t=3.36s cpus=24 affinity=24
+[harness-store] rank=0 pid=3041 port=17962 store_connected t=3.98s cpus=24 affinity=24
+[harness-store] rank=0 pid=3041 port=17962 pg_ready t=3.99s cpus=24 affinity=24
+[harness-store] rank=1 pid=3042 port=17962 store_connected t=4.01s cpus=24 affinity=24
+[harness-store] rank=1 pid=3042 port=17962 pg_ready t=4.02s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_broadcast_makes_replicas_identical_and_keeps_shards[dp2-ep2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_broadcast_makes_replicas_identical_and_keeps_shards[tp2]" time="7.371"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3083 port=37794 start t=3.77s cpus=24 affinity=24
+[harness-store] rank=1 pid=3084 port=37794 start t=3.77s cpus=24 affinity=24
+[harness-store] rank=0 pid=3083 port=37794 store_connected t=4.46s cpus=24 affinity=24
+[harness-store] rank=0 pid=3083 port=37794 pg_ready t=4.46s cpus=24 affinity=24
+[harness-store] rank=1 pid=3084 port=37794 store_connected t=4.73s cpus=24 affinity=24
+[harness-store] rank=1 pid=3084 port=37794 pg_ready t=4.74s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_moe_grads_correct_when_ranks_use_different_experts" time="7.027"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3129 port=56285 start t=3.41s cpus=24 affinity=24
+[harness-store] rank=1 pid=3130 port=56285 start t=3.43s cpus=24 affinity=24
+[harness-store] rank=1 pid=3130 port=56285 store_connected t=4.05s cpus=24 affinity=24
+[harness-store] rank=0 pid=3129 port=56285 store_connected t=4.05s cpus=24 affinity=24
+[harness-store] rank=0 pid=3129 port=56285 pg_ready t=4.06s cpus=24 affinity=24
+[harness-store] rank=1 pid=3130 port=56285 pg_ready t=4.06s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPDistributedMoELayer) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPDistributedMoELayer) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_apply_fsdp2_fp32_trains_at_dp2" time="6.931"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3175 port=48223 start t=3.36s cpus=24 affinity=24
+[harness-store] rank=1 pid=3176 port=48223 start t=3.38s cpus=24 affinity=24
+[harness-store] rank=0 pid=3175 port=48223 store_connected t=4.06s cpus=24 affinity=24
+[harness-store] rank=1 pid=3176 port=48223 store_connected t=4.07s cpus=24 affinity=24
+[harness-store] rank=0 pid=3175 port=48223 pg_ready t=4.07s cpus=24 affinity=24
+[harness-store] rank=1 pid=3176 port=48223 pg_ready t=4.08s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_force_sum_api_present" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_reduces_dp_grads_as_sum" time="7.085"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=3222 port=19340 start t=3.44s cpus=24 affinity=24
+[harness-store] rank=0 pid=3221 port=19340 start t=3.44s cpus=24 affinity=24
+[harness-store] rank=0 pid=3221 port=19340 store_connected t=3.97s cpus=24 affinity=24
+[harness-store] rank=0 pid=3221 port=19340 pg_ready t=3.98s cpus=24 affinity=24
+[harness-store] rank=1 pid=3222 port=19340 store_connected t=4.56s cpus=24 affinity=24
+[harness-store] rank=1 pid=3222 port=19340 pg_ready t=4.57s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_apply_fsdp2_keeps_grad_sync_marks" time="5.811"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3267 port=19530 start t=3.43s cpus=24 affinity=24
+[harness-store] rank=1 pid=3268 port=19530 start t=3.45s cpus=24 affinity=24
+[harness-store] rank=0 pid=3267 port=19530 store_connected t=4.11s cpus=24 affinity=24
+[harness-store] rank=1 pid=3268 port=19530 store_connected t=4.11s cpus=24 affinity=24
+[harness-store] rank=0 pid=3267 port=19530 pg_ready t=4.12s cpus=24 affinity=24
+[harness-store] rank=1 pid=3268 port=19530 pg_ready t=4.12s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_global_token_count_sums_over_data_ranks_only[dp2-ep2]" time="0.002"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_global_token_count_sums_over_data_ranks_only[ep2-tp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_global_token_count_sums_over_data_ranks_only[dp2-tp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_root_wrap_makes_experts_expert_data_parallel" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp_ranks_get_identical_batches[dp2-tp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp_ranks_get_identical_batches[ep2-tp2]" time="0.001"><skipped type="pytest.skip" message="needs 4 GPUs, 2 visible">tests/_differential.py:371: needs 4 GPUs, 2 visible</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp2_train_step_matches_dense[clipped]" time="7.760"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=3303 port=60896 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=3302 port=60896 start t=3.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=3302 port=60896 store_connected t=4.12s cpus=24 affinity=24
+[harness-store] rank=0 pid=3302 port=60896 pg_ready t=4.13s cpus=24 affinity=24
+[harness-store] rank=1 pid=3303 port=60896 store_connected t=4.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=3303 port=60896 pg_ready t=4.15s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp2_train_step_matches_dense[unclipped]" time="8.099"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3352 port=29563 start t=3.39s cpus=24 affinity=24
+[harness-store] rank=1 pid=3353 port=29563 start t=3.39s cpus=24 affinity=24
+[harness-store] rank=0 pid=3352 port=29563 store_connected t=4.16s cpus=24 affinity=24
+[harness-store] rank=0 pid=3352 port=29563 pg_ready t=4.17s cpus=24 affinity=24
+[harness-store] rank=1 pid=3353 port=29563 store_connected t=4.47s cpus=24 affinity=24
+[harness-store] rank=1 pid=3353 port=29563 pg_ready t=4.48s cpus=24 affinity=24
+
+</system-err></testcase></testsuite></testsuites>
