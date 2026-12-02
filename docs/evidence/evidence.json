@@ -1,16 +1,16 @@
 {
   "_comment": "Single source for the test counts and the evidence matrix. Edit this file, then run: python docs/figures/make_figures.py. CI fails if the generated files are out of date.",
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "counts": {
-    "commit": "a95e983",
-    "ci_run": "46579298002",
+    "commit": "ee1ac90",
+    "ci_run": "46803597846",
     "environment": "GitHub ubuntu-22.04, Python 3.11, torch 2.14.1+cpu, Gloo",
-    "collected": 688,
+    "collected": 711,
     "test_files": 28,
     "jobs": [
       {"job": "test-cpu (Tier-0)", "selection": "cpu-marked, single process", "result": "417 passed, 3 skipped, 18 deselected, 1 xfailed"},
       {"job": "test-multiprocess", "selection": "the 18 Tier-0 deselects", "result": "18 passed"},
-      {"job": "test-differential", "selection": "4 differential files", "result": "243 passed"},
+      {"job": "test-differential", "selection": "4 differential files", "result": "266 passed"},
       {"job": "test-config", "selection": "test_config.py (also in Tier-0)", "result": "38 passed"},
       {"job": "benchmark", "selection": "CPU sweep + conservation", "result": "15 entries, violations=0/100"}
     ]
@@ -18,12 +18,12 @@
   "matrix": {
     "columns": ["Push CI (CPU, Gloo)", "Manual run (CPU)", "Single GPU", "Multi-GPU (NCCL)"],
     "rows": [
-      {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2"], ["na", ""], ["na", ""], ["none", "not run"]]},
-      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4"], ["na", ""], ["na", ""], ["none", "not run"]]},
-      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["none", "not run"]]},
-      {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["none", "not run"]]},
+      {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2"], ["na", ""], ["na", ""], ["manual", "dp=2, 2-4 T4"]]},
+      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4"], ["na", ""], ["na", ""], ["manual", "ep=2; ep=4 open"]]},
+      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2, 2× T4"]]},
+      {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2, 2-4 T4"]]},
       {"name": "PP (1F1B)",         "cells": [["ci", "pp=2, 3; dp2×pp2"], ["na", ""], ["na", ""], ["none", "not run"]]},
-      {"name": "CUDA-stream overlap", "cells": [["na", ""], ["na", ""], ["none", "not run"], ["none", "not run"]]},
+      {"name": "CUDA-stream overlap", "cells": [["na", ""], ["na", ""], ["none", "not run"], ["manual", "ep=2, no timing"]]},
       {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "T4, A100"], ["na", ""]]},
       {"name": "train.py loop",     "cells": [["none", "not run"], ["manual", "1 rank, smoke"], ["none", "not run"], ["none", "not run"]]},
       {"name": "Chaos B (stall)",   "cells": [["none", "not run"], ["manual", "10/10"], ["na", ""], ["na", ""]]},

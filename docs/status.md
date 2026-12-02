@@ -12,13 +12,13 @@ are out of date.
 
 <!-- BEGIN GENERATED: counts (docs/figures/make_figures.py) -->
 
-Counted on push CI run `46579298002` at commit `a95e983` (GitHub ubuntu-22.04, Python 3.11, torch 2.14.1+cpu, Gloo). Full collection: 688 items in 28 test files.
+Counted on push CI run `46803597846` at commit `ee1ac90` (GitHub ubuntu-22.04, Python 3.11, torch 2.14.1+cpu, Gloo). Full collection: 711 items in 28 test files.
 
 | CI job | Selection | Result |
 |---|---|---|
 | `test-cpu (Tier-0)` | cpu-marked, single process | 417 passed, 3 skipped, 18 deselected, 1 xfailed |
 | `test-multiprocess` | the 18 Tier-0 deselects | 18 passed |
-| `test-differential` | 4 differential files | 243 passed |
+| `test-differential` | 4 differential files | 266 passed |
 | `test-config` | test_config.py (also in Tier-0) | 38 passed |
 | `benchmark` | CPU sweep + conservation | 15 entries, violations=0/100 |
 
@@ -40,10 +40,10 @@ recorded run.
 | Triton router, forward and backward | ✅ | Push CI (CPU reference path); T4 and A100 notebooks (Triton path) | 31 cases vs an fp64 reference in `test_kernels_numerics.py`. GPU numbers: [`RESULTS.md`](../RESULTS.md) |
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
-| EP all-to-all | ✅ CPU/Gloo | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py` | ep=2 and ep=4, including `E % ep_size != 0` |
-| CUDA-stream compute/comm overlap | ❌ | None | Code in `expert_parallel.py`; no test or GPU run with ep > 1 |
-| DP via FSDP2 | ✅ CPU/Gloo | Push CI: `test_differential.py`, `test_grad_sync.py` | dp=2; experts sharded over DP (ADR-011); pinned torch 2.14.1 |
-| TP | ✅ CPU/Gloo | Push CI: `test_differential.py`, `test_train_step.py`, `*_2rank` in `test_tensor_parallel.py` | tp=2 (ADR-008, ADR-010) |
+| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, and degenerate routing (a rank with no tokens). NCCL: all ep=2 cases pass on 2× T4; at ep=4 on 4× T4, 22 of 24 forward cases passed and the 5 empty-rank tests failed before the fix (`a629aba`), which has not run on a GPU |
+| CUDA-stream compute/comm overlap | ⚠️ Correctness only | NCCL ep=2 on 2× T4 | The stream ordering was fixed after the first NCCL run hung (fd594c9). Overlap itself has not been measured |
+| DP via FSDP2 | ✅ CPU/Gloo; ✅ NCCL dp=2 | Push CI: `test_differential.py`, `test_grad_sync.py`. NCCL: 2× T4 | dp=2; experts sharded over DP (ADR-011); pinned torch 2.14.1. On 4× T4 the dp2×ep2 and dp2×sp2 layouts and the FSDP2 expert-data-parallel test pass |
+| TP | ✅ CPU/Gloo; ✅ NCCL tp=2 | Push CI: `test_differential.py`, `test_train_step.py`, `*_2rank` in `test_tensor_parallel.py`. NCCL: 2× T4 | tp=2 (ADR-008, ADR-010) |
 | SP | ✅ CPU/Gloo | Push CI: `test_differential.py`, `*_2rank` in `test_sequence_parallel_v03.py` | sp=2, non-divisible lengths, fused `next_weight` path (ADR-007) |
 | Global-mean objective, grad clipping | ✅ CPU/Gloo | Push CI: `test_layout_*`, `clip-*`, `test_train_step.py` | 7 layouts (ADR-011) |
 | Capacity dropping | ✅ | Push CI: `test_capacity_dropping.py`, EP capacity cases | Per expert across slots, before dispatch (ADR-011) |
@@ -57,9 +57,10 @@ recorded run.
 | `train.py` loop | ✅ CPU, 1 rank | Manual: `test_smoke_e2e.py`, `moe train --smoke` | No CI job runs it |
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
-| Chaos B (storage stall) | Manual | [`RESULTS.md`](../RESULTS.md): 10/10 | `chaos-b` job has no recorded run |
+| Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0; the pytest summary of that run shows 10 passed |
 | Chaos A (node kill) | ✅ Manual, CPU/Gloo | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store | Not in CI; not run on NCCL or with `train.py` |
-| Multi-GPU, NCCL, multi-node | ❌ | None | |
+| Multi-GPU (NCCL) | ⚠️ 2 and 4 GPUs | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4; 85 of 91 4-rank tests pass on 4× T4 |
+| Multi-node | ❌ | None | |
 
 ## Chaos scenario A
 
@@ -88,6 +89,41 @@ Gloo on loopback, 2026-12-01, commit `ad81c23`.
 - `RESULTS.md` records ~17/20 from a June 2026 run on an i9 workstation.
   Its torch version and exact count were not recorded, so it is kept as a
   historical figure and not charted.
+
+## GPU runs (Modal)
+
+Single node, one container per stage, torch 2.14.1+cu126, NCCL 2.29.3.
+Result files, JUnit XML and failure output are in
+[`gpu_runs/results/`](../gpu_runs/results/); cost per run is in
+[`gpu_runs/ledger.md`](../gpu_runs/ledger.md).
+
+| Stage | Commit | Result | What it covers |
+|---|---|---|---|
+| 1× T4 | `ab6616d` | ✅ 63 passed, 1 skipped | Triton kernel tests on CUDA, `train.py --smoke`, router benchmark with an eager PyTorch GPU baseline |
+| 2× T4, NCCL | `ab6616d` | ❌ hang | An EP all-to-all hung: CUDA-stream ordering bug, fixed in `fd594c9` |
+| 2× T4, NCCL | `865b322` | ❌ 150 passed, 3 failed | Test-harness bugs (CPU generators under a CUDA default device), fixed in `86e0414` |
+| 2× T4, NCCL | `ed2e243` | ✅ 153 passed, 90 skipped | Every 2-rank case of the differential, comm-op, grad-sync and train-step tests |
+| 4× T4, NCCL | `ed2e243` | ❌ 85 passed, 6 failed | All 21 4-rank layout tests (dp2×ep2, dp2×sp2, ep2×sp2, with aux losses and clipping) and 22 of 24 ep=4 forward cases pass. 5 EP cases hung (an EP rank with no tokens skipped the backward all-to-alls; fixed in `a629aba`, which CPU CI had missed); 1 TCPStore connect timeout, cause not determined |
+
+The GPU runs found three defects the CPU CI did not: the stream ordering
+(CUDA only), the empty-rank backward (also on Gloo, but no CPU case produced
+an empty rank until the sweep added in `a629aba`), and the harness's mixing
+of CPU generators with a CUDA default device.
+
+**Not yet verified:**
+
+- The 5 empty-rank EP cases and the degenerate-routing sweep: fixed and
+  added in `a629aba`, which passes on Gloo but has not run on a GPU
+- The dp2×tp2 global-token-count test on NCCL: failed once with a TCPStore
+  connect timeout (cause not determined) and has not been rerun
+- FSDP2 at dp > 2 on any backend
+- An empty batch on one EP rank while its peers have tokens: the EP worker
+  gives every rank the same token count, and a batch empty on every rank
+  cannot be checked against the dense reference
+- Chaos A over NCCL
+- Pipeline parallelism on NCCL (its tests are not in the GPU stages)
+- H100
+- Multi-node
 
 ## Running each job locally
 

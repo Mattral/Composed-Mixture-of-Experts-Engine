@@ -133,7 +133,7 @@ make chaos-a
 
 Counts are `pytest --collect-only` items, including parametrized cases. Summing this table is not a passing total; per-job results are in [`docs/status.md`](status.md).
 
-Full collection is 688 items in 28 files (2026-12-01).
+Full collection and per-job counts: [`docs/status.md`](status.md).
 
 ---
 

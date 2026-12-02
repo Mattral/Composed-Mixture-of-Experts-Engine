@@ -22,8 +22,9 @@ MoE-aware telemetry.
 The design target is large GPU clusters. What has been run so far is
 smaller: every parallel mode on CPU with Gloo at 2–4 processes, checked
 against a dense single-device reference on every push, and the router
-kernel on single T4 and A100 GPUs. Nothing has run on NCCL or on more
-than one GPU yet.
+kernel on single T4 and A100 GPUs. On NCCL, the same dense-reference tests
+have run on 2 and 4 T4 GPUs in one node (December 2026); nothing has run
+across nodes.
 
 ## Quick start
 
@@ -50,9 +51,12 @@ because it runs `train.py` and `benchmarks/` from the source tree.
   and every gradient; router numerics vs an fp64 reference; config, telemetry,
   checkpointing and capacity-dropping tests.
 - **Manual runs**: the router kernel on one T4 and one A100, the
-  single-rank `train.py` loop, and chaos scenarios A and B.
-- **Not run**: NCCL, more than one GPU, the CUDA-stream overlap path,
-  multi-node, H100.
+  single-rank `train.py` loop, chaos scenarios A and B, and the
+  dense-reference tests on NCCL: all 2-rank cases pass on 2× T4, and 85 of
+  91 4-rank tests on 4× T4. The 6 failures led to a fix that has not been
+  rerun on a GPU.
+- **Not run**: pipeline parallelism on NCCL, Chaos A on NCCL, timing of the
+  CUDA-stream overlap, multi-node, H100.
 
 Test counts, the CI job behind each row, and the commands to rerun each job
 are in **[`docs/status.md`](docs/status.md)**.

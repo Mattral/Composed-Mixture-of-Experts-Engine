@@ -30,7 +30,7 @@ decision flows from that premise. That scale has not been run.
 | **Expert load imbalance metric** | ✅ v0.2 | `max_load / mean_load` tracked per step; logged to telemetry |
 | **Router auxiliary losses** | ✅ push CI | Tensor-valued z-loss and Switch load-balancing loss from every MoE layer (ADR-011, F5); before M2 the z-loss was a detached float that did not train the router. `test_router_losses.py`, differential `aux-*` layouts |
 | **DP+EP device mesh** | ✅ CI-verified (CPU suite) | `init_device_mesh` (PyTorch 2.5+); degenerate 1-rank fallback |
-| **EP all-to-all (dispatch + combine)** | ✅ CPU differential job | Non-blocking `all_to_all_single` on Gloo (243 passed). Dedicated CUDA-stream overlap is not part of push CI. |
+| **EP all-to-all (dispatch + combine)** | ✅ CPU differential job; NCCL on 2 and 4 T4 | `all_to_all_single` on Gloo in push CI, including a rank that receives no tokens. On NCCL the dedicated CUDA stream runs (ordering fixed in `fd594c9`); its overlap has not been timed. Counts and GPU runs: `docs/status.md`. |
 | **Compute-comm overlap** | ❌ Not verified | Design: expert FFN on the default stream while the a2a runs on a dedicated CUDA stream. No test or GPU run with ep > 1 exercises it (ADR-010) |
 | **Comm/compute overlap ratio** | ✅ v0.3 | `dispatch_ms / expert_compute_ms`; emitted in `collective` telemetry block |
 | **FSDP2 sharding** | ✅ CPU/Gloo, dp=2 (differential job) | `fully_shard` along DP axis; per-param DTensor; MixedPrecision. Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
