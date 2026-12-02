@@ -8,6 +8,19 @@ are out of date.
 
 ![Evidence matrix](figures/evidence_matrix.svg)
 
+<!-- BEGIN GENERATED: explain-evidence (docs/figures/make_figures.py) -->
+<details>
+<summary>About this figure</summary>
+
+Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node).
+
+As of 2026-12-02, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 5 manual, 3 not run.
+
+Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
+
+</details>
+<!-- END GENERATED: explain-evidence -->
+
 ## Test counts
 
 <!-- BEGIN GENERATED: counts (docs/figures/make_figures.py) -->
@@ -40,7 +53,7 @@ recorded run.
 | Triton router, forward and backward | ✅ | Push CI (CPU reference path); T4 and A100 notebooks (Triton path) | 31 cases vs an fp64 reference in `test_kernels_numerics.py`. GPU numbers: [`RESULTS.md`](../RESULTS.md) |
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
-| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, and degenerate routing (a rank with no tokens). NCCL: all ep=2 cases pass on 2× T4; at ep=4 on 4× T4, 22 of 24 forward cases passed and the 5 empty-rank tests failed before the fix (`a629aba`), which has not run on a GPU |
+| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, and degenerate routing (a rank with no tokens). NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`) |
 | CUDA-stream compute/comm overlap | ⚠️ Correctness only | NCCL ep=2 on 2× T4 | The stream ordering was fixed after the first NCCL run hung (fd594c9). Overlap itself has not been measured |
 | DP via FSDP2 | ✅ CPU/Gloo; ✅ NCCL dp=2 | Push CI: `test_differential.py`, `test_grad_sync.py`. NCCL: 2× T4 | dp=2; experts sharded over DP (ADR-011); pinned torch 2.14.1. On 4× T4 the dp2×ep2 and dp2×sp2 layouts and the FSDP2 expert-data-parallel test pass |
 | TP | ✅ CPU/Gloo; ✅ NCCL tp=2 | Push CI: `test_differential.py`, `test_train_step.py`, `*_2rank` in `test_tensor_parallel.py`. NCCL: 2× T4 | tp=2 (ADR-008, ADR-010) |
@@ -59,12 +72,29 @@ recorded run.
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0; the pytest summary of that run shows 10 passed |
 | Chaos A (node kill) | ✅ Manual, CPU/Gloo | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store | Not in CI; not run on NCCL or with `train.py` |
-| Multi-GPU (NCCL) | ⚠️ 2 and 4 GPUs | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4; 85 of 91 4-rank tests pass on 4× T4 |
+| Multi-GPU (NCCL) | ✅ 2 and 4 GPUs, one node | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4 |
 | Multi-node | ❌ | None | |
 
 ## Chaos scenario A
 
 ![Chaos scenario A](figures/chaos_a.svg)
+
+<!-- BEGIN GENERATED: explain-chaos (docs/figures/make_figures.py) -->
+<details>
+<summary>About this figure</summary>
+
+Scenario: torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2. Each row is one setting and environment; the dot is the fraction of runs that recovered and finished with exact token counts and identical weights, and the bar is the Wilson 95% interval for that fraction given the number of runs.
+
+- Shared store (torchrun default), WSL2 (2026-12-01): 2/20, 3–30%.
+- Fresh store per restart, WSL2 (2026-12-01): 20/20, 84–100%.
+- Shared store, native Ubuntu (2026-12-02): 1/20, 1–24%.
+- Fresh store, native Ubuntu (2026-12-02): 20/20, 84–100%.
+
+Earlier record: RESULTS.md records ~17/20 from a June 2026 manual run on an i9 workstation. The torch version and exact count were not recorded, so it is not charted.
+Per-run outcomes: `docs/evidence/chaos_a.json`.
+
+</details>
+<!-- END GENERATED: explain-chaos -->
 
 `torchrun` starts 4 CPU ranks; rank 2 sends itself SIGKILL at step 3; the
 agent restarts the group (`--max-restarts=2`), which resumes from the sharded
@@ -118,6 +148,7 @@ Result files, JUnit XML and failure output are in
 | 2× T4, NCCL | `ab6616d` | ❌ hang | An EP all-to-all hung: CUDA-stream ordering bug, fixed in `fd594c9` |
 | 2× T4, NCCL | `865b322` | ❌ 150 passed, 3 failed | Test-harness bugs (CPU generators under a CUDA default device), fixed in `86e0414` |
 | 2× T4, NCCL | `ed2e243` | ✅ 153 passed, 90 skipped | Every 2-rank case of the differential, comm-op, grad-sync and train-step tests |
+| 4× T4, NCCL | `2e66221` | ✅ sweep 23 passed; 4-rank set 106 passed | Every 4-rank case, with gradient checks, and the degenerate-routing sweep at 2 and 4 ranks. No store timeout; per-rank store connect took 1.6 s median and 2.4 s at most |
 | 4× T4, NCCL | `0bf8eec` | ❌ 23 passed, 1 failed (stopped at first failure) | The two `ep4-E5-k1-imbal` cases that hung on `ed2e243` complete. `ep4-E10-k2-imbal-drop` failed on a TCPStore connect timeout before its process group formed |
 | 4× T4, NCCL | `ed2e243` | ❌ 85 passed, 6 failed | All 21 4-rank layout tests (dp2×ep2, dp2×sp2, ep2×sp2, with aux losses and clipping) and 22 of 24 ep=4 forward cases pass. 5 EP cases hung (an EP rank with no tokens skipped the backward all-to-alls; fixed in `a629aba`, which CPU CI had missed); 1 TCPStore connect timeout, cause not determined |
 
@@ -128,16 +159,11 @@ of CPU generators with a CUDA default device.
 
 **Not yet verified:**
 
-- Empty-rank fix: verified on CPU/Gloo; on NCCL the forward pass is verified
-  for 2 cases (`ep4-E5-k1-imbal-{nodrop,drop}` on 4× T4 at `0bf8eec`, which
-  hung before the fix) and the gradient checks were not reached. The
-  remaining 4-rank cases and the degenerate sweep have not run on NCCL since
-  the fix
-- Intermittent TCPStore connect timeout at 4 ranks on Modal: a rank's store
-  client could not reach rank 0's store within 30 s, before the process
-  group formed (`dp2-tp2` token count on `ed2e243`, `ep4-E10-k2-imbal-drop`
-  on `0bf8eec`; 2 of about 120 four-rank cases). Not seen on Gloo/CPU. Cause
-  not determined
+- A TCPStore connect timeout at 4 ranks on Modal: a rank's store client
+  could not reach rank 0's store within 30 s (`dp2-tp2` token count on
+  `ed2e243`, `ep4-E10-k2-imbal-drop` on `0bf8eec`). It did not recur in the
+  next run with a 120 s store timeout and per-rank logging (220 connects,
+  2.4 s at most). Not seen on Gloo/CPU. Cause not determined
 - FSDP2 at dp > 2 on any backend
 - An empty batch on one EP rank while its peers have tokens: the EP worker
   gives every rank the same token count, and a batch empty on every rank

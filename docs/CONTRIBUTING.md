@@ -161,6 +161,11 @@ mysteriously downstream.
 - Add an ADR (`docs/adr/ADR-NNN-title.md`) for any significant architectural choice
 - Update `RESULTS.md` if your change affects benchmark numbers
 - Update `docs/testing.md` if you add new test categories or fixtures
+- Figures and test counts are generated: edit `docs/evidence/*.json` or the
+  result files, then run `python docs/figures/make_figures.py`. Every figure in
+  the README and `docs/status.md` has a collapsible explanation generated from
+  the same data; the lint job fails if a figure, its explanation or the counts
+  are stale, or if a figure is shown without an explanation block
 
 ---
 

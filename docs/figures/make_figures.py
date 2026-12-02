@@ -358,11 +358,137 @@ def render_chaos_svg(data: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+# ---------------------------------------------------------------------------
+# Figure explanations. Every figure shown in a doc gets a collapsible block
+# generated from the same data as the figure, so the two cannot drift; --check
+# fails when a block is stale or when a figure has no block.
+# ---------------------------------------------------------------------------
+README_MD = ROOT / "README.md"
+EXPLAINED_DOCS = {README_MD: ["evidence", "router"], STATUS_MD: ["evidence", "chaos"]}
+FIGURE_FILES = {
+    "evidence": "evidence_matrix.svg",
+    "router": "router_throughput.svg",
+    "chaos": "chaos_a.svg",
+}
+
+
+def _details(summary: str, lines: list) -> str:
+    return "\n".join(["<details>", f"<summary>{summary}</summary>", "", *lines, "", "</details>"])
+
+
+def explain_evidence(ev: dict) -> str:
+    cols = ev["matrix"]["columns"]
+    rows = ev["matrix"]["rows"]
+    tally = []
+    for j, col in enumerate(cols):
+        states = [r["cells"][j][0] for r in rows]
+        parts = [
+            f"{states.count(k)} {label}"
+            for k, label in (("ci", "push CI"), ("manual", "manual"), ("none", "not run"))
+            if states.count(k)
+        ]
+        tally.append(f"{col}: " + ", ".join(parts))
+    return _details(
+        "About this figure",
+        [
+            "Each row is a component; each column is a kind of evidence. A filled "
+            "dot means a push CI job checks it on every push to `main`; a half-filled "
+            "dot means a run outside CI, recorded in `docs/status.md`; a hollow dot "
+            "means it has not been run; a blank cell means the column does not apply. "
+            "The label is the configuration that ran (`dp=2` is two data-parallel "
+            "ranks; `2-4 T4` is two and four T4 GPUs in one node).",
+            "",
+            f"As of {ev['as_of']}, by column: " + "; ".join(tally) + ".",
+            "",
+            "Generated from `docs/evidence/evidence.json` by "
+            "`docs/figures/make_figures.py`, like the figure.",
+        ],
+    )
+
+
+def explain_router() -> str:
+    lines = [
+        "One row per input shape (N tokens, hidden size H, E experts, top-K). On a "
+        "log axis of million tokens per second: the orange dot is the CPU reference "
+        "path, the blue dot the Triton kernel on the GPU, and the green square eager "
+        "PyTorch fp32 on the same GPU where it was measured. Further right is faster. "
+        '"vs CPU" is Triton over the CPU path; "vs eager" is Triton over eager '
+        "PyTorch, so a value below 1× means the kernel is slower than plain PyTorch.",
+        "",
+    ]
+    for title, f in ROUTER_RUNS:
+        rows = _router_rows(f)
+        vs_cpu = [g / c for _, c, g, _ in rows]
+        line = f"- {title}: Triton {min(vs_cpu):.1f}–{max(vs_cpu):.1f}× the CPU path"
+        eager = [g / e for _, _, g, e in rows if e]
+        line += (
+            f"; {min(eager):.2f}–{max(eager):.2f}× eager PyTorch."
+            if eager
+            else "; no eager baseline."
+        )
+        lines.append(line)
+    lines += [
+        "",
+        "The CPU path differs between hosts and slows down as the shape grows, which "
+        'drives most of the "vs CPU" ratio. Each panel is one run of 20 timed '
+        "iterations on a shared cloud host. Absolute times: `RESULTS.md`.",
+    ]
+    return _details("About this figure", lines)
+
+
+def explain_chaos(data: dict) -> str:
+    lines = [
+        f"Scenario: {data['scenario']}. Each row is one setting and environment; the dot "
+        "is the fraction of runs that recovered and finished with exact token counts "
+        "and identical weights, and the bar is the Wilson 95% interval for that "
+        "fraction given the number of runs.",
+        "",
+    ]
+    for r in data["series"]:
+        k = sum(1 for o in r["outcomes"] if o == "pass")
+        n = len(r["outcomes"])
+        lo, hi = wilson(k, n)
+        lines.append(f"- {r['label']} ({r['date']}): {k}/{n}, {lo * 100:.0f}–{hi * 100:.0f}%.")
+    lines += [
+        "",
+        f"Earlier record: {data['historical']}",
+        "Per-run outcomes: `docs/evidence/chaos_a.json`.",
+    ]
+    return _details("About this figure", lines)
+
+
+def _replace_block(text: str, name: str, body: str, path: Path) -> str:
+    begin = f"<!-- BEGIN GENERATED: explain-{name} (docs/figures/make_figures.py) -->"
+    end = f"<!-- END GENERATED: explain-{name} -->"
+    if begin not in text or end not in text:
+        raise SystemExit(f"{path.relative_to(ROOT)}: no explanation block for the {name} figure")
+    head, rest = text.split(begin, 1)
+    _, tail = rest.split(end, 1)
+    return head + begin + "\n" + body + "\n" + end + tail
+
+
+def render_explained(path: Path, text: str, ev: dict, chaos: dict | None) -> str:
+    bodies = {"evidence": lambda: explain_evidence(ev), "router": explain_router}
+    if chaos is not None:
+        bodies["chaos"] = lambda: explain_chaos(chaos)
+    for name in EXPLAINED_DOCS[path]:
+        text = _replace_block(text, name, bodies[name](), path)
+    # A figure shown without its block fails, so new figures cannot skip one.
+    for name, fname in FIGURE_FILES.items():
+        if f"{fname})" in text and name not in EXPLAINED_DOCS[path]:
+            raise SystemExit(f"{path.relative_to(ROOT)} shows {fname} without an explanation block")
+    return text
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="fail if outputs are stale")
     args = ap.parse_args()
     ev = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+    chaos = json.loads(CHAOS.read_text(encoding="utf-8")) if CHAOS.exists() else None
+    status = render_status(ev, STATUS_MD.read_text(encoding="utf-8"))
+    status = render_explained(STATUS_MD, status, ev, chaos)
+    readme = render_explained(README_MD, README_MD.read_text(encoding="utf-8"), ev, chaos)
     targets = {
         SVG_OUT: render_svg(ev),
         ROUTER_SVG: render_router_svg(),
@@ -371,7 +497,8 @@ def main() -> int:
             if CHAOS.exists()
             else {}
         ),
-        STATUS_MD: render_status(ev, STATUS_MD.read_text(encoding="utf-8")),
+        STATUS_MD: status,
+        README_MD: readme,
     }
     stale = [p for p, text in targets.items() if not p.exists() or p.read_text("utf-8") != text]
     if args.check:

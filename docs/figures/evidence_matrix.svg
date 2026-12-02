@@ -24,7 +24,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <circle class="m-ci" cx="188" cy="144.0" r="6"/>
 <text class="t1" x="200" y="148.0" font-size="12">ep=2, 4</text>
 <circle class="m-manual-ring" cx="629" cy="144.0" r="5.25"/><path class="m-manual" d="M629 138.0A6 6 0 0 0 629 150.0Z"/>
-<text class="t1" x="641" y="148.0" font-size="12">ep=2; ep=4 open</text>
+<text class="t1" x="641" y="148.0" font-size="12">ep=2, 4</text>
 <line class="grid" x1="16" x2="744" y1="160" y2="160"/>
 <text class="t1" x="16" y="180.0" font-size="13">TP</text>
 <circle class="m-ci" cx="188" cy="176.0" r="6"/>
