@@ -148,6 +148,7 @@ Result files, JUnit XML and failure output are in
 | 1× T4 | `ab6616d` | ✅ 63 passed, 1 skipped | Triton kernel tests on CUDA, `train.py --smoke`, router benchmark with an eager PyTorch GPU baseline |
 | 2× T4, NCCL | `ab6616d` | ❌ hang | An EP all-to-all hung: CUDA-stream ordering bug, fixed in `fd594c9` |
 | 2× T4, NCCL | `865b322` | ❌ 150 passed, 3 failed | Test-harness bugs (CPU generators under a CUDA default device), fixed in `86e0414` |
+| 2× T4, NCCL | `12e17cd` | ✅ 161 passed, 105 skipped | Every 2-rank case, including the degenerate-routing sweep added since `ed2e243` |
 | 2× T4, NCCL | `ed2e243` | ✅ 153 passed, 90 skipped | Every 2-rank case of the differential, comm-op, grad-sync and train-step tests |
 | 4× T4, NCCL | `2e66221` | ✅ sweep 23 passed; 4-rank set 106 passed | Every 4-rank case, with gradient checks, and the degenerate-routing sweep at 2 and 4 ranks. No store timeout; per-rank store connect took 1.6 s median and 2.4 s at most |
 | 4× T4, NCCL | `0bf8eec` | ❌ 23 passed, 1 failed (stopped at first failure) | The two `ep4-E5-k1-imbal` cases that hung on `ed2e243` complete. `ep4-E10-k2-imbal-drop` failed on a TCPStore connect timeout before its process group formed |
