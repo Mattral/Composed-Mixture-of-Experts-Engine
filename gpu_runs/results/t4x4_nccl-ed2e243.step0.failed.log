@@ -1,0 +1,772 @@
+ssssssssssssssssssssssss..........FF............ssssssssssssssssssssssss [ 29%]
+..........FF............ssssssssssss.....F......s.ssssssssssssssssssssss [ 59%]
+ssssssssssssssssss...ssss.ssss...ssss...ssss.ssss...ssss...ssss.ssss...s [ 88%]
+ssssssss.sss.sss.ss..F...ss                                              [100%]
+=================================== FAILURES ===================================
+____________ test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop] _____________
+tests/test_differential.py:304: in test_ep_forward_matches_dense
+    _assert_kind(_ep_result(cid), "fwd")
+                 ^^^^^^^^^^^^^^^
+tests/test_differential.py:276: in _ep_result
+    return run_multiprocess(_ep_worker, ws, cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:358: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (>60.0s) from pytest-timeout.
+----------------------------- Captured stdout call -----------------------------
+NCCL version 2.29.3+cuda12.9
+----------------------------- Captured stderr call -----------------------------
+[rank0]:[E1202 03:13:06.751052764 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=1408, Timeout(ms)=30000) ran for 30041 milliseconds before timing out.
+[rank0]:[E1202 03:13:06.751314117 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 0]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank0]:[E1202 03:13:06.751819977 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank0]:[E1202 03:13:06.751962613 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 0] First PG on this rank to signal dumping.
+[rank3]:[E1202 03:13:06.753206765 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=96, Timeout(ms)=30000) ran for 30044 milliseconds before timing out.
+[rank2]:[E1202 03:13:06.753205537 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=384, Timeout(ms)=30000) ran for 30042 milliseconds before timing out.
+[rank2]:[E1202 03:13:06.753343938 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 2]  failure detected by watchdog at work sequence id: 10 PG status: last enqueued work: 10, last started work: -1 (), last completed work: 9
+[rank3]:[E1202 03:13:06.753345917 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 3]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank2]:[E1202 03:13:06.753718759 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank2]:[E1202 03:13:06.753797400 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 2] First PG on this rank to signal dumping.
+[rank3]:[E1202 03:13:06.753928812 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank3]:[E1202 03:13:06.753997377 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 3] First PG on this rank to signal dumping.
+[rank2]:[E1202 03:13:07.152029357 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 2] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 10, last completed NCCL work: 9.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank2]:[E1202 03:13:07.152277159 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 2] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank0]:[E1202 03:13:07.549849863 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 0] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank3]:[E1202 03:13:07.549907080 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 3] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank0]:[E1202 03:13:07.550045533 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank3]:[E1202 03:13:07.550068897 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 3] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+_____________ test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop] ______________
+tests/test_differential.py:304: in test_ep_forward_matches_dense
+    _assert_kind(_ep_result(cid), "fwd")
+                 ^^^^^^^^^^^^^^^
+tests/test_differential.py:276: in _ep_result
+    return run_multiprocess(_ep_worker, ws, cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:358: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (>60.0s) from pytest-timeout.
+----------------------------- Captured stdout call -----------------------------
+NCCL version 2.29.3+cuda12.9
+----------------------------- Captured stderr call -----------------------------
+[rank0]:[E1202 03:14:06.752651760 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 0] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank0]:[E1202 03:14:06.752772244 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 0] To avoid data inconsistency, we are taking the entire process down.
+[rank2]:[E1202 03:14:06.754876641 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 2] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank2]:[E1202 03:14:06.754916735 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 2] To avoid data inconsistency, we are taking the entire process down.
+[rank3]:[E1202 03:14:06.754877828 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 3] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank3]:[E1202 03:14:06.754973130 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 3] To avoid data inconsistency, we are taking the entire process down.
+[rank2]:[E1202 03:14:06.770286844 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 2] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=384, Timeout(ms)=30000) ran for 30042 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ad673aaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad673ab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad673ab0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2ad732db03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2ad732dbc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2ad732dbd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2ad6a22f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2ad6727141f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2ad67279489c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+[rank3]:[E1202 03:14:06.770284874 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=96, Timeout(ms)=30000) ran for 30044 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b19210af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b19210b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b19210b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b19e03b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b19e03bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b19e03bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b194f8f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b191fbf91f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b191fc7989c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+[rank0]:[E1202 03:14:06.770294650 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=1408, Timeout(ms)=30000) ran for 30041 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ad3d62af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad3d62b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad3d62b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2ad4955b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2ad4955bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2ad4955bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2ad404af34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2ad3d4e7f1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2ad3d4eff89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'terminate called after throwing an instance of 'terminate called after throwing an instance of 'c10::DistBackendErrorc10::DistBackendErrorc10::DistBackendError'
+'
+'
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 2] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=384, Timeout(ms)=30000) ran for 30042 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ad673aaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad673ab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad673ab0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2ad732db03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2ad732dbc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2ad732dbd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2ad6a22f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2ad6727141f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2ad67279489c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ad673aaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad673ab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad673ab0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2ad73278c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2ad6a22f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2ad6727141f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2ad67279489c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=1408, Timeout(ms)=30000) ran for 30041 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ad3d62af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad3d62b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad3d62b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2ad4955b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2ad4955bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2ad4955bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2ad404af34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2ad3d4e7f1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2ad3d4eff89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ad3d62af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad3d62b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ad3d62b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2ad494f8c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2ad404af34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2ad3d4e7f1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2ad3d4eff89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=96, Timeout(ms)=30000) ran for 30044 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b19210af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b19210b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b19210b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b19e03b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b19e03bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b19e03bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b194f8f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b191fbf91f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b191fc7989c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b19210af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b19210b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b19210b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2b19dfd8c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2b194f8f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2b191fbf91f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2b191fc7989c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+[rank0]:[E1202 03:14:07.059332900 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=112, NumelOut=272, Timeout(ms)=30000) ran for 30008 milliseconds before timing out.
+[rank0]:[E1202 03:14:07.059498340 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 0]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank0]:[E1202 03:14:07.059908600 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank0]:[E1202 03:14:07.060023008 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 0] First PG on this rank to signal dumping.
+[rank3]:[E1202 03:14:07.160167312 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=96, NumelOut=96, Timeout(ms)=30000) ran for 30050 milliseconds before timing out.
+[rank3]:[E1202 03:14:07.160318521 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 3]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank3]:[E1202 03:14:07.161289491 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank3]:[E1202 03:14:07.161428647 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 3] First PG on this rank to signal dumping.
+[rank2]:[E1202 03:14:07.182406552 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=96, Timeout(ms)=30000) ran for 30069 milliseconds before timing out.
+[rank2]:[E1202 03:14:07.182550130 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 2]  failure detected by watchdog at work sequence id: 10 PG status: last enqueued work: 10, last started work: -1 (), last completed work: 9
+[rank2]:[E1202 03:14:07.182916078 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank2]:[E1202 03:14:07.183045502 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 2] First PG on this rank to signal dumping.
+[rank3]:[E1202 03:14:07.498485220 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 3] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank3]:[E1202 03:14:07.498737309 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 3] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank2]:[E1202 03:14:07.579634326 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 2] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 10, last completed NCCL work: 9.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank2]:[E1202 03:14:07.579820859 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 2] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank0]:[E1202 03:14:07.588217479 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 0] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank0]:[E1202 03:14:07.588353340 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+____________ test_ep_gradients_match_dense[ep4-E5-k1-imbal-nodrop] _____________
+tests/test_differential.py:309: in test_ep_gradients_match_dense
+    _assert_kind(_ep_result(cid), "grad")
+                 ^^^^^^^^^^^^^^^
+tests/test_differential.py:276: in _ep_result
+    return run_multiprocess(_ep_worker, ws, cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:358: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (>60.0s) from pytest-timeout.
+----------------------------- Captured stdout call -----------------------------
+NCCL version 2.29.3+cuda12.9
+----------------------------- Captured stderr call -----------------------------
+[rank0]:[E1202 03:17:04.367386507 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=1408, Timeout(ms)=30000) ran for 30060 milliseconds before timing out.
+[rank3]:[E1202 03:17:04.367395475 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=96, Timeout(ms)=30000) ran for 30064 milliseconds before timing out.
+[rank0]:[E1202 03:17:04.377614788 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 0]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank3]:[E1202 03:17:04.377615493 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 3]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank0]:[E1202 03:17:04.378021428 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank0]:[E1202 03:17:04.378110960 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 0] First PG on this rank to signal dumping.
+[rank3]:[E1202 03:17:04.378137743 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank3]:[E1202 03:17:04.378238162 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 3] First PG on this rank to signal dumping.
+[rank2]:[E1202 03:17:04.387300886 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=384, Timeout(ms)=30000) ran for 30078 milliseconds before timing out.
+[rank2]:[E1202 03:17:04.387436464 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 2]  failure detected by watchdog at work sequence id: 10 PG status: last enqueued work: 10, last started work: -1 (), last completed work: 9
+[rank2]:[E1202 03:17:04.387738110 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank2]:[E1202 03:17:04.387828415 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 2] First PG on this rank to signal dumping.
+[rank2]:[E1202 03:17:05.221205070 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 2] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 10, last completed NCCL work: 9.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank2]:[E1202 03:17:05.221409976 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 2] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank3]:[E1202 03:17:05.368929637 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 3] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank3]:[E1202 03:17:05.369110821 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 3] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank0]:[E1202 03:17:05.373272160 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 0] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank0]:[E1202 03:17:05.373389903 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+_____________ test_ep_gradients_match_dense[ep4-E5-k1-imbal-drop] ______________
+tests/test_differential.py:309: in test_ep_gradients_match_dense
+    _assert_kind(_ep_result(cid), "grad")
+                 ^^^^^^^^^^^^^^^
+tests/test_differential.py:276: in _ep_result
+    return run_multiprocess(_ep_worker, ws, cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:358: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (>60.0s) from pytest-timeout.
+----------------------------- Captured stdout call -----------------------------
+NCCL version 2.29.3+cuda12.9
+----------------------------- Captured stderr call -----------------------------
+[rank3]:[E1202 03:18:04.378929082 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 3] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank0]:[E1202 03:18:04.378946367 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 0] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank3]:[E1202 03:18:04.379047962 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 3] To avoid data inconsistency, we are taking the entire process down.
+[rank0]:[E1202 03:18:04.379081504 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 0] To avoid data inconsistency, we are taking the entire process down.
+[rank0]:[E1202 03:18:04.380747035 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=1408, Timeout(ms)=30000) ran for 30060 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b66adaaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b66adab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b66adab0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b676cdb03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b676cdbc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b676cdbd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b66dc2f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b66ac6751f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b66ac6f589c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+[rank3]:[E1202 03:18:04.380747886 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=96, Timeout(ms)=30000) ran for 30064 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b920feaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b920feb05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b920feb0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b92cf1b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b92cf1bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b92cf1bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b923e6f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b920ea4f1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b920eacf89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::DistBackendError'
+terminate called after throwing an instance of 'c10::DistBackendError'
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=1408, Timeout(ms)=30000) ran for 30060 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b66adaaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b66adab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b66adab0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b676cdb03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b676cdbc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b676cdbd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b66dc2f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b66ac6751f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b66ac6f589c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b66adaaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b66adab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b66adab0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2b676c78c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2b66dc2f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2b66ac6751f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2b66ac6f589c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=384, NumelOut=96, Timeout(ms)=30000) ran for 30064 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b920feaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b920feb05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b920feb0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b92cf1b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b92cf1bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b92cf1bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b923e6f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b920ea4f1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b920eacf89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b920feaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b920feb05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b920feb0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2b92ceb8c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2b923e6f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2b920ea4f1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2b920eacf89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+[rank2]:[E1202 03:18:04.388596315 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 2] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank2]:[E1202 03:18:04.388628018 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 2] To avoid data inconsistency, we are taking the entire process down.
+[rank2]:[E1202 03:18:04.390258910 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 2] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=384, Timeout(ms)=30000) ran for 30078 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2af7fa6af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2af7fa6b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2af7fa6b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2af8b99b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2af8b99bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2af8b99bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2af828ef34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2af7f92621f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2af7f92e289c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::DistBackendError'
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 2] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=384, Timeout(ms)=30000) ran for 30078 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2af7fa6af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2af7fa6b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2af7fa6b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2af8b99b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2af8b99bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2af8b99bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2af828ef34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2af7f92621f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2af7f92e289c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2af7fa6af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2af7fa6b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2af7fa6b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2af8b938c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2af828ef34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2af7f92621f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2af7f92e289c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+[rank2]:[E1202 03:18:06.665969676 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=96, Timeout(ms)=30000) ran for 30004 milliseconds before timing out.
+[rank2]:[E1202 03:18:06.666153112 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 2]  failure detected by watchdog at work sequence id: 10 PG status: last enqueued work: 10, last started work: -1 (), last completed work: 9
+[rank2]:[E1202 03:18:06.666628134 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank2]:[E1202 03:18:06.666752212 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 2] First PG on this rank to signal dumping.
+[rank0]:[E1202 03:18:06.747011181 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=112, NumelOut=272, Timeout(ms)=30000) ran for 30089 milliseconds before timing out.
+[rank3]:[E1202 03:18:06.747092428 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=96, NumelOut=96, Timeout(ms)=30000) ran for 30091 milliseconds before timing out.
+[rank0]:[E1202 03:18:06.747173578 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 0]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank3]:[E1202 03:18:06.747224350 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 3]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank3]:[E1202 03:18:06.747569974 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank0]:[E1202 03:18:06.747614139 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank3]:[E1202 03:18:06.747676079 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 3] First PG on this rank to signal dumping.
+[rank0]:[E1202 03:18:06.747699288 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 0] First PG on this rank to signal dumping.
+[rank2]:[E1202 03:18:07.290459348 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 2] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 10, last completed NCCL work: 9.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank2]:[E1202 03:18:07.290638422 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 2] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank3]:[E1202 03:18:07.447021515 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 3] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank3]:[E1202 03:18:07.447145631 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 3] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank0]:[E1202 03:18:07.449195619 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 0] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank0]:[E1202 03:18:07.449312010 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+______ test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k1-imbal-drop] ______
+tests/test_differential.py:317: in test_ep_capacity_dropping_bounds_expert_rows
+    _assert_kind(_ep_result(cid), "rows")
+                 ^^^^^^^^^^^^^^^
+tests/test_differential.py:276: in _ep_result
+    return run_multiprocess(_ep_worker, ws, cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:358: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (>60.0s) from pytest-timeout.
+----------------------------- Captured stdout call -----------------------------
+NCCL version 2.29.3+cuda12.9
+----------------------------- Captured stderr call -----------------------------
+[rank0]:[E1202 03:19:04.680314752 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=112, NumelOut=272, Timeout(ms)=30000) ran for 30051 milliseconds before timing out.
+[rank0]:[E1202 03:19:04.680556800 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 0]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank0]:[E1202 03:19:04.680936327 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank3]:[E1202 03:19:04.680966231 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=96, NumelOut=96, Timeout(ms)=30000) ran for 30054 milliseconds before timing out.
+[rank0]:[E1202 03:19:04.681001551 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 0] First PG on this rank to signal dumping.
+[rank3]:[E1202 03:19:04.681099020 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 3]  failure detected by watchdog at work sequence id: 9 PG status: last enqueued work: 9, last started work: -1 (), last completed work: 8
+[rank3]:[E1202 03:19:04.681424599 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank3]:[E1202 03:19:04.681517678 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 3] First PG on this rank to signal dumping.
+[rank2]:[E1202 03:19:04.695024084 ProcessGroupNCCL.cpp:741] [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=96, Timeout(ms)=30000) ran for 30062 milliseconds before timing out.
+[rank2]:[E1202 03:19:04.695200364 ProcessGroupNCCL.cpp:2390] [PG ID 0 PG GUID 0(default_pg) Rank 2]  failure detected by watchdog at work sequence id: 10 PG status: last enqueued work: 10, last started work: -1 (), last completed work: 9
+[rank2]:[E1202 03:19:04.695676365 ProcessGroupNCCL.cpp:785] Stack trace of the failed collective: 
+#0 all_to_all_single from /usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:6122
+#1 wrapper from /usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83
+#2 _all_to_all from pkg/distributed/comm_ops.py:68
+#3 backward from pkg/distributed/comm_ops.py:92
+#4 apply from /usr/local/lib/python3.12/site-packages/torch/autograd/function.py:366
+
+[rank2]:[E1202 03:19:04.695788010 ProcessGroupNCCL.cpp:2732] [PG ID 0 PG GUID 0(default_pg) Rank 2] First PG on this rank to signal dumping.
+[rank2]:[E1202 03:19:05.516260555 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 2] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 10, last completed NCCL work: 9.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank2]:[E1202 03:19:05.516433912 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 2] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank3]:[E1202 03:19:05.587750179 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 3] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank3]:[E1202 03:19:05.587931207 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 3] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank0]:[E1202 03:19:05.597269773 ProcessGroupNCCL.cpp:1982] [PG ID 0 PG GUID 0(default_pg) Rank 0] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 9, last completed NCCL work: 8.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[rank0]:[E1202 03:19:05.597406473 ProcessGroupNCCL.cpp:1694] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1, only active collectives: 0
+[rank2]:[E1202 03:19:06.667127623 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 2] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank2]:[E1202 03:19:06.667167286 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 2] To avoid data inconsistency, we are taking the entire process down.
+[rank2]:[E1202 03:19:06.668861715 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 2] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=96, Timeout(ms)=30000) ran for 30004 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b4d25f5b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b4d25f5c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b4d25f5c712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b4de57b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b4de57bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b4de57bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b4d54cf34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b4d24fbc1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b4d2503c89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::DistBackendError'
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 2] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=10, OpType=ALLTOALL_BASE, NumelIn=32, NumelOut=96, Timeout(ms)=30000) ran for 30004 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b4d25f5b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b4d25f5c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b4d25f5c712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2b4de57b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2b4de57bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2b4de57bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2b4d54cf34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2b4d24fbc1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2b4d2503c89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b4d25f5b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b4d25f5c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b4d25f5c712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2b4de518c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2b4d54cf34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2b4d24fbc1f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2b4d2503c89c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+[rank0]:[E1202 03:19:06.748142950 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 0] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank0]:[E1202 03:19:06.748175402 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 0] To avoid data inconsistency, we are taking the entire process down.
+[rank3]:[E1202 03:19:06.748183750 ProcessGroupNCCL.cpp:802] [PG GUID 0(default_pg) Rank 3] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[rank3]:[E1202 03:19:06.748244829 ProcessGroupNCCL.cpp:816] [PG GUID 0(default_pg) Rank 3] To avoid data inconsistency, we are taking the entire process down.
+[rank0]:[E1202 03:19:06.749843759 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=112, NumelOut=272, Timeout(ms)=30000) ran for 30089 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ab46f55b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ab46f55c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ab46f55c712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2ab52edb03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2ab52edbc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2ab52edbd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2ab49e2f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2ab46e5d61f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2ab46e65689c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::DistBackendError[rank3]:[E1202 03:19:06.749904468 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=96, NumelOut=96, Timeout(ms)=30000) ran for 30091 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2abd700af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2abd700b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2abd700b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2abe2f3b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2abe2f3bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2abe2f3bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2abd9e8f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2abd6ecd11f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2abd6ed5189c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+'
+terminate called after throwing an instance of 'c10::DistBackendError'
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 0] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=112, NumelOut=272, Timeout(ms)=30000) ran for 30089 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ab46f55b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ab46f55c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ab46f55c712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2ab52edb03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2ab52edbc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2ab52edbd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2ab49e2f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2ab46e5d61f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2ab46e65689c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2ab46f55b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ab46f55c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2ab46f55c712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2ab52e78c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2ab49e2f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2ab46e5d61f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2ab46e65689c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [PG GUID 0(default_pg) Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=9, OpType=ALLTOALL_BASE, NumelIn=96, NumelOut=96, Timeout(ms)=30000) ran for 30091 milliseconds before timing out.
+Exception raised from checkTimeout at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:744 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2abd700af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2abd700b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2abd700b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x2a7 (0x2abe2f3b03b7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0x15b1 (0x2abe2f3bc351 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x2abe2f3bd5c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xd44a3 (0x2abd9e8f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x891f5 (0x2abd6ecd11f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x10989c (0x2abd6ed5189c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2abd700af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2abd700b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2abd700b0712 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0xfa813a (0x2abe2ed8c13a in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xd44a3 (0x2abd9e8f34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #5: <unknown function> + 0x891f5 (0x2abd6ecd11f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x10989c (0x2abd6ed5189c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+
+__________ test_global_token_count_sums_over_data_ranks_only[dp2-tp2] __________
+tests/test_grad_sync.py:378: in test_global_token_count_sums_over_data_ranks_only
+    _assert_ok(run_multiprocess(_count_worker, ws, dict(dp=dp, ep=ep, tp=tp)), "count")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:358: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (>60.0s) from pytest-timeout.
+----------------------------- Captured stderr call -----------------------------
+[E1202 03:21:50.308139563 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+[W1202 03:21:50.308794209 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:35198 - retrying (try=0, timeout=30000ms, delay=13295ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b0a1075b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b0a1075c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b0a1075caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b0ababb5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b0abffa4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b0abffa4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b0abffa528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b0abff009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b0abff0975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b0ab8d6c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b0ab8d81f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b0ab8210542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b0ab820e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b0a0f75124a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b0a0f751305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x56120de98071 in /usr/local/bin/python)
+
+[E1202 03:21:52.693664622 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+[W1202 03:21:52.693948471 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:35198 - retrying (try=0, timeout=30000ms, delay=23782ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b89ff15b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b89ff15c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b89ff15caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b8aa95b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b8aae9a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b8aae9a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b8aae9a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b8aae9009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b8aae90975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b8aa776c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b8aa7781f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b8aa6c10542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b8aa6c0e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b89fe15024a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b89fe150305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55d922ac2071 in /usr/local/bin/python)
+
+[E1202 03:21:56.212117351 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+[W1202 03:21:56.212390058 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:35198 - retrying (try=0, timeout=30000ms, delay=26044ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b75fc4af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b75fc4b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b75fc4b0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b76a63b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b76ab7a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b76ab7a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b76ab7a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b76ab7009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b76ab70975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b76a456c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b76a4581f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b76a3a10542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b76a3a0e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b75fb05b24a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b75fb05b305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55f8c201b071 in /usr/local/bin/python)
+
+[E1202 03:22:16.482129036 socket.cpp:1028] [c10d] The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+[E1202 03:22:16.482230246 TCPStore.cpp:328] [c10d] TCP client failed to connect/validate to host 127.0.0.1:35198 - timed out (try=1, timeout=30000ms): The client socket has timed out after 30000ms while trying to connect to (127.0.0.1, 35198).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b89ff15b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b89ff15c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b89ff15caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x15ea028 (0x2b8aa95b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: <unknown function> + 0x69d9b5d (0x2b8aae9a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: <unknown function> + 0x69d9d9f (0x2b8aae9a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x69da28b (0x2b8aae9a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: <unknown function> + 0x69359d3 (0x2b8aae9009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b8aae90975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0xf628c7 (0x2b8aa776c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: <unknown function> + 0xf77f8e (0x2b8aa7781f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: <unknown function> + 0x406542 (0x2b8aa6c10542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #17: <unknown function> + 0x4049fb (0x2b8aa6c0e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #32: <unknown function> + 0x2724a (0x2b89fe15024a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x85 (0x2b89fe150305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #34: _start + 0x21 (0x55d922ac2071 in /usr/local/bin/python)
+
+=========================== short test summary info ============================
+FAILED tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop]
+FAILED tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop]
+FAILED tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k1-imbal-nodrop]
+FAILED tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k1-imbal-drop]
+FAILED tests/test_differential.py::test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k1-imbal-drop]
+FAILED tests/test_grad_sync.py::test_global_token_count_sums_over_data_ranks_only[dp2-tp2]
+SKIPPED [143] tests/_differential.py:340: world size 2 below MOE_TEST_MIN_WORLD
+SKIPPED [9] tests/_differential.py:340: world size 1 below MOE_TEST_MIN_WORLD
+6 failed, 85 passed, 152 skipped in 724.83s (0:12:04)
