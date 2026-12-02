@@ -12,7 +12,7 @@ are out of date.
 <details>
 <summary>About this figure</summary>
 
-Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node).
+Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` names the commit(s) the GPU run verified.
 
 As of 2026-12-02, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 5 manual, 3 not run.
 
@@ -160,10 +160,11 @@ of CPU generators with a CUDA default device.
 **Not yet verified:**
 
 - A TCPStore connect timeout at 4 ranks on Modal: a rank's store client
-  could not reach rank 0's store within 30 s (`dp2-tp2` token count on
-  `ed2e243`, `ep4-E10-k2-imbal-drop` on `0bf8eec`). It did not recur in the
-  next run with a 120 s store timeout and per-rank logging (220 connects,
-  2.4 s at most). Not seen on Gloo/CPU. Cause not determined
+  could not reach rank 0's store within 30 s. Counts per run, tests run on
+  4× T4: 1 of 91 at `ed2e243` (`dp2-tp2` token count), 1 of 24 at `0bf8eec`
+  (`ep4-E10-k2-imbal-drop`), 0 of 129 at `2e66221` (120 s store timeout,
+  per-rank logging: 220 connects, 2.4 s at most). On 2× T4: 0 of 306 tests.
+  Not seen on Gloo/CPU. Cause not determined
 - FSDP2 at dp > 2 on any backend
 - An empty batch on one EP rank while its peers have tokens: the EP worker
   gives every rank the same token count, and a batch empty on every rank

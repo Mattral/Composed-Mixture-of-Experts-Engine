@@ -87,16 +87,23 @@ def render_svg(ev: dict) -> str:
         out.append(
             f'<text class="t1" x="16" y="{cy + 4}" font-size="13">{escape(row["name"])}</text>'
         )
-        for j, (state, label) in enumerate(row["cells"]):
+        for j, cell in enumerate(row["cells"]):
+            state, label = cell[0], cell[1]
+            sub = cell[2] if len(cell) > 2 else ""  # e.g. the commit it was verified on
             if state == "na":
                 continue
             x = LABEL_W + j * COL_W + 10
-            out.append(marker(STATES[state][1], x + 6, cy))
+            out.append(marker(STATES[state][1], x + 6, cy - (4 if sub else 0)))
             cls = "t2" if state == "none" else "t1"
             out.append(
-                f'<text class="{cls}" x="{x + 18}" y="{cy + 4}" font-size="12">'
+                f'<text class="{cls}" x="{x + 18}" y="{cy + (0 if sub else 4)}" font-size="12">'
                 f"{escape(label)}</text>"
             )
+            if sub:
+                out.append(
+                    f'<text class="t2" x="{x + 18}" y="{cy + 12}" font-size="10">'
+                    f"{escape(sub)}</text>"
+                )
     y_end = grid_top + ROW_H * len(rows)
     out.append(f'<line class="grid" x1="16" x2="{W - 16}" y1="{y_end}" y2="{y_end}"/>')
     ly = y_end + 26
@@ -397,7 +404,8 @@ def explain_evidence(ev: dict) -> str:
             "dot means a run outside CI, recorded in `docs/status.md`; a hollow dot "
             "means it has not been run; a blank cell means the column does not apply. "
             "The label is the configuration that ran (`dp=2` is two data-parallel "
-            "ranks; `2-4 T4` is two and four T4 GPUs in one node).",
+            "ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` "
+            "names the commit(s) the GPU run verified.",
             "",
             f"As of {ev['as_of']}, by column: " + "; ".join(tally) + ".",
             "",

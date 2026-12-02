@@ -14,17 +14,19 @@
 
 ## What this is
 
-`moe-engine` is the systems layer an MoE model runs on, not a model. It
-provides a fused Triton router, data, expert, tensor, sequence and pipeline
-parallelism, async two-tier checkpointing with elastic recovery, and
-MoE-aware telemetry.
+`moe-engine` is the systems layer an MoE model runs on, not a model: a Triton
+router, data/expert/tensor/sequence/pipeline parallelism, async checkpointing
+with elastic recovery, and MoE telemetry. The design target is large GPU
+clusters. What has been measured:
 
-The design target is large GPU clusters. What has been run so far is
-smaller: every parallel mode on CPU with Gloo at 2–4 processes, checked
-against a dense single-device reference on every push, and the router
-kernel on single T4 and A100 GPUs. On NCCL, the same dense-reference tests
-have run on 2 and 4 T4 GPUs in one node (December 2026); nothing has run
-across nodes.
+- **Correctness:** every parallel mode matches a dense single-device reference
+  (outputs and every gradient) on CPU at 2–4 processes, on every push. EP, TP,
+  SP and FSDP2 also pass on NCCL with 2 and 4 T4 GPUs in one node.
+- **Router kernel:** correct on T4 and A100, runs on H100, and is slower than
+  eager PyTorch on the same GPU (0.20–0.86× of its throughput).
+- **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
+  store per restart (CPU), against 1–2/20 with torchrun's default.
+- **Not yet:** more than 4 GPUs, multi-node, recovery on NCCL.
 
 ## Quick start
 
@@ -50,7 +52,7 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 <details>
 <summary>About this figure</summary>
 
-Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node).
+Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` names the commit(s) the GPU run verified.
 
 As of 2026-12-02, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 5 manual, 3 not run.
 
