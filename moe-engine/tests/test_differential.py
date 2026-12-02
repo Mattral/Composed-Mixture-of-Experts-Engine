@@ -142,12 +142,13 @@ def _ep_worker(rank: int, ws: int, cfg: dict) -> list:
         for p in layer.router.parameters():
             dist.broadcast(p, src=0)
         if cfg["imbalanced"]:
-            layer.router.gate_w[:, HOT_EXPERT] += IMB_GATE * _hot_direction(H)
+            scale = cfg.get("imb_scale", 1.0)
+            layer.router.gate_w[:, HOT_EXPERT] += scale * IMB_GATE * _hot_direction(H)
 
     g = gen(SEED + 100 + rank)
     x = torch.randn(N, H, generator=g)
     if cfg["imbalanced"]:
-        x = x + IMB_INPUT * _hot_direction(H)
+        x = x + cfg.get("imb_scale", 1.0) * IMB_INPUT * _hot_direction(H)
     cot = torch.randn(N, H, generator=g)
 
     # ---- Dense reference: all ranks' inputs and all experts on one device ----
@@ -263,6 +264,38 @@ def _ep_cases():
                             f"-{'drop' if drop else 'nodrop'}"
                         )
                         cases.append((cid, ws, cfg, (), (), ()))
+    # Degenerate routing (found under NCCL at ep=4: an EP rank whose experts
+    # received no tokens skipped the backward all-to-alls and its peers hung).
+    # "allhot": every token's first choice is expert 0, owned by EP rank 0.
+    # "N1"/"N2": fewer tokens than EP ranks. "capmin": capacity factor 0.01,
+    # i.e. one kept row per expert. Even (E=4, 8) and uneven (E=5) expert
+    # splits, so an empty rank and a non-divisible split can be told apart.
+    degenerate = [
+        # (id, ws, E, K, N, imbalanced, imb_scale, drop, capacity_factor)
+        ("ep2-E4-k1-allhot-nodrop", 2, 4, 1, 24, True, 10.0, False, 1.25),
+        ("ep2-E4-k1-allhot-drop", 2, 4, 1, 24, True, 10.0, True, 0.5),
+        ("ep4-E4-k1-allhot-nodrop", 4, 4, 1, 24, True, 10.0, False, 1.25),
+        ("ep4-E5-k1-allhot-nodrop", 4, 5, 1, 24, True, 10.0, False, 1.25),
+        ("ep4-E8-k1-allhot-nodrop", 4, 8, 1, 24, True, 10.0, False, 1.25),
+        ("ep4-E8-k2-allhot-nodrop", 4, 8, 2, 24, True, 10.0, False, 1.25),
+        ("ep4-E8-k1-N2-nodrop", 4, 8, 1, 2, False, 1.0, False, 1.25),
+        ("ep4-E8-k2-N1-nodrop", 4, 8, 2, 1, False, 1.0, False, 1.25),
+        ("ep2-E4-k2-capmin-drop", 2, 4, 2, 24, True, 1.0, True, 0.01),
+        ("ep4-E8-k1-capmin-drop", 4, 8, 1, 24, True, 1.0, True, 0.01),
+    ]
+    for cid, ws, E, K, N, imbalanced, scale, drop, cf in degenerate:
+        cfg = dict(
+            H=16,
+            F=32,
+            E=E,
+            K=K,
+            N=N,
+            imbalanced=imbalanced,
+            imb_scale=scale,
+            drop=drop,
+            capacity_factor=cf,
+        )
+        cases.append((cid, ws, cfg, (), (), ()))
     return cases
 
 

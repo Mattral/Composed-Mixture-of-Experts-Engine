@@ -460,6 +460,15 @@ class DistributedMoELayer(nn.Module):
                 sel = received_expert_ids == eid
                 if sel.any():
                     expert_out[sel] = self.experts[i](received[sel])
+        if received.requires_grad and not expert_out.requires_grad:
+            # No local expert ran: this rank received no tokens for its
+            # experts. Keep expert_out in the autograd graph anyway, so this
+            # rank enters the same backward all-to-alls (combine, then
+            # dispatch) as its EP peers and returns their tokens' gradient.
+            # Otherwise its peers wait in those collectives (a hang on NCCL,
+            # "Connection closed by peer" on Gloo) and its own tokens get no
+            # input gradient.
+            expert_out = expert_out + received * 0.0
         self.last_expert_compute_ms = (time.perf_counter() - t_expert_start) * 1000
 
         # ---- Comm/compute overlap ratio (v0.3) ----
