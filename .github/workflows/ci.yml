@@ -531,19 +531,39 @@ jobs:
           CHAOS_FAULT_TOLERANT: "1"
           GLOO_SOCKET_IFNAME: lo
           TORCH_DISABLE_SHARE_RDZV_TCP_STORE: ${{ matrix.store == 'shared' && '0' || '1' }}
+        # pytest gets its own limit below the job's 120 min: on SIGINT it stops
+        # and still writes the JUnit XML for the runs it finished, so a slow
+        # leg keeps its per-run results. The console log is kept as well.
         run: |
-          pytest tests/test_chaos.py -m chaos -k scenario_a --count=20 \
+          mkdir -p test-results
+          timeout --signal=INT --kill-after=120 100m \
+            pytest tests/test_chaos.py -m chaos -k scenario_a --count=20 \
             -v -p no:cacheprovider -o addopts="" \
-            --junitxml=test-results/junit-chaos-a-${{ matrix.store }}.xml || true
+            --junitxml=test-results/junit-chaos-a-${{ matrix.store }}.xml \
+            2>&1 | tee test-results/chaos-a-${{ matrix.store }}.log || true
 
       - name: Count passes
+        if: always()
         run: |
           python - << 'PYEOF'
+          import os
           import xml.etree.ElementTree as ET
           path = 'test-results/junit-chaos-a-${{ matrix.store }}.xml'
-          cases = ET.parse(path).getroot().iter('testcase')
-          outcomes = ['fail' if (c.find('failure') is not None or c.find('error') is not None) else 'pass' for c in cases]
-          print(f"store=${{ matrix.store }}: {outcomes.count('pass')}/{len(outcomes)} passed")
+          if not os.path.exists(path):
+              print('no JUnit XML written; see the uploaded console log')
+              raise SystemExit(0)
+          # An interrupted session adds a testcase without a name; skip it.
+          cases = [c for c in ET.parse(path).getroot().iter('testcase') if c.get('name')]
+          def outcome(c):
+              bad = [x for x in c if x.tag in ('failure', 'error')]
+              if not bad:
+                  return 'pass'
+              text = ' '.join((x.get('message') or '') + (x.text or '') for x in bad)
+              return 'interrupted' if 'KeyboardInterrupt' in text else 'fail'
+          outcomes = [outcome(c) for c in cases]
+          done = [o for o in outcomes if o != 'interrupted']
+          print(f"store=${{ matrix.store }}: {done.count('pass')}/{len(done)} passed "
+                f"({len(outcomes) - len(done)} interrupted, 20 requested)")
           print('outcomes:', ' '.join(outcomes))
           PYEOF
 

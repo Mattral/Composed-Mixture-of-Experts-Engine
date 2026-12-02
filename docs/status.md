@@ -82,7 +82,13 @@ Gloo on loopback, 2026-12-01, commit `ad81c23`.
   ranks still waiting in their first attempt. In the other one all four ranks
   blocked in their first attempt with no error.
 - **With `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`: 20/20,** with no retry in any
-  run. The chaos harness, `scripts/launch.sh`, the docker-compose file and
+  run. torch 2.14.1 reads the variable in
+  `torch/distributed/elastic/rendezvous/dynamic_rendezvous.py`: at line 1146
+  (`use_agent_store` returns False, which the agent passes to workers as
+  `TORCHELASTIC_USE_AGENT_STORE`, so rank 0 of each worker generation starts
+  its own TCPStore in `rendezvous.py`, `_create_c10d_store`) and at line 1194
+  (`next_rendezvous` builds the store info per round instead of reusing the
+  TCP store server created in the first round). The chaos harness, `scripts/launch.sh`, the docker-compose file and
   the Kubernetes config map now set it.
 - `train.py` initialises its process group the same way, so the shipped
   launchers carry the setting, but no chaos scenario restarts `train.py`.
@@ -113,11 +119,11 @@ of CPU generators with a CUDA default device.
 
 **Not yet verified:**
 
-- The empty-rank fix on NCCL: verified on CPU/Gloo only. In the 4× T4 rerun
-  at `0bf8eec` the two `ep4-E5-k1-imbal` cases that hung before ran to
-  completion and passed their forward checks; their gradient checks, the
-  remaining 4-rank cases and the sweep did not run, because the run stopped
-  at the next failure
+- Empty-rank fix: verified on CPU/Gloo; on NCCL the forward pass is verified
+  for 2 cases (`ep4-E5-k1-imbal-{nodrop,drop}` on 4× T4 at `0bf8eec`, which
+  hung before the fix) and the gradient checks were not reached. The
+  remaining 4-rank cases and the degenerate sweep have not run on NCCL since
+  the fix
 - Intermittent TCPStore connect timeout at 4 ranks on Modal: a rank's store
   client could not reach rank 0's store within 30 s, before the process
   group formed (`dp2-tp2` token count on `ed2e243`, `ep4-E10-k2-imbal-drop`

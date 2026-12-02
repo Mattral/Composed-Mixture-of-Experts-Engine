@@ -95,21 +95,30 @@ def _sh(cmd: list, env: dict | None = None, timeout: int = 1500) -> dict:
     import os
 
     t0 = time.time()
-    p = subprocess.run(
-        cmd,
-        cwd=WD,
-        env={**os.environ, **(env or {})},
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
-    out = (p.stdout + p.stderr).replace("/root/moe-engine/", "")
-    full = {"full_output": out[-2_000_000:]} if p.returncode != 0 else {}
+    try:
+        p = subprocess.run(
+            cmd,
+            cwd=WD,
+            env={**os.environ, **(env or {})},
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        rc, raw = p.returncode, (p.stdout or "") + (p.stderr or "")
+    except subprocess.TimeoutExpired as exc:
+        # Keep what the step printed; the stage still returns a result.
+        def _text(b):
+            return b.decode(errors="replace") if isinstance(b, bytes) else (b or "")
+
+        rc = -9
+        raw = _text(exc.stdout) + _text(exc.stderr) + f"\n[step timed out after {timeout} s]\n"
+    out = raw.replace("/root/moe-engine/", "")
+    full = {"full_output": out[-2_000_000:]} if rc != 0 else {}
     return {
         **full,
         "cmd": " ".join(cmd),
         "env": env or {},
-        "rc": p.returncode,
+        "rc": rc,
         "seconds": round(time.time() - t0, 1),
         "tail": out[-6000:],
         "failure_lines": [
@@ -218,14 +227,19 @@ def _run_stage(stage: str) -> dict:
         # 2-rank cases; 4-rank cases skip (2 GPUs visible).
         steps.append(_pytest([*DIFFERENTIAL, *NCCL_ARGS], nccl))
     elif stage == "t4x4_nccl":
-        # 4-rank cases only (the 2-rank cases ran in t4x2_nccl), then the
-        # degenerate-routing sweep at 2 ranks, which the first selection
-        # skips. Stops at the first failure.
-        args = ["--maxfail=1", "--timeout=60"]
-        steps.append(_pytest([*DIFFERENTIAL, *args], {**nccl, "MOE_TEST_MIN_WORLD": "4"}))
-        if steps[-1]["rc"] == 0:
-            sweep = ["-k", "allhot or N1 or N2 or capmin"]
-            steps.append(_pytest(["tests/test_differential.py", *sweep, *args], nccl))
+        # Degenerate-routing sweep first (forward, gradient and capacity
+        # checks), then the 4-rank cases. Up to 5 failures; 150 s per test so
+        # the harness's 120 s store-connect timeout can finish; each test's
+        # stderr, including the per-rank [harness-store] lines, goes into the
+        # JUnit XML.
+        args = ["--maxfail=5", "--timeout=150", "-o", "junit_logging=system-err"]
+        sweep = ["-k", "allhot or N1 or N2 or capmin"]
+        # Step budgets add up to less than the stage's 1800 s hard timeout,
+        # so the stage always returns its results.
+        steps.append(_pytest(["tests/test_differential.py", *sweep, *args], nccl, timeout=600))
+        steps.append(
+            _pytest([*DIFFERENTIAL, *args], {**nccl, "MOE_TEST_MIN_WORLD": "4"}, timeout=1050)
+        )
     else:
         raise ValueError(stage)
     return {"env": _env_info(), "steps": steps}

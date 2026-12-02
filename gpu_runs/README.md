@@ -14,7 +14,7 @@ this file; it is not a dependency of the `moe-engine` package.
 | `cpu_rehearsal` | CPU only | Differential suite on Gloo and kernel tests (CPU path), in the GPU image |
 | `t4_smoke` | 1× T4 | Kernel tests incl. Triton, `train.py --smoke` on CUDA, router benchmark with an eager PyTorch GPU baseline |
 | `t4x2_nccl` | 2× T4 | Differential suite on NCCL, 2-rank cases; 4-rank cases skip |
-| `t4x4_nccl` | 4× T4 | Differential suite on NCCL, 4-rank cases only (`MOE_TEST_MIN_WORLD=4`), then the degenerate-routing sweep at 2 ranks; stops at the first failure |
+| `t4x4_nccl` | 4× T4 | The degenerate-routing sweep (2- and 4-rank), then the 4-rank cases of the differential suite (`MOE_TEST_MIN_WORLD=4`); up to 5 failures, 150 s per test, per-test stderr in the JUnit XML |
 | `a100_router` | 1× A100-80GB | Kernel tests incl. Triton, router benchmark with GPU baselines: eager and Triton at fp32/fp16/bf16, `torch.compile` fp32 |
 | `h100_triton` | 1× H100 | Kernel tests incl. Triton, router benchmark with the GPU baseline |
 

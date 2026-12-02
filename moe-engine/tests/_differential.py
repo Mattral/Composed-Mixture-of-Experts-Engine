@@ -43,6 +43,7 @@ import datetime
 import os
 import queue
 import socket
+import sys
 import time
 import traceback
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -70,6 +71,10 @@ DEVICE_TYPE = "cuda" if BACKEND == "nccl" else "cpu"
 # collective (e.g. F4's split-size error on one rank only) would otherwise
 # leave its peers blocked for the default 30 minutes.
 PG_TIMEOUT_S = 30
+# Connect timeout for each rank's TCPStore client (rank 0 hosts the store).
+# Longer than PG_TIMEOUT_S: 4-rank NCCL runs on Modal twice timed out
+# connecting to the store at 30 s; this shows whether a slow connect ends.
+STORE_TIMEOUT_S = 120
 # Wall-clock budget for one multi-process case, spawn included.
 RUN_TIMEOUT_S = 150
 
@@ -300,20 +305,49 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-def _entry(worker: Callable, rank: int, world_size: int, port: int, cfg: dict, q) -> None:
+def _store_log(rank: int, port: int, t_spawn: float, stage: str) -> None:
+    """One stderr line per rank and stage of process-group setup: seconds
+    since the parent spawned the case, with the port and the CPUs visible."""
+    try:
+        aff = len(os.sched_getaffinity(0))
+    except AttributeError:
+        aff = -1
+    print(
+        f"[harness-store] rank={rank} pid={os.getpid()} port={port} {stage} "
+        f"t={time.time() - t_spawn:.2f}s cpus={os.cpu_count()} affinity={aff}",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
+def _entry(
+    worker: Callable, rank: int, world_size: int, port: int, cfg: dict, q, t_spawn: float
+) -> None:
     os.environ["MASTER_ADDR"] = "127.0.0.1"
     os.environ["MASTER_PORT"] = str(port)
     result: dict
     try:
+        _store_log(rank, port, t_spawn, "start")
         if BACKEND == "nccl":
             torch.cuda.set_device(rank)
             torch.set_default_device(f"cuda:{rank}")
+        store = dist.TCPStore(
+            "127.0.0.1",
+            port,
+            world_size,
+            is_master=rank == 0,
+            timeout=datetime.timedelta(seconds=STORE_TIMEOUT_S),
+            wait_for_workers=False,
+        )
+        _store_log(rank, port, t_spawn, "store_connected")
         dist.init_process_group(
             BACKEND,
+            store=store,
             rank=rank,
             world_size=world_size,
             timeout=datetime.timedelta(seconds=PG_TIMEOUT_S),
         )
+        _store_log(rank, port, t_spawn, "pg_ready")
         result = {"rank": rank, "error": None, "checks": worker(rank, world_size, cfg)}
     except Exception:
         result = {"rank": rank, "error": traceback.format_exc()[-2500:], "checks": []}
@@ -341,8 +375,9 @@ def run_multiprocess(worker: Callable, world_size: int, cfg: dict) -> Dict[int, 
     ctx = mp.get_context("spawn")
     q = ctx.Queue()
     port = _free_port()
+    t_spawn = time.time()
     procs = [
-        ctx.Process(target=_entry, args=(worker, r, world_size, port, cfg, q), daemon=True)
+        ctx.Process(target=_entry, args=(worker, r, world_size, port, cfg, q, t_spawn), daemon=True)
         for r in range(world_size)
     ]
     for p in procs:
