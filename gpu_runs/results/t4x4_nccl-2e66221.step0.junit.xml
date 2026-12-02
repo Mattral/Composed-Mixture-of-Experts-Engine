@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="23" time="90.822" timestamp="2026-12-02T04:29:41.614026+00:00" hostname="modal"><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-allhot-nodrop]" time="7.866"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=16 port=61828 start t=3.34s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=61828 start t=3.34s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=61828 store_connected t=4.13s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=61828 store_connected t=4.13s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=61828 pg_ready t=4.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=61828 pg_ready t=4.14s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-allhot-drop]" time="7.554"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=65 port=60762 start t=3.53s cpus=24 affinity=24
+[harness-store] rank=1 pid=66 port=60762 start t=3.53s cpus=24 affinity=24
+[harness-store] rank=1 pid=66 port=60762 store_connected t=4.27s cpus=24 affinity=24
+[harness-store] rank=0 pid=65 port=60762 store_connected t=4.27s cpus=24 affinity=24
+[harness-store] rank=0 pid=65 port=60762 pg_ready t=4.28s cpus=24 affinity=24
+[harness-store] rank=1 pid=66 port=60762 pg_ready t=4.28s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E4-k1-allhot-nodrop]" time="9.389"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=116 port=30896 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=115 port=30896 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=2 pid=117 port=30896 start t=3.94s cpus=24 affinity=24[harness-store] rank=3 pid=118 port=30896 start t=3.94s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=115 port=30896 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=0 pid=115 port=30896 pg_ready t=5.23s cpus=24 affinity=24
+[harness-store] rank=2 pid=117 port=30896 store_connected t=5.24s cpus=24 affinity=24
+[harness-store] rank=2 pid=117 port=30896 pg_ready t=5.25s cpus=24 affinity=24
+[harness-store] rank=1 pid=116 port=30896 store_connected t=5.25s cpus=24 affinity=24
+[harness-store] rank=1 pid=116 port=30896 pg_ready t=5.26s cpus=24 affinity=24
+[harness-store] rank=3 pid=118 port=30896 store_connected t=5.26s cpus=24 affinity=24
+[harness-store] rank=3 pid=118 port=30896 pg_ready t=5.27s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-allhot-nodrop]" time="9.853"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=216 port=20938 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=2 pid=215 port=20938 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=1 pid=214 port=20938 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=213 port=20938 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=213 port=20938 store_connected t=5.54s cpus=24 affinity=24
+[harness-store] rank=0 pid=213 port=20938 pg_ready t=5.55s cpus=24 affinity=24
+[harness-store] rank=3 pid=216 port=20938 store_connected t=5.89s cpus=24 affinity=24
+[harness-store] rank=3 pid=216 port=20938 pg_ready t=5.90s cpus=24 affinity=24
+[harness-store] rank=2 pid=215 port=20938 store_connected t=6.03s cpus=24 affinity=24
+[harness-store] rank=2 pid=215 port=20938 pg_ready t=6.04s cpus=24 affinity=24
+[harness-store] rank=1 pid=214 port=20938 store_connected t=6.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=214 port=20938 pg_ready t=6.17s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-allhot-nodrop]" time="9.342"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=313 port=20811 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=3 pid=314 port=20811 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=311 port=20811 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=1 pid=312 port=20811 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=311 port=20811 store_connected t=5.65s cpus=24 affinity=24
+[harness-store] rank=3 pid=314 port=20811 store_connected t=5.65s cpus=24 affinity=24
+[harness-store] rank=1 pid=312 port=20811 store_connected t=5.66s cpus=24 affinity=24
+[harness-store] rank=0 pid=311 port=20811 pg_ready t=5.66s cpus=24 affinity=24
+[harness-store] rank=3 pid=314 port=20811 pg_ready t=5.66s cpus=24 affinity=24
+[harness-store] rank=1 pid=312 port=20811 pg_ready t=5.67s cpus=24 affinity=24
+[harness-store] rank=2 pid=313 port=20811 store_connected t=5.69s cpus=24 affinity=24
+[harness-store] rank=2 pid=313 port=20811 pg_ready t=5.70s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-allhot-nodrop]" time="8.720"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=410 port=63485 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=2 pid=411 port=63485 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=0 pid=409 port=63485 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=3 pid=412 port=63485 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=0 pid=409 port=63485 store_connected t=4.96s cpus=24 affinity=24
+[harness-store] rank=3 pid=412 port=63485 store_connected t=4.96s cpus=24 affinity=24
+[harness-store] rank=0 pid=409 port=63485 pg_ready t=4.97s cpus=24 affinity=24
+[harness-store] rank=3 pid=412 port=63485 pg_ready t=4.97s cpus=24 affinity=24
+[harness-store] rank=2 pid=411 port=63485 store_connected t=4.97s cpus=24 affinity=24
+[harness-store] rank=2 pid=411 port=63485 pg_ready t=4.98s cpus=24 affinity=24
+[harness-store] rank=1 pid=410 port=63485 store_connected t=5.00s cpus=24 affinity=24
+[harness-store] rank=1 pid=410 port=63485 pg_ready t=5.01s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-N2-nodrop]" time="9.785"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=508 port=41467 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=507 port=41467 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=2 pid=509 port=41467 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=3 pid=510 port=41467 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=507 port=41467 store_connected t=5.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=507 port=41467 pg_ready t=5.50s cpus=24 affinity=24
+[harness-store] rank=2 pid=509 port=41467 store_connected t=5.53s cpus=24 affinity=24
+[harness-store] rank=2 pid=509 port=41467 pg_ready t=5.54s cpus=24 affinity=24
+[harness-store] rank=1 pid=508 port=41467 store_connected t=5.83s cpus=24 affinity=24
+[harness-store] rank=1 pid=508 port=41467 pg_ready t=5.84s cpus=24 affinity=24
+[harness-store] rank=3 pid=510 port=41467 store_connected t=5.85s cpus=24 affinity=24
+[harness-store] rank=3 pid=510 port=41467 pg_ready t=5.86s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-N1-nodrop]" time="10.038"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=605 port=32761 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=2 pid=607 port=32761 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=1 pid=606 port=32761 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=3 pid=608 port=32761 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=0 pid=605 port=32761 store_connected t=5.66s cpus=24 affinity=24
+[harness-store] rank=3 pid=608 port=32761 store_connected t=5.67s cpus=24 affinity=24
+[harness-store] rank=0 pid=605 port=32761 pg_ready t=5.68s cpus=24 affinity=24
+[harness-store] rank=3 pid=608 port=32761 pg_ready t=5.68s cpus=24 affinity=24
+[harness-store] rank=2 pid=607 port=32761 store_connected t=5.69s cpus=24 affinity=24
+[harness-store] rank=2 pid=607 port=32761 pg_ready t=5.70s cpus=24 affinity=24
+[harness-store] rank=1 pid=606 port=32761 store_connected t=6.23s cpus=24 affinity=24
+[harness-store] rank=1 pid=606 port=32761 pg_ready t=6.24s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k2-capmin-drop]" time="7.743"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=704 port=44209 start t=3.42s cpus=24 affinity=24
+[harness-store] rank=0 pid=703 port=44209 start t=3.42s cpus=24 affinity=24
+[harness-store] rank=0 pid=703 port=44209 store_connected t=4.28s cpus=24 affinity=24
+[harness-store] rank=1 pid=704 port=44209 store_connected t=4.29s cpus=24 affinity=24
+[harness-store] rank=0 pid=703 port=44209 pg_ready t=4.29s cpus=24 affinity=24
+[harness-store] rank=1 pid=704 port=44209 pg_ready t=4.30s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-capmin-drop]" time="9.021"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=755 port=45472 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=1 pid=754 port=45472 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=3 pid=756 port=45472 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=0 pid=753 port=45472 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=0 pid=753 port=45472 store_connected t=5.21s cpus=24 affinity=24
+[harness-store] rank=2 pid=755 port=45472 store_connected t=5.21s cpus=24 affinity=24
+[harness-store] rank=0 pid=753 port=45472 pg_ready t=5.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=754 port=45472 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=3 pid=756 port=45472 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=2 pid=755 port=45472 pg_ready t=5.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=754 port=45472 pg_ready t=5.23s cpus=24 affinity=24
+[harness-store] rank=3 pid=756 port=45472 pg_ready t=5.23s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-allhot-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E4-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-N2-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-N1-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k2-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k1-allhot-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k2-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

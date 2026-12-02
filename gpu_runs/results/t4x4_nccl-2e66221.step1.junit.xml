@@ -1,0 +1,1513 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="160" tests="266" time="447.149" timestamp="2026-12-02T04:31:16.439805+00:00" hostname="modal"><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-bal-nodrop]" time="0.055"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-bal-nodrop]" time="9.769"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=862 port=51968 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=3 pid=865 port=51968 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=2 pid=864 port=51968 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=1 pid=863 port=51968 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=862 port=51968 store_connected t=5.46s cpus=24 affinity=24
+[harness-store] rank=0 pid=862 port=51968 pg_ready t=5.47s cpus=24 affinity=24
+[harness-store] rank=3 pid=865 port=51968 store_connected t=5.70s cpus=24 affinity=24
+[harness-store] rank=3 pid=865 port=51968 pg_ready t=5.71s cpus=24 affinity=24
+[harness-store] rank=1 pid=863 port=51968 store_connected t=5.72s cpus=24 affinity=24
+[harness-store] rank=1 pid=863 port=51968 pg_ready t=5.73s cpus=24 affinity=24
+[harness-store] rank=2 pid=864 port=51968 store_connected t=5.97s cpus=24 affinity=24
+[harness-store] rank=2 pid=864 port=51968 pg_ready t=5.98s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-bal-drop]" time="10.128"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=960 port=50214 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=1 pid=961 port=50214 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=3 pid=963 port=50214 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=2 pid=962 port=50214 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=960 port=50214 store_connected t=5.51s cpus=24 affinity=24
+[harness-store] rank=2 pid=962 port=50214 store_connected t=5.51s cpus=24 affinity=24
+[harness-store] rank=0 pid=960 port=50214 pg_ready t=5.52s cpus=24 affinity=24
+[harness-store] rank=2 pid=962 port=50214 pg_ready t=5.52s cpus=24 affinity=24
+[harness-store] rank=3 pid=963 port=50214 store_connected t=5.54s cpus=24 affinity=24
+[harness-store] rank=3 pid=963 port=50214 pg_ready t=5.55s cpus=24 affinity=24
+[harness-store] rank=1 pid=961 port=50214 store_connected t=6.11s cpus=24 affinity=24
+[harness-store] rank=1 pid=961 port=50214 pg_ready t=6.12s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-imbal-nodrop]" time="9.883"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1061 port=44530 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=1 pid=1059 port=44530 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=0 pid=1058 port=44530 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=2 pid=1060 port=44530 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=0 pid=1058 port=44530 store_connected t=5.51s cpus=24 affinity=24
+[harness-store] rank=0 pid=1058 port=44530 pg_ready t=5.52s cpus=24 affinity=24
+[harness-store] rank=3 pid=1061 port=44530 store_connected t=5.55s cpus=24 affinity=24
+[harness-store] rank=3 pid=1061 port=44530 pg_ready t=5.56s cpus=24 affinity=24
+[harness-store] rank=2 pid=1060 port=44530 store_connected t=5.83s cpus=24 affinity=24
+[harness-store] rank=2 pid=1060 port=44530 pg_ready t=5.84s cpus=24 affinity=24
+[harness-store] rank=1 pid=1059 port=44530 store_connected t=5.94s cpus=24 affinity=24
+[harness-store] rank=1 pid=1059 port=44530 pg_ready t=5.95s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-imbal-drop]" time="9.945"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1159 port=47745 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=1 pid=1157 port=47745 start t=3.95s cpus=24 affinity=24[harness-store] rank=2 pid=1158 port=47745 start t=3.95s cpus=24 affinity=24[harness-store] rank=0 pid=1156 port=47745 start t=3.95s cpus=24 affinity=24
+
+
+[harness-store] rank=0 pid=1156 port=47745 store_connected t=5.60s cpus=24 affinity=24
+[harness-store] rank=1 pid=1157 port=47745 store_connected t=5.61s cpus=24 affinity=24
+[harness-store] rank=0 pid=1156 port=47745 pg_ready t=5.61s cpus=24 affinity=24
+[harness-store] rank=1 pid=1157 port=47745 pg_ready t=5.62s cpus=24 affinity=24
+[harness-store] rank=3 pid=1159 port=47745 store_connected t=5.63s cpus=24 affinity=24
+[harness-store] rank=3 pid=1159 port=47745 pg_ready t=5.64s cpus=24 affinity=24
+[harness-store] rank=2 pid=1158 port=47745 store_connected t=5.86s cpus=24 affinity=24
+[harness-store] rank=2 pid=1158 port=47745 pg_ready t=5.87s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-bal-nodrop]" time="10.032"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=1256 port=30173 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=3 pid=1257 port=30173 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=1254 port=30173 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=1 pid=1255 port=30173 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=1254 port=30173 store_connected t=5.58s cpus=24 affinity=24
+[harness-store] rank=0 pid=1254 port=30173 pg_ready t=5.59s cpus=24 affinity=24
+[harness-store] rank=2 pid=1256 port=30173 store_connected t=6.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=1255 port=30173 store_connected t=6.15s cpus=24 affinity=24
+[harness-store] rank=2 pid=1256 port=30173 pg_ready t=6.15s cpus=24 affinity=24
+[harness-store] rank=1 pid=1255 port=30173 pg_ready t=6.16s cpus=24 affinity=24
+[harness-store] rank=3 pid=1257 port=30173 store_connected t=6.17s cpus=24 affinity=24
+[harness-store] rank=3 pid=1257 port=30173 pg_ready t=6.18s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-bal-drop]" time="9.464"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=1354 port=52660 start t=3.96s cpus=24 affinity=24
+[harness-store] rank=0 pid=1352 port=52660 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=3 pid=1355 port=52660 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=1 pid=1353 port=52660 start t=3.98s cpus=24 affinity=24
+[harness-store] rank=0 pid=1352 port=52660 store_connected t=5.63s cpus=24 affinity=24
+[harness-store] rank=3 pid=1355 port=52660 store_connected t=5.63s cpus=24 affinity=24
+[harness-store] rank=1 pid=1353 port=52660 store_connected t=5.64s cpus=24 affinity=24
+[harness-store] rank=0 pid=1352 port=52660 pg_ready t=5.64s cpus=24 affinity=24
+[harness-store] rank=3 pid=1355 port=52660 pg_ready t=5.64s cpus=24 affinity=24
+[harness-store] rank=2 pid=1354 port=52660 store_connected t=5.64s cpus=24 affinity=24
+[harness-store] rank=1 pid=1353 port=52660 pg_ready t=5.65s cpus=24 affinity=24
+[harness-store] rank=2 pid=1354 port=52660 pg_ready t=5.65s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-imbal-nodrop]" time="9.022"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1451 port=62295 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=3 pid=1453 port=62295 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=2 pid=1452 port=62295 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=1450 port=62295 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=1450 port=62295 store_connected t=5.13s cpus=24 affinity=24
+[harness-store] rank=0 pid=1450 port=62295 pg_ready t=5.14s cpus=24 affinity=24
+[harness-store] rank=3 pid=1453 port=62295 store_connected t=5.18s cpus=24 affinity=24
+[harness-store] rank=1 pid=1451 port=62295 store_connected t=5.18s cpus=24 affinity=24
+[harness-store] rank=3 pid=1453 port=62295 pg_ready t=5.19s cpus=24 affinity=24
+[harness-store] rank=1 pid=1451 port=62295 pg_ready t=5.19s cpus=24 affinity=24
+[harness-store] rank=2 pid=1452 port=62295 store_connected t=5.29s cpus=24 affinity=24
+[harness-store] rank=2 pid=1452 port=62295 pg_ready t=5.30s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-imbal-drop]" time="9.554"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1551 port=55617 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=0 pid=1548 port=55617 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=1549 port=55617 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=2 pid=1550 port=55617 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=1548 port=55617 store_connected t=5.30s cpus=24 affinity=24
+[harness-store] rank=0 pid=1548 port=55617 pg_ready t=5.31s cpus=24 affinity=24
+[harness-store] rank=3 pid=1551 port=55617 store_connected t=5.33s cpus=24 affinity=24
+[harness-store] rank=1 pid=1549 port=55617 store_connected t=5.34s cpus=24 affinity=24
+[harness-store] rank=3 pid=1551 port=55617 pg_ready t=5.34s cpus=24 affinity=24
+[harness-store] rank=1 pid=1549 port=55617 pg_ready t=5.35s cpus=24 affinity=24
+[harness-store] rank=2 pid=1550 port=55617 store_connected t=5.92s cpus=24 affinity=24
+[harness-store] rank=2 pid=1550 port=55617 pg_ready t=5.93s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-bal-nodrop]" time="9.681"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1646 port=39744 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=3 pid=1649 port=39744 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=2 pid=1648 port=39744 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=1 pid=1647 port=39744 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=1646 port=39744 store_connected t=5.52s cpus=24 affinity=24
+[harness-store] rank=0 pid=1646 port=39744 pg_ready t=5.53s cpus=24 affinity=24
+[harness-store] rank=3 pid=1649 port=39744 store_connected t=5.53s cpus=24 affinity=24
+[harness-store] rank=1 pid=1647 port=39744 store_connected t=5.53s cpus=24 affinity=24
+[harness-store] rank=3 pid=1649 port=39744 pg_ready t=5.54s cpus=24 affinity=24
+[harness-store] rank=1 pid=1647 port=39744 pg_ready t=5.54s cpus=24 affinity=24
+[harness-store] rank=2 pid=1648 port=39744 store_connected t=6.07s cpus=24 affinity=24
+[harness-store] rank=2 pid=1648 port=39744 pg_ready t=6.08s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-bal-drop]" time="9.146"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=1746 port=52942 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=1744 port=52942 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=1 pid=1745 port=52942 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=3 pid=1747 port=52942 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=1744 port=52942 store_connected t=5.34s cpus=24 affinity=24
+[harness-store] rank=0 pid=1744 port=52942 pg_ready t=5.35s cpus=24 affinity=24
+[harness-store] rank=3 pid=1747 port=52942 store_connected t=5.44s cpus=24 affinity=24
+[harness-store] rank=1 pid=1745 port=52942 store_connected t=5.45s cpus=24 affinity=24
+[harness-store] rank=3 pid=1747 port=52942 pg_ready t=5.45s cpus=24 affinity=24
+[harness-store] rank=1 pid=1745 port=52942 pg_ready t=5.46s cpus=24 affinity=24
+[harness-store] rank=2 pid=1746 port=52942 store_connected t=5.49s cpus=24 affinity=24
+[harness-store] rank=2 pid=1746 port=52942 pg_ready t=5.50s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop]" time="9.247"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1845 port=19507 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=2 pid=1844 port=19507 start t=3.89s cpus=24 affinity=24[harness-store] rank=1 pid=1843 port=19507 start t=3.89s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=1842 port=19507 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=0 pid=1842 port=19507 store_connected t=5.10s cpus=24 affinity=24
+[harness-store] rank=0 pid=1842 port=19507 pg_ready t=5.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=1843 port=19507 store_connected t=5.35s cpus=24 affinity=24
+[harness-store] rank=1 pid=1843 port=19507 pg_ready t=5.36s cpus=24 affinity=24
+[harness-store] rank=3 pid=1845 port=19507 store_connected t=5.39s cpus=24 affinity=24
+[harness-store] rank=3 pid=1845 port=19507 pg_ready t=5.40s cpus=24 affinity=24
+[harness-store] rank=2 pid=1844 port=19507 store_connected t=5.59s cpus=24 affinity=24
+[harness-store] rank=2 pid=1844 port=19507 pg_ready t=5.60s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop]" time="9.485"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1943 port=17163 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=2 pid=1942 port=17163 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=1 pid=1941 port=17163 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=0 pid=1940 port=17163 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=0 pid=1940 port=17163 store_connected t=5.50s cpus=24 affinity=24
+[harness-store] rank=3 pid=1943 port=17163 store_connected t=5.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=1941 port=17163 store_connected t=5.50s cpus=24 affinity=24
+[harness-store] rank=2 pid=1942 port=17163 store_connected t=5.51s cpus=24 affinity=24
+[harness-store] rank=0 pid=1940 port=17163 pg_ready t=5.51s cpus=24 affinity=24
+[harness-store] rank=3 pid=1943 port=17163 pg_ready t=5.51s cpus=24 affinity=24
+[harness-store] rank=1 pid=1941 port=17163 pg_ready t=5.52s cpus=24 affinity=24
+[harness-store] rank=2 pid=1942 port=17163 pg_ready t=5.52s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-bal-nodrop]" time="9.823"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2039 port=58110 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=2038 port=58110 start t=3.93s cpus=24 affinity=24[harness-store] rank=3 pid=2041 port=58110 start t=3.93s cpus=24 affinity=24
+
+[harness-store] rank=2 pid=2040 port=58110 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=2038 port=58110 store_connected t=5.42s cpus=24 affinity=24
+[harness-store] rank=0 pid=2038 port=58110 pg_ready t=5.43s cpus=24 affinity=24
+[harness-store] rank=1 pid=2039 port=58110 store_connected t=5.69s cpus=24 affinity=24
+[harness-store] rank=1 pid=2039 port=58110 pg_ready t=5.70s cpus=24 affinity=24
+[harness-store] rank=3 pid=2041 port=58110 store_connected t=5.80s cpus=24 affinity=24
+[harness-store] rank=3 pid=2041 port=58110 pg_ready t=5.81s cpus=24 affinity=24
+[harness-store] rank=2 pid=2040 port=58110 store_connected t=5.91s cpus=24 affinity=24
+[harness-store] rank=2 pid=2040 port=58110 pg_ready t=5.92s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-bal-drop]" time="9.472"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=2138 port=36329 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=1 pid=2137 port=36329 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=3 pid=2139 port=36329 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=2136 port=36329 start t=3.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=2136 port=36329 store_connected t=5.29s cpus=24 affinity=24
+[harness-store] rank=0 pid=2136 port=36329 pg_ready t=5.29s cpus=24 affinity=24
+[harness-store] rank=1 pid=2137 port=36329 store_connected t=5.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=2137 port=36329 pg_ready t=5.51s cpus=24 affinity=24
+[harness-store] rank=2 pid=2138 port=36329 store_connected t=5.86s cpus=24 affinity=24
+[harness-store] rank=2 pid=2138 port=36329 pg_ready t=5.87s cpus=24 affinity=24
+[harness-store] rank=3 pid=2139 port=36329 store_connected t=5.87s cpus=24 affinity=24
+[harness-store] rank=3 pid=2139 port=36329 pg_ready t=5.88s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-imbal-nodrop]" time="9.291"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=2237 port=39966 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=1 pid=2235 port=39966 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=2 pid=2236 port=39966 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=2234 port=39966 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=2 pid=2236 port=39966 store_connected t=5.10s cpus=24 affinity=24
+[harness-store] rank=0 pid=2234 port=39966 store_connected t=5.10s cpus=24 affinity=24
+[harness-store] rank=0 pid=2234 port=39966 pg_ready t=5.11s cpus=24 affinity=24
+[harness-store] rank=2 pid=2236 port=39966 pg_ready t=5.11s cpus=24 affinity=24
+[harness-store] rank=3 pid=2237 port=39966 store_connected t=5.37s cpus=24 affinity=24
+[harness-store] rank=3 pid=2237 port=39966 pg_ready t=5.38s cpus=24 affinity=24
+[harness-store] rank=1 pid=2235 port=39966 store_connected t=5.55s cpus=24 affinity=24
+[harness-store] rank=1 pid=2235 port=39966 pg_ready t=5.56s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-imbal-drop]" time="9.750"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2333 port=36523 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=3 pid=2335 port=36523 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=2332 port=36523 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=2 pid=2334 port=36523 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=2332 port=36523 store_connected t=5.40s cpus=24 affinity=24
+[harness-store] rank=0 pid=2332 port=36523 pg_ready t=5.41s cpus=24 affinity=24
+[harness-store] rank=1 pid=2333 port=36523 store_connected t=5.42s cpus=24 affinity=24
+[harness-store] rank=2 pid=2334 port=36523 store_connected t=5.42s cpus=24 affinity=24
+[harness-store] rank=1 pid=2333 port=36523 pg_ready t=5.43s cpus=24 affinity=24
+[harness-store] rank=2 pid=2334 port=36523 pg_ready t=5.43s cpus=24 affinity=24
+[harness-store] rank=3 pid=2335 port=36523 store_connected t=5.74s cpus=24 affinity=24
+[harness-store] rank=3 pid=2335 port=36523 pg_ready t=5.75s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-bal-nodrop]" time="9.473"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=2433 port=59383 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=2430 port=59383 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=1 pid=2431 port=59383 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=2 pid=2432 port=59383 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=2430 port=59383 store_connected t=5.31s cpus=24 affinity=24
+[harness-store] rank=0 pid=2430 port=59383 pg_ready t=5.32s cpus=24 affinity=24
+[harness-store] rank=2 pid=2432 port=59383 store_connected t=5.34s cpus=24 affinity=24
+[harness-store] rank=2 pid=2432 port=59383 pg_ready t=5.35s cpus=24 affinity=24
+[harness-store] rank=3 pid=2433 port=59383 store_connected t=5.37s cpus=24 affinity=24
+[harness-store] rank=3 pid=2433 port=59383 pg_ready t=5.38s cpus=24 affinity=24
+[harness-store] rank=1 pid=2431 port=59383 store_connected t=5.62s cpus=24 affinity=24
+[harness-store] rank=1 pid=2431 port=59383 pg_ready t=5.63s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-bal-drop]" time="9.079"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=2531 port=31237 start t=3.69s cpus=24 affinity=24
+[harness-store] rank=2 pid=2530 port=31237 start t=3.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=2528 port=31237 start t=3.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=2529 port=31237 start t=3.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=2528 port=31237 store_connected t=4.98s cpus=24 affinity=24
+[harness-store] rank=0 pid=2528 port=31237 pg_ready t=4.98s cpus=24 affinity=24
+[harness-store] rank=3 pid=2531 port=31237 store_connected t=5.14s cpus=24 affinity=24
+[harness-store] rank=3 pid=2531 port=31237 pg_ready t=5.15s cpus=24 affinity=24
+[harness-store] rank=2 pid=2530 port=31237 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=2 pid=2530 port=31237 pg_ready t=5.23s cpus=24 affinity=24
+[harness-store] rank=1 pid=2529 port=31237 store_connected t=5.29s cpus=24 affinity=24
+[harness-store] rank=1 pid=2529 port=31237 pg_ready t=5.30s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-imbal-nodrop]" time="10.124"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=2628 port=34141 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=2626 port=34141 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=3 pid=2629 port=34141 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=1 pid=2627 port=34141 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=2626 port=34141 store_connected t=5.43s cpus=24 affinity=24
+[harness-store] rank=0 pid=2626 port=34141 pg_ready t=5.44s cpus=24 affinity=24
+[harness-store] rank=1 pid=2627 port=34141 store_connected t=5.79s cpus=24 affinity=24
+[harness-store] rank=1 pid=2627 port=34141 pg_ready t=5.80s cpus=24 affinity=24
+[harness-store] rank=3 pid=2629 port=34141 store_connected t=5.97s cpus=24 affinity=24
+[harness-store] rank=3 pid=2629 port=34141 pg_ready t=5.98s cpus=24 affinity=24
+[harness-store] rank=2 pid=2628 port=34141 store_connected t=6.07s cpus=24 affinity=24
+[harness-store] rank=2 pid=2628 port=34141 pg_ready t=6.08s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-imbal-drop]" time="9.832"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=2726 port=52234 start t=3.96s cpus=24 affinity=24
+[harness-store] rank=1 pid=2725 port=52234 start t=3.96s cpus=24 affinity=24
+[harness-store] rank=3 pid=2727 port=52234 start t=3.96s cpus=24 affinity=24[harness-store] rank=0 pid=2724 port=52234 start t=3.96s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=2724 port=52234 store_connected t=5.35s cpus=24 affinity=24
+[harness-store] rank=3 pid=2727 port=52234 store_connected t=5.36s cpus=24 affinity=24
+[harness-store] rank=0 pid=2724 port=52234 pg_ready t=5.36s cpus=24 affinity=24
+[harness-store] rank=3 pid=2727 port=52234 pg_ready t=5.37s cpus=24 affinity=24
+[harness-store] rank=1 pid=2725 port=52234 store_connected t=6.01s cpus=24 affinity=24
+[harness-store] rank=1 pid=2725 port=52234 pg_ready t=6.02s cpus=24 affinity=24
+[harness-store] rank=2 pid=2726 port=52234 store_connected t=6.06s cpus=24 affinity=24
+[harness-store] rank=2 pid=2726 port=52234 pg_ready t=6.07s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-bal-nodrop]" time="9.522"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2823 port=60505 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=2 pid=2824 port=60505 start t=3.82s cpus=24 affinity=24[harness-store] rank=3 pid=2825 port=60505 start t=3.82s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=2822 port=60505 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=0 pid=2822 port=60505 store_connected t=5.26s cpus=24 affinity=24
+[harness-store] rank=0 pid=2822 port=60505 pg_ready t=5.27s cpus=24 affinity=24
+[harness-store] rank=1 pid=2823 port=60505 store_connected t=5.32s cpus=24 affinity=24
+[harness-store] rank=2 pid=2824 port=60505 store_connected t=5.32s cpus=24 affinity=24
+[harness-store] rank=1 pid=2823 port=60505 pg_ready t=5.33s cpus=24 affinity=24
+[harness-store] rank=2 pid=2824 port=60505 pg_ready t=5.33s cpus=24 affinity=24
+[harness-store] rank=3 pid=2825 port=60505 store_connected t=5.83s cpus=24 affinity=24
+[harness-store] rank=3 pid=2825 port=60505 pg_ready t=5.84s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-bal-drop]" time="10.519"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=2921 port=63972 start t=4.40s cpus=24 affinity=24
+[harness-store] rank=2 pid=2922 port=63972 start t=4.40s cpus=24 affinity=24
+[harness-store] rank=0 pid=2920 port=63972 start t=4.40s cpus=24 affinity=24
+[harness-store] rank=3 pid=2923 port=63972 start t=4.40s cpus=24 affinity=24
+[harness-store] rank=0 pid=2920 port=63972 store_connected t=5.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=2920 port=63972 pg_ready t=5.93s cpus=24 affinity=24
+[harness-store] rank=3 pid=2923 port=63972 store_connected t=5.93s cpus=24 affinity=24
+[harness-store] rank=3 pid=2923 port=63972 pg_ready t=5.94s cpus=24 affinity=24
+[harness-store] rank=2 pid=2922 port=63972 store_connected t=6.32s cpus=24 affinity=24
+[harness-store] rank=2 pid=2922 port=63972 pg_ready t=6.33s cpus=24 affinity=24
+[harness-store] rank=1 pid=2921 port=63972 store_connected t=6.64s cpus=24 affinity=24
+[harness-store] rank=1 pid=2921 port=63972 pg_ready t=6.65s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-imbal-nodrop]" time="9.864"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=3021 port=55396 start t=3.86s cpus=24 affinity=24
+[harness-store] rank=2 pid=3020 port=55396 start t=3.86s cpus=24 affinity=24
+[harness-store] rank=1 pid=3019 port=55396 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=0 pid=3018 port=55396 start t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=3018 port=55396 store_connected t=5.62s cpus=24 affinity=24
+[harness-store] rank=1 pid=3019 port=55396 store_connected t=5.63s cpus=24 affinity=24
+[harness-store] rank=0 pid=3018 port=55396 pg_ready t=5.63s cpus=24 affinity=24
+[harness-store] rank=1 pid=3019 port=55396 pg_ready t=5.64s cpus=24 affinity=24
+[harness-store] rank=2 pid=3020 port=55396 store_connected t=5.81s cpus=24 affinity=24
+[harness-store] rank=2 pid=3020 port=55396 pg_ready t=5.82s cpus=24 affinity=24
+[harness-store] rank=3 pid=3021 port=55396 store_connected t=5.99s cpus=24 affinity=24
+[harness-store] rank=3 pid=3021 port=55396 pg_ready t=6.00s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-imbal-drop]" time="9.649"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=3118 port=54694 start t=4.03s cpus=24 affinity=24
+[harness-store] rank=0 pid=3116 port=54694 start t=4.03s cpus=24 affinity=24
+[harness-store] rank=1 pid=3117 port=54694 start t=4.03s cpus=24 affinity=24
+[harness-store] rank=3 pid=3119 port=54694 start t=4.03s cpus=24 affinity=24
+[harness-store] rank=3 pid=3119 port=54694 store_connected t=5.55s cpus=24 affinity=24[harness-store] rank=0 pid=3116 port=54694 store_connected t=5.55s cpus=24 affinity=24
+
+[harness-store] rank=2 pid=3118 port=54694 store_connected t=5.56s cpus=24 affinity=24
+[harness-store] rank=3 pid=3119 port=54694 pg_ready t=5.56s cpus=24 affinity=24
+[harness-store] rank=0 pid=3116 port=54694 pg_ready t=5.56s cpus=24 affinity=24
+[harness-store] rank=1 pid=3117 port=54694 store_connected t=5.57s cpus=24 affinity=24
+[harness-store] rank=2 pid=3118 port=54694 pg_ready t=5.57s cpus=24 affinity=24
+[harness-store] rank=1 pid=3117 port=54694 pg_ready t=5.58s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-allhot-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E4-k1-allhot-nodrop]" time="9.012"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3214 port=40498 start t=3.68s cpus=24 affinity=24
+[harness-store] rank=3 pid=3217 port=40498 start t=3.68s cpus=24 affinity=24
+[harness-store] rank=2 pid=3216 port=40498 start t=3.68s cpus=24 affinity=24
+[harness-store] rank=1 pid=3215 port=40498 start t=3.68s cpus=24 affinity=24
+[harness-store] rank=0 pid=3214 port=40498 store_connected t=5.13s cpus=24 affinity=24
+[harness-store] rank=0 pid=3214 port=40498 pg_ready t=5.14s cpus=24 affinity=24
+[harness-store] rank=2 pid=3216 port=40498 store_connected t=5.15s cpus=24 affinity=24
+[harness-store] rank=2 pid=3216 port=40498 pg_ready t=5.16s cpus=24 affinity=24
+[harness-store] rank=3 pid=3217 port=40498 store_connected t=5.24s cpus=24 affinity=24
+[harness-store] rank=3 pid=3217 port=40498 pg_ready t=5.25s cpus=24 affinity=24
+[harness-store] rank=1 pid=3215 port=40498 store_connected t=5.39s cpus=24 affinity=24
+[harness-store] rank=1 pid=3215 port=40498 pg_ready t=5.40s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-allhot-nodrop]" time="9.165"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3312 port=21004 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=1 pid=3313 port=21004 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=2 pid=3314 port=21004 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=3 pid=3315 port=21004 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=3312 port=21004 store_connected t=5.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=3313 port=21004 store_connected t=5.14s cpus=24 affinity=24
+[harness-store] rank=0 pid=3312 port=21004 pg_ready t=5.15s cpus=24 affinity=24
+[harness-store] rank=1 pid=3313 port=21004 pg_ready t=5.15s cpus=24 affinity=24
+[harness-store] rank=2 pid=3314 port=21004 store_connected t=5.16s cpus=24 affinity=24
+[harness-store] rank=3 pid=3315 port=21004 store_connected t=5.16s cpus=24 affinity=24
+[harness-store] rank=3 pid=3315 port=21004 pg_ready t=5.17s cpus=24 affinity=24
+[harness-store] rank=2 pid=3314 port=21004 pg_ready t=5.17s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-allhot-nodrop]" time="9.740"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=3413 port=26823 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=1 pid=3411 port=26823 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=2 pid=3412 port=26823 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=0 pid=3410 port=26823 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=0 pid=3410 port=26823 store_connected t=5.37s cpus=24 affinity=24
+[harness-store] rank=0 pid=3410 port=26823 pg_ready t=5.38s cpus=24 affinity=24
+[harness-store] rank=3 pid=3413 port=26823 store_connected t=5.74s cpus=24 affinity=24
+[harness-store] rank=3 pid=3413 port=26823 pg_ready t=5.75s cpus=24 affinity=24
+[harness-store] rank=2 pid=3412 port=26823 store_connected t=6.06s cpus=24 affinity=24
+[harness-store] rank=2 pid=3412 port=26823 pg_ready t=6.07s cpus=24 affinity=24
+[harness-store] rank=1 pid=3411 port=26823 store_connected t=6.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=3411 port=26823 pg_ready t=6.10s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-allhot-nodrop]" time="9.484"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=3509 port=29254 start t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=3508 port=29254 start t=3.88s cpus=24 affinity=24
+[harness-store] rank=3 pid=3511 port=29254 start t=3.88s cpus=24 affinity=24
+[harness-store] rank=2 pid=3510 port=29254 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=3508 port=29254 store_connected t=5.63s cpus=24 affinity=24
+[harness-store] rank=0 pid=3508 port=29254 pg_ready t=5.64s cpus=24 affinity=24
+[harness-store] rank=1 pid=3509 port=29254 store_connected t=5.65s cpus=24 affinity=24
+[harness-store] rank=2 pid=3510 port=29254 store_connected t=5.65s cpus=24 affinity=24
+[harness-store] rank=1 pid=3509 port=29254 pg_ready t=5.66s cpus=24 affinity=24
+[harness-store] rank=2 pid=3510 port=29254 pg_ready t=5.66s cpus=24 affinity=24
+[harness-store] rank=3 pid=3511 port=29254 store_connected t=5.68s cpus=24 affinity=24
+[harness-store] rank=3 pid=3511 port=29254 pg_ready t=5.69s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-N2-nodrop]" time="9.883"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=3609 port=18358 start t=3.88s cpus=24 affinity=24
+[harness-store] rank=1 pid=3607 port=18358 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=3606 port=18358 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=2 pid=3608 port=18358 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=0 pid=3606 port=18358 store_connected t=5.65s cpus=24 affinity=24
+[harness-store] rank=0 pid=3606 port=18358 pg_ready t=5.66s cpus=24 affinity=24
+[harness-store] rank=2 pid=3608 port=18358 store_connected t=5.66s cpus=24 affinity=24
+[harness-store] rank=2 pid=3608 port=18358 pg_ready t=5.67s cpus=24 affinity=24
+[harness-store] rank=1 pid=3607 port=18358 store_connected t=5.74s cpus=24 affinity=24
+[harness-store] rank=1 pid=3607 port=18358 pg_ready t=5.75s cpus=24 affinity=24
+[harness-store] rank=3 pid=3609 port=18358 store_connected t=6.06s cpus=24 affinity=24
+[harness-store] rank=3 pid=3609 port=18358 pg_ready t=6.07s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-N1-nodrop]" time="8.851"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=3705 port=40317 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=3 pid=3707 port=40317 start t=3.87s cpus=24 affinity=24
+[harness-store] rank=2 pid=3706 port=40317 start t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=3704 port=40317 start t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=3704 port=40317 store_connected t=4.98s cpus=24 affinity=24
+[harness-store] rank=2 pid=3706 port=40317 store_connected t=4.98s cpus=24 affinity=24
+[harness-store] rank=1 pid=3705 port=40317 store_connected t=4.99s cpus=24 affinity=24
+[harness-store] rank=0 pid=3704 port=40317 pg_ready t=4.99s cpus=24 affinity=24
+[harness-store] rank=2 pid=3706 port=40317 pg_ready t=4.99s cpus=24 affinity=24
+[harness-store] rank=1 pid=3705 port=40317 pg_ready t=5.00s cpus=24 affinity=24
+[harness-store] rank=3 pid=3707 port=40317 store_connected t=5.02s cpus=24 affinity=24
+[harness-store] rank=3 pid=3707 port=40317 pg_ready t=5.02s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k2-capmin-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-capmin-drop]" time="10.044"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=3803 port=61658 start t=3.79s cpus=24 affinity=24
+[harness-store] rank=3 pid=3805 port=61658 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=0 pid=3802 port=61658 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=2 pid=3804 port=61658 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=0 pid=3802 port=61658 store_connected t=5.48s cpus=24 affinity=24
+[harness-store] rank=0 pid=3802 port=61658 pg_ready t=5.49s cpus=24 affinity=24
+[harness-store] rank=1 pid=3803 port=61658 store_connected t=5.85s cpus=24 affinity=24[harness-store] rank=2 pid=3804 port=61658 store_connected t=5.85s cpus=24 affinity=24
+
+[harness-store] rank=2 pid=3804 port=61658 pg_ready t=5.86s cpus=24 affinity=24
+[harness-store] rank=1 pid=3803 port=61658 pg_ready t=5.86s cpus=24 affinity=24
+[harness-store] rank=3 pid=3805 port=61658 store_connected t=6.04s cpus=24 affinity=24
+[harness-store] rank=3 pid=3805 port=61658 pg_ready t=6.05s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E8-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E5-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E10-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-bal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-imbal-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E10-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-allhot-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-allhot-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E4-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-N2-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-N1-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k2-capmin-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k1-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E8-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E5-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E10-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E5-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k1-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k1-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k2-bal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E10-k2-imbal-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k1-allhot-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k2-capmin-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_dispatch_bad_counts_abort_on_all_ranks[ep2-bad1]" time="0.002"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_dispatch_bad_counts_abort_on_all_ranks[ep4-bad2]" time="8.857"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=3900 port=48533 start t=3.71s cpus=24 affinity=24
+[harness-store] rank=3 pid=3903 port=48533 start t=3.71s cpus=24 affinity=24
+[harness-store] rank=1 pid=3901 port=48533 start t=3.71s cpus=24 affinity=24
+[harness-store] rank=2 pid=3902 port=48533 start t=3.71s cpus=24 affinity=24
+[harness-store] rank=0 pid=3900 port=48533 store_connected t=5.19s cpus=24 affinity=24
+[harness-store] rank=0 pid=3900 port=48533 pg_ready t=5.20s cpus=24 affinity=24
+[harness-store] rank=2 pid=3902 port=48533 store_connected t=5.45s cpus=24 affinity=24
+[harness-store] rank=2 pid=3902 port=48533 pg_ready t=5.46s cpus=24 affinity=24
+[harness-store] rank=3 pid=3903 port=48533 store_connected t=5.72s cpus=24 affinity=24
+[harness-store] rank=3 pid=3903 port=48533 pg_ready t=5.73s cpus=24 affinity=24
+[harness-store] rank=1 pid=3901 port=48533 store_connected t=5.81s cpus=24 affinity=24
+[harness-store] rank=1 pid=3901 port=48533 pg_ready t=5.82s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-col_gather-nobias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-col_gather-bias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-mlp-nobias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_forward_matches_dense[tp2-mlp-rowbias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-col_gather-nobias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-col_gather-bias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-mlp-nobias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_tp_gradients_match_dense[tp2-mlp-rowbias]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-gather-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-unfused-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-engine-sync-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-gather-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-unfused-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_forward_matches_dense[sp2-roundtrip-fused-engine-sync-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-gather-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-unfused-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-engine-sync-S6div]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-gather-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-unfused-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_sp_gradients_match_dense[sp2-roundtrip-fused-engine-sync-S7nondiv]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_ep2_forward_matches_dense" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_ep2_gradients_match_dense" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_ep2_sgd_step_matches_dense" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_forward_matches_dense[engine-sync]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_forward_matches_dense[engine-init]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_forward_matches_dense[engine-all]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_gradients_match_dense[engine-sync]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_gradients_match_dense[engine-init]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_gradients_match_dense[engine-all]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_sgd_step_matches_dense[engine-sync]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_sgd_step_matches_dense[engine-init]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_composite_engine_sgd_step_matches_dense[engine-all]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[dp2-ep2]" time="9.641"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=3985 port=40546 start t=3.76s cpus=24 affinity=24[harness-store] rank=1 pid=3983 port=40546 start t=3.76s cpus=24 affinity=24
+
+[harness-store] rank=2 pid=3984 port=40546 start t=3.76s cpus=24 affinity=24
+[harness-store] rank=0 pid=3982 port=40546 start t=3.76s cpus=24 affinity=24
+[harness-store] rank=0 pid=3982 port=40546 store_connected t=4.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=3982 port=40546 pg_ready t=4.92s cpus=24 affinity=24
+[harness-store] rank=2 pid=3984 port=40546 store_connected t=5.18s cpus=24 affinity=24
+[harness-store] rank=1 pid=3983 port=40546 store_connected t=5.19s cpus=24 affinity=24
+[harness-store] rank=2 pid=3984 port=40546 pg_ready t=5.19s cpus=24 affinity=24
+[harness-store] rank=1 pid=3983 port=40546 pg_ready t=5.20s cpus=24 affinity=24
+[harness-store] rank=3 pid=3985 port=40546 store_connected t=5.42s cpus=24 affinity=24
+[harness-store] rank=3 pid=3985 port=40546 pg_ready t=5.43s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[dp2-sp2]" time="10.024"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=4108 port=24936 start t=3.81s cpus=24 affinity=24
+[harness-store] rank=2 pid=4110 port=24936 start t=3.81s cpus=24 affinity=24
+[harness-store] rank=1 pid=4109 port=24936 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=3 pid=4111 port=24936 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=4108 port=24936 store_connected t=4.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=4108 port=24936 pg_ready t=4.93s cpus=24 affinity=24
+[harness-store] rank=1 pid=4109 port=24936 store_connected t=4.93s cpus=24 affinity=24
+[harness-store] rank=3 pid=4111 port=24936 store_connected t=4.94s cpus=24 affinity=24
+[harness-store] rank=1 pid=4109 port=24936 pg_ready t=4.94s cpus=24 affinity=24
+[harness-store] rank=3 pid=4111 port=24936 pg_ready t=4.95s cpus=24 affinity=24
+[harness-store] rank=2 pid=4110 port=24936 store_connected t=5.52s cpus=24 affinity=24
+[harness-store] rank=2 pid=4110 port=24936 pg_ready t=5.54s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[ep2-sp2]" time="9.091"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=4243 port=24050 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=2 pid=4244 port=24050 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=0 pid=4242 port=24050 start t=3.82s cpus=24 affinity=24
+[harness-store] rank=3 pid=4245 port=24050 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=4242 port=24050 store_connected t=4.94s cpus=24 affinity=24
+[harness-store] rank=2 pid=4244 port=24050 store_connected t=4.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=4242 port=24050 pg_ready t=4.95s cpus=24 affinity=24
+[harness-store] rank=1 pid=4243 port=24050 store_connected t=4.95s cpus=24 affinity=24
+[harness-store] rank=2 pid=4244 port=24050 pg_ready t=4.95s cpus=24 affinity=24
+[harness-store] rank=1 pid=4243 port=24050 pg_ready t=4.96s cpus=24 affinity=24
+[harness-store] rank=3 pid=4245 port=24050 store_connected t=4.99s cpus=24 affinity=24
+[harness-store] rank=3 pid=4245 port=24050 pg_ready t=5.00s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-dp2-ep2]" time="9.879"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=4379 port=28931 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=4376 port=28931 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=2 pid=4378 port=28931 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=1 pid=4377 port=28931 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=4376 port=28931 store_connected t=5.49s cpus=24 affinity=24
+[harness-store] rank=0 pid=4376 port=28931 pg_ready t=5.50s cpus=24 affinity=24
+[harness-store] rank=1 pid=4377 port=28931 store_connected t=5.56s cpus=24 affinity=24
+[harness-store] rank=2 pid=4378 port=28931 store_connected t=5.56s cpus=24 affinity=24
+[harness-store] rank=1 pid=4377 port=28931 pg_ready t=5.57s cpus=24 affinity=24
+[harness-store] rank=2 pid=4378 port=28931 pg_ready t=5.57s cpus=24 affinity=24
+[harness-store] rank=3 pid=4379 port=28931 store_connected t=5.59s cpus=24 affinity=24
+[harness-store] rank=3 pid=4379 port=28931 pg_ready t=5.60s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-dp2-ep2]" time="10.161"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=4502 port=33251 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=2 pid=4504 port=33251 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=3 pid=4505 port=33251 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=4503 port=33251 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=4502 port=33251 store_connected t=5.31s cpus=24 affinity=24
+[harness-store] rank=0 pid=4502 port=33251 pg_ready t=5.32s cpus=24 affinity=24
+[harness-store] rank=3 pid=4505 port=33251 store_connected t=5.35s cpus=24 affinity=24
+[harness-store] rank=3 pid=4505 port=33251 pg_ready t=5.35s cpus=24 affinity=24
+[harness-store] rank=1 pid=4503 port=33251 store_connected t=5.62s cpus=24 affinity=24
+[harness-store] rank=1 pid=4503 port=33251 pg_ready t=5.63s cpus=24 affinity=24
+[harness-store] rank=2 pid=4504 port=33251 store_connected t=5.86s cpus=24 affinity=24
+[harness-store] rank=2 pid=4504 port=33251 pg_ready t=5.87s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-dp2-sp2]" time="10.056"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=4631 port=16415 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=0 pid=4628 port=16415 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=2 pid=4630 port=16415 start t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=4629 port=16415 start t=3.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=4628 port=16415 store_connected t=5.35s cpus=24 affinity=24
+[harness-store] rank=0 pid=4628 port=16415 pg_ready t=5.36s cpus=24 affinity=24
+[harness-store] rank=3 pid=4631 port=16415 store_connected t=5.59s cpus=24 affinity=24
+[harness-store] rank=3 pid=4631 port=16415 pg_ready t=5.59s cpus=24 affinity=24
+[harness-store] rank=1 pid=4629 port=16415 store_connected t=5.77s cpus=24 affinity=24
+[harness-store] rank=1 pid=4629 port=16415 pg_ready t=5.78s cpus=24 affinity=24
+[harness-store] rank=2 pid=4630 port=16415 store_connected t=6.05s cpus=24 affinity=24
+[harness-store] rank=2 pid=4630 port=16415 pg_ready t=6.06s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-ep2-sp2]" time="9.787"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=4765 port=31704 start t=3.75s cpus=24 affinity=24
+[harness-store] rank=2 pid=4764 port=31704 start t=3.75s cpus=24 affinity=24
+[harness-store] rank=1 pid=4763 port=31704 start t=3.75s cpus=24 affinity=24
+[harness-store] rank=0 pid=4762 port=31704 start t=3.75s cpus=24 affinity=24
+[harness-store] rank=0 pid=4762 port=31704 store_connected t=5.32s cpus=24 affinity=24
+[harness-store] rank=0 pid=4762 port=31704 pg_ready t=5.33s cpus=24 affinity=24
+[harness-store] rank=2 pid=4764 port=31704 store_connected t=5.68s cpus=24 affinity=24
+[harness-store] rank=2 pid=4764 port=31704 pg_ready t=5.69s cpus=24 affinity=24
+[harness-store] rank=3 pid=4765 port=31704 store_connected t=5.76s cpus=24 affinity=24
+[harness-store] rank=3 pid=4765 port=31704 pg_ready t=5.77s cpus=24 affinity=24
+[harness-store] rank=1 pid=4763 port=31704 store_connected t=5.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=4763 port=31704 pg_ready t=5.91s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[dp2-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[dp2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[ep2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-dp2-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-dp2-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-dp2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-ep2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[dp2-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[dp2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[ep2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-dp2-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-single]" time="0.001"><skipped type="pytest.skip" message="world size 1 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 1 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-dp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-sp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-dp2-ep2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-dp2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-ep2-sp2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_all_to_all_forward_and_vjp[uneven]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_all_to_all_forward_and_vjp[zero-splits]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_all_to_all_forward_and_vjp[even]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[copy]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[reduce]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[gather-last]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[gather-dim1]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[split-last]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_comm_ops" name="test_conjugate_pair_forward_and_vjp[split-dim1]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_reduces_over_exactly_the_right_group[dp2-ep2]" time="9.387"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=4896 port=49061 start t=4.16s cpus=24 affinity=24
+[harness-store] rank=3 pid=4899 port=49061 start t=4.16s cpus=24 affinity=24
+[harness-store] rank=2 pid=4898 port=49061 start t=4.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=4897 port=49061 start t=4.18s cpus=24 affinity=24
+[harness-store] rank=0 pid=4896 port=49061 store_connected t=5.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=4896 port=49061 pg_ready t=5.89s cpus=24 affinity=24
+[harness-store] rank=1 pid=4897 port=49061 store_connected t=5.92s cpus=24 affinity=24
+[harness-store] rank=1 pid=4897 port=49061 pg_ready t=5.93s cpus=24 affinity=24
+[harness-store] rank=2 pid=4898 port=49061 store_connected t=6.18s cpus=24 affinity=24
+[harness-store] rank=2 pid=4898 port=49061 pg_ready t=6.19s cpus=24 affinity=24
+[harness-store] rank=3 pid=4899 port=49061 store_connected t=6.56s cpus=24 affinity=24
+[harness-store] rank=3 pid=4899 port=49061 pg_ready t=6.58s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_reduces_over_exactly_the_right_group[ep2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_reduces_over_exactly_the_right_group[tp2-sp]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_sync_is_noop_at_dp_only" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_broadcast_makes_replicas_identical_and_keeps_shards[dp2-ep2]" time="9.035"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=4996 port=50594 start t=3.72s cpus=24 affinity=24
+[harness-store] rank=2 pid=4998 port=50594 start t=3.72s cpus=24 affinity=24
+[harness-store] rank=3 pid=4999 port=50594 start t=3.72s cpus=24 affinity=24
+[harness-store] rank=1 pid=4997 port=50594 start t=3.72s cpus=24 affinity=24
+[harness-store] rank=0 pid=4996 port=50594 store_connected t=4.97s cpus=24 affinity=24
+[harness-store] rank=0 pid=4996 port=50594 pg_ready t=4.98s cpus=24 affinity=24
+[harness-store] rank=3 pid=4999 port=50594 store_connected t=5.11s cpus=24 affinity=24
+[harness-store] rank=3 pid=4999 port=50594 pg_ready t=5.12s cpus=24 affinity=24
+[harness-store] rank=1 pid=4997 port=50594 store_connected t=5.41s cpus=24 affinity=24
+[harness-store] rank=1 pid=4997 port=50594 pg_ready t=5.42s cpus=24 affinity=24
+[harness-store] rank=2 pid=4998 port=50594 store_connected t=5.59s cpus=24 affinity=24
+[harness-store] rank=2 pid=4998 port=50594 pg_ready t=5.60s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_broadcast_makes_replicas_identical_and_keeps_shards[tp2]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_moe_grads_correct_when_ranks_use_different_experts" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_apply_fsdp2_fp32_trains_at_dp2" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_force_sum_api_present" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_reduces_dp_grads_as_sum" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_apply_fsdp2_keeps_grad_sync_marks" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_global_token_count_sums_over_data_ranks_only[dp2-ep2]" time="8.896"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=5106 port=43650 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=3 pid=5109 port=43650 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=2 pid=5108 port=43650 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=1 pid=5107 port=43650 start t=3.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=5106 port=43650 store_connected t=5.53s cpus=24 affinity=24
+[harness-store] rank=1 pid=5107 port=43650 store_connected t=5.53s cpus=24 affinity=24
+[harness-store] rank=0 pid=5106 port=43650 pg_ready t=5.54s cpus=24 affinity=24
+[harness-store] rank=1 pid=5107 port=43650 pg_ready t=5.54s cpus=24 affinity=24
+[harness-store] rank=3 pid=5109 port=43650 store_connected t=5.55s cpus=24 affinity=24
+[harness-store] rank=3 pid=5109 port=43650 pg_ready t=5.56s cpus=24 affinity=24
+[harness-store] rank=2 pid=5108 port=43650 store_connected t=5.85s cpus=24 affinity=24
+[harness-store] rank=2 pid=5108 port=43650 pg_ready t=5.87s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_global_token_count_sums_over_data_ranks_only[ep2-tp2]" time="8.255"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=5210 port=62219 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=2 pid=5209 port=62219 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=0 pid=5207 port=62219 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=1 pid=5208 port=62219 start t=4.00s cpus=24 affinity=24
+[harness-store] rank=0 pid=5207 port=62219 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=2 pid=5209 port=62219 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=3 pid=5210 port=62219 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=5208 port=62219 store_connected t=5.22s cpus=24 affinity=24
+[harness-store] rank=2 pid=5209 port=62219 pg_ready t=5.23s cpus=24 affinity=24
+[harness-store] rank=0 pid=5207 port=62219 pg_ready t=5.23s cpus=24 affinity=24
+[harness-store] rank=3 pid=5210 port=62219 pg_ready t=5.24s cpus=24 affinity=24
+[harness-store] rank=1 pid=5208 port=62219 pg_ready t=5.24s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_global_token_count_sums_over_data_ranks_only[dp2-tp2]" time="8.076"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=5306 port=37177 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=2 pid=5308 port=37177 start t=3.83s cpus=24 affinity=24
+[harness-store] rank=3 pid=5309 port=37177 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=1 pid=5307 port=37177 start t=3.84s cpus=24 affinity=24
+[harness-store] rank=0 pid=5306 port=37177 store_connected t=5.13s cpus=24 affinity=24
+[harness-store] rank=2 pid=5308 port=37177 store_connected t=5.13s cpus=24 affinity=24
+[harness-store] rank=0 pid=5306 port=37177 pg_ready t=5.14s cpus=24 affinity=24
+[harness-store] rank=2 pid=5308 port=37177 pg_ready t=5.15s cpus=24 affinity=24
+[harness-store] rank=3 pid=5309 port=37177 store_connected t=5.15s cpus=24 affinity=24
+[harness-store] rank=3 pid=5309 port=37177 pg_ready t=5.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=5307 port=37177 store_connected t=5.21s cpus=24 affinity=24
+[harness-store] rank=1 pid=5307 port=37177 pg_ready t=5.22s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_grad_sync" name="test_fsdp2_root_wrap_makes_experts_expert_data_parallel" time="9.689"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=5406 port=57850 start t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=5405 port=57850 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=3 pid=5408 port=57850 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=2 pid=5407 port=57850 start t=3.94s cpus=24 affinity=24
+[harness-store] rank=0 pid=5405 port=57850 store_connected t=5.27s cpus=24 affinity=24
+[harness-store] rank=2 pid=5407 port=57850 store_connected t=5.28s cpus=24 affinity=24
+[harness-store] rank=0 pid=5405 port=57850 pg_ready t=5.28s cpus=24 affinity=24
+[harness-store] rank=2 pid=5407 port=57850 pg_ready t=5.29s cpus=24 affinity=24
+[harness-store] rank=1 pid=5406 port=57850 store_connected t=5.35s cpus=24 affinity=24
+[harness-store] rank=1 pid=5406 port=57850 pg_ready t=5.36s cpus=24 affinity=24
+[harness-store] rank=3 pid=5408 port=57850 store_connected t=5.38s cpus=24 affinity=24
+[harness-store] rank=3 pid=5408 port=57850 pg_ready t=5.40s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPSequential) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPSequential) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPSequential) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPSequential) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp_ranks_get_identical_batches[dp2-tp2]" time="8.552"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=5533 port=59935 start t=4.07s cpus=24 affinity=24
+[harness-store] rank=1 pid=5532 port=59935 start t=4.07s cpus=24 affinity=24
+[harness-store] rank=3 pid=5534 port=59935 start t=4.07s cpus=24 affinity=24
+[harness-store] rank=0 pid=5531 port=59935 start t=4.07s cpus=24 affinity=24
+[harness-store] rank=0 pid=5531 port=59935 store_connected t=5.35s cpus=24 affinity=24
+[harness-store] rank=0 pid=5531 port=59935 pg_ready t=5.36s cpus=24 affinity=24
+[harness-store] rank=1 pid=5532 port=59935 store_connected t=5.59s cpus=24 affinity=24
+[harness-store] rank=1 pid=5532 port=59935 pg_ready t=5.60s cpus=24 affinity=24
+[harness-store] rank=3 pid=5534 port=59935 store_connected t=5.85s cpus=24 affinity=24
+[harness-store] rank=3 pid=5534 port=59935 pg_ready t=5.86s cpus=24 affinity=24
+[harness-store] rank=2 pid=5533 port=59935 store_connected t=6.09s cpus=24 affinity=24
+[harness-store] rank=2 pid=5533 port=59935 pg_ready t=6.10s cpus=24 affinity=24
+[rank3]:[W1202 04:38:33.204332732 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank1]:[W1202 04:38:33.204506805 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank2]:[W1202 04:38:33.204628090 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank0]:[W1202 04:38:33.204728130 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp_ranks_get_identical_batches[ep2-tp2]" time="7.960"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=5631 port=28431 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=5629 port=28431 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=1 pid=5630 port=28431 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=3 pid=5632 port=28431 start t=3.89s cpus=24 affinity=24
+[harness-store] rank=0 pid=5629 port=28431 store_connected t=5.34s cpus=24 affinity=24
+[harness-store] rank=0 pid=5629 port=28431 pg_ready t=5.35s cpus=24 affinity=24
+[harness-store] rank=3 pid=5632 port=28431 store_connected t=5.37s cpus=24 affinity=24
+[harness-store] rank=2 pid=5631 port=28431 store_connected t=5.37s cpus=24 affinity=24
+[harness-store] rank=3 pid=5632 port=28431 pg_ready t=5.38s cpus=24 affinity=24
+[harness-store] rank=2 pid=5631 port=28431 pg_ready t=5.38s cpus=24 affinity=24
+[harness-store] rank=1 pid=5630 port=28431 store_connected t=5.55s cpus=24 affinity=24
+[harness-store] rank=1 pid=5630 port=28431 pg_ready t=5.57s cpus=24 affinity=24
+[rank0]:[W1202 04:38:41.216741103 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank1]:[W1202 04:38:41.216881581 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank2]:[W1202 04:38:41.217107424 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank3]:[W1202 04:38:41.217409167 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp2_train_step_matches_dense[clipped]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_train_step" name="test_tp2_train_step_matches_dense[unclipped]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

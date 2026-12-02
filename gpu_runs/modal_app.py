@@ -75,6 +75,8 @@ STAGES = {
     "t4x4_nccl": ("T4:4", "T4", 4, 8.0, 32, 1800, 1200),
     "a100_router": ("A100-80GB", "A100-80GB", 1, 4.0, 32, 1200, 480),
     "h100_triton": ("H100", "H100", 1, 4.0, 32, 2700, 900),
+    # Router benchmark only, capped by its 300 s timeout (about $0.37).
+    "h100_router": ("H100", "H100", 1, 2.0, 16, 300, 120),
 }
 
 
@@ -223,6 +225,10 @@ def _run_stage(stage: str) -> dict:
             bench.append("--baselines")
         steps.append(_sh(bench))
         steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
+    elif stage == "h100_router":
+        bench = ["python", "benchmarks/run_benchmark.py", "--cuda", "--json", "/tmp/bench.json"]
+        steps.append(_sh([*bench, "--baselines"], timeout=240))
+        steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
     elif stage == "t4x2_nccl":
         # 2-rank cases; 4-rank cases skip (2 GPUs visible).
         steps.append(_pytest([*DIFFERENTIAL, *NCCL_ARGS], nccl))
@@ -284,6 +290,11 @@ def a100_router() -> dict:
     return _run_stage("a100_router")
 
 
+@app.function(**_opts("h100_router"))
+def h100_router() -> dict:
+    return _run_stage("h100_router")
+
+
 @app.function(**_opts("h100_triton"))
 def h100_triton() -> dict:
     return _run_stage("h100_triton")
@@ -296,6 +307,7 @@ FUNCTIONS = {
     "t4x4_nccl": t4x4_nccl,
     "a100_router": a100_router,
     "h100_triton": h100_triton,
+    "h100_router": h100_router,
 }
 
 

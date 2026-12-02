@@ -16,6 +16,7 @@ this file; it is not a dependency of the `moe-engine` package.
 | `t4x2_nccl` | 2× T4 | Differential suite on NCCL, 2-rank cases; 4-rank cases skip |
 | `t4x4_nccl` | 4× T4 | The degenerate-routing sweep (2- and 4-rank), then the 4-rank cases of the differential suite (`MOE_TEST_MIN_WORLD=4`); up to 5 failures, 150 s per test, per-test stderr in the JUnit XML |
 | `a100_router` | 1× A100-80GB | Kernel tests incl. Triton, router benchmark with GPU baselines: eager and Triton at fp32/fp16/bf16, `torch.compile` fp32 |
+| `h100_router` | 1× H100 | Router benchmark only, with the GPU baselines; 300 s hard timeout (about $0.35) |
 | `h100_triton` | 1× H100 | Kernel tests incl. Triton, router benchmark with the GPU baseline |
 
 Each run writes `results/<stage>-<commit>.json`: commit, whether the
