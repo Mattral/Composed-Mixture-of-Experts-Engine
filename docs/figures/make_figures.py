@@ -455,8 +455,8 @@ def render_router_eager_svg() -> str:
         ROUTER_EAGER_TITLE,
         "Ratio of Triton to eager PyTorch throughput per input shape on T4, A100 (two runs) "
         "and H100, December 2026, on a log axis with a line at 1x.",
-        ".link{stroke:#c3c2b7;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}"
-        ".one{stroke:#0b0b0b;stroke-width:1.5;stroke-dasharray:4 3}",
+        ".link{stroke:#c3c2b7;stroke-width:2}.pt{fill:#2a78d6;fill-opacity:0.55}"
+        ".ring{stroke:#fcfcfb;stroke-width:1.5}.one{stroke:#0b0b0b;stroke-width:1.5;stroke-dasharray:4 3}",
         ".link{stroke:#383835}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.one{stroke:#f0efec}",
     )
 
@@ -532,10 +532,17 @@ def _nccl_early() -> tuple:
     configured run count, and the per-run limit (test default at that time)."""
     line = CHAOS_NCCL_EARLY.read_text(encoding="utf-8").splitlines()[0].strip()
     groups = [(m.group(0)[0], len(m.group(0))) for m in re.finditer(r"(\.+|F+|E+)", line)]
-    word = {".": "passed", "F": "failed", "E": "errored"}
-    parts = [f"{n} {word[ch]}" for ch, n in groups]
+    word = {".": "passed", "F": "failed (cause lost)", "E": "errored (cause lost)"}
+    parts, first = [], 1
+    for ch, n in groups:
+        runs = f"run {first}" if n == 1 else f"runs {first}–{first + n - 1}"
+        parts.append(f"{runs} {word[ch]}")
+        first += n
+    planned = 20
+    if first <= planned:
+        parts.append(f"run {first} cut off by the step timeout")
     limit = re.search(r'CHAOS_A_TIMEOUT_S", "(\d+)"', CHAOS_TEST.read_text(encoding="utf-8"))
-    return parts, len(line), 20, int(limit.group(1)) if limit else None
+    return parts, len(line), planned, int(limit.group(1)) if limit else None
 
 
 def _short_sub(r: dict) -> str:
@@ -610,6 +617,7 @@ def render_chaos_svg(data: dict) -> str:
         c.text(16, cy + 14, f"limit {limit} s per run", 11, "t2", box=(16, x0 - 10))
         lx = xs(limit)
         c.add(f'<line class="lim" x1="{lx}" x2="{lx}" y1="{cy - 12}" y2="{cy + 12}"/>')
+        c.text(lx, cy - 16, "limit", 10, "limt", anchor="middle", box=(x0, x1n + 12))
         for j, s in enumerate(secs):
             dy = (j % 3 - 1) * 4
             c.add(f'<circle class="pt2" cx="{xs(s)}" cy="{cy + dy}" r="3.5"/>')
@@ -630,7 +638,7 @@ def render_chaos_svg(data: dict) -> str:
     c.text(
         16,
         cy + 16,
-        ", ".join(parts) + f", run {done + 1} of {planned} cut off; times not recorded",
+        ", ".join(parts) + "; times not recorded",
         12,
         "t2",
     )
@@ -650,9 +658,9 @@ def render_chaos_svg(data: dict) -> str:
         "CPU/Gloo: passes out of N runs with Wilson 95% intervals. NCCL on 4x T4: time to "
         "recover and finish per run, with each arm's limit marked.",
         ".ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}"
-        ".pt2{fill:#2a78d6;fill-opacity:0.7}.lim{stroke:#eb6834;stroke-width:2}",
+        ".pt2{fill:#2a78d6;fill-opacity:0.7}.lim{stroke:#eb6834;stroke-width:2}.limt{fill:#c2501f}",
         ".ci{stroke:#3987e5}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.pt2{fill:#3987e5}"
-        ".lim{stroke:#d95926}",
+        ".lim{stroke:#d95926}.limt{fill:#eb6834}",
     )
 
 
@@ -796,8 +804,7 @@ def explain_chaos(data: dict) -> str:
     lines += [
         f"- Earlier, `f0eb056`, fresh store, {early_limit} s limit: "
         + ", ".join(parts)
-        + f"; run {done + 1} of {planned} cut off when the step hit its time budget. "
-        "Per-run times were not recorded.",
+        + ". Per-run times were not recorded.",
         "",
         f"Earlier CPU record: {data['historical']}",
         "Per-run outcomes: `docs/evidence/chaos_a.json` and `gpu_runs/results/`.",

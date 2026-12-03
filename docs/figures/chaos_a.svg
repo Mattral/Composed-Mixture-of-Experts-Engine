@@ -2,8 +2,8 @@
 <title id="t">Chaos scenario A on CPU/Gloo and on NCCL</title>
 <desc id="d">CPU/Gloo: passes out of N runs with Wilson 95% intervals. NCCL on 4x T4: time to recover and finish per run, with each arm&#x27;s limit marked.</desc>
 <style>
-.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}.pt2{fill:#2a78d6;fill-opacity:0.7}.lim{stroke:#eb6834;stroke-width:2}
-@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.ci{stroke:#3987e5}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.pt2{fill:#3987e5}.lim{stroke:#d95926}}
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}.pt2{fill:#2a78d6;fill-opacity:0.7}.lim{stroke:#eb6834;stroke-width:2}.limt{fill:#c2501f}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.ci{stroke:#3987e5}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.pt2{fill:#3987e5}.lim{stroke:#d95926}.limt{fill:#eb6834}}
 text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>
 <rect class="bg" width="760" height="536" rx="6"/>
@@ -67,6 +67,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t1" x="16" y="371.0" font-size="13">Fresh store per restart</text>
 <text class="t2" x="16" y="387.0" font-size="11">limit 60 s per run</text>
 <line class="lim" x1="452.9" x2="452.9" y1="361.0" y2="385.0"/>
+<text class="limt" x="452.9" y="357.0" font-size="10" text-anchor="middle">limit</text>
 <circle class="pt2" cx="400.9" cy="369.0" r="3.5"/>
 <circle class="pt2" cx="403.1" cy="373.0" r="3.5"/>
 <circle class="pt2" cx="401.8" cy="377.0" r="3.5"/>
@@ -92,6 +93,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t1" x="16" y="417.0" font-size="13">Shared store (torchrun default)</text>
 <text class="t2" x="16" y="433.0" font-size="11">limit 130 s per run</text>
 <line class="lim" x1="572.9" x2="572.9" y1="407.0" y2="431.0"/>
+<text class="limt" x="572.9" y="403.0" font-size="10" text-anchor="middle">limit</text>
 <circle class="pt2" cx="500.7" cy="415.0" r="3.5"/>
 <circle class="pt2" cx="501.2" cy="419.0" r="3.5"/>
 <circle class="pt2" cx="502.4" cy="423.0" r="3.5"/>
@@ -105,6 +107,6 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t1" x="744" y="417.0" font-size="12" text-anchor="end">10/10 within 130 s</text>
 <text class="t2" x="744" y="433.0" font-size="11" text-anchor="end">median 88.8 s</text>
 <text class="t1" x="16" y="480" font-size="12" font-weight="600">Earlier, f0eb056 (fresh store, 240 s limit):</text>
-<text class="t2" x="16" y="496" font-size="12">17 passed, 1 failed, 1 passed, run 20 of 20 cut off; times not recorded</text>
+<text class="t2" x="16" y="496" font-size="12">runs 1–17 passed, run 18 failed (cause lost), run 19 passed, run 20 cut off by the step timeout; times not recorded</text>
 <text class="t2" x="16" y="522" font-size="10">Sources: docs/evidence/chaos_a.json; gpu_runs/results/t4x4_chaos2-c9c551c.json, t4x4_chaos-f0eb056.step0.failed.log</text>
 </svg>

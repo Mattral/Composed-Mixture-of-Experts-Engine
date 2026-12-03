@@ -2,7 +2,7 @@
 <title id="t">Triton router kernel vs eager PyTorch on the same GPU</title>
 <desc id="d">Ratio of Triton to eager PyTorch throughput per input shape on T4, A100 (two runs) and H100, December 2026, on a log axis with a line at 1x.</desc>
 <style>
-.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.link{stroke:#c3c2b7;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}.one{stroke:#0b0b0b;stroke-width:1.5;stroke-dasharray:4 3}
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.link{stroke:#c3c2b7;stroke-width:2}.pt{fill:#2a78d6;fill-opacity:0.55}.ring{stroke:#fcfcfb;stroke-width:1.5}.one{stroke:#0b0b0b;stroke-width:1.5;stroke-dasharray:4 3}
 @media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.link{stroke:#383835}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.one{stroke:#f0efec}}
 text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>

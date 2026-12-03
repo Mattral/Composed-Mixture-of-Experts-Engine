@@ -95,7 +95,7 @@ Bottom panel, NCCL on 4× T4 at `c9c551c`: one dot per run at its time to recove
 
 - Fresh store per restart: 20/20 within 60 s; 27.6 / 29.2 / 31.0 s (min / median / max).
 - Shared store (torchrun default): 10/10 within 130 s; 27.8 / 88.8 / 90.7 s (min / median / max).
-- Earlier, `f0eb056`, fresh store, 240 s limit: 17 passed, 1 failed, 1 passed; run 20 of 20 cut off when the step hit its time budget. Per-run times were not recorded.
+- Earlier, `f0eb056`, fresh store, 240 s limit: runs 1–17 passed, run 18 failed (cause lost), run 19 passed, run 20 cut off by the step timeout. Per-run times were not recorded.
 
 Earlier CPU record: RESULTS.md records ~17/20 from a June 2026 manual run on an i9 workstation. The torch version and exact count were not recorded, so it is not charted.
 Per-run outcomes: `docs/evidence/chaos_a.json` and `gpu_runs/results/`.
