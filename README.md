@@ -53,7 +53,6 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 |---|---|
 | Chaos A | Kill one of four workers mid-training; pass = training resumes from the last checkpoint with identical weights and token counts |
 | Chaos B | Stall checkpoint storage for 10 s; pass = training continues and finishes |
-| Dots | Green filled = push CI; amber half = manual run; grey ring = not run; blank = does not apply |
 
 <!-- BEGIN GENERATED: explain-evidence (docs/figures/make_figures.py) -->
 <details>
@@ -144,7 +143,8 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 
 - Pipeline parallelism is tested with DP (dp=2 × pp=2), not with EP or TP,
   and `train.py` does not use it.
-- The CUDA-stream overlap in `expert_parallel.py` has never run with ep > 1.
+- The CUDA-stream overlap in `expert_parallel.py` has run at ep=2 on NCCL for
+  correctness only; its timing has not been measured.
 - Chaos A (node kill) on CPU/Gloo, torch 2.14.1: with torchrun's shared
   rendezvous store 2/20 runs recovered on WSL2 and 1/20 on native Ubuntu;
   with a fresh store per restart, which the harness and launchers now set,
