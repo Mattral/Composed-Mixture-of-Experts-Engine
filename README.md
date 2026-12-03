@@ -58,9 +58,9 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 <details>
 <summary>About this figure</summary>
 
-Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` names the commit(s) the GPU run verified.
+Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 7 manual, 1 not run.
+As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -83,24 +83,25 @@ are in **[`docs/status.md`](docs/status.md)**.
 
 ## Router kernel on one GPU
 
-![Router forward throughput](docs/figures/router_throughput.svg)
+![Triton router kernel vs eager PyTorch](docs/figures/router_vs_eager.svg)
 
-<!-- BEGIN GENERATED: explain-router (docs/figures/make_figures.py) -->
+<!-- BEGIN GENERATED: explain-router-eager (docs/figures/make_figures.py) -->
 <details>
 <summary>About this figure</summary>
 
-One row per input shape (N tokens, hidden size H, E experts, top-K). On a log axis of million tokens per second: the orange dot is the CPU reference path, the blue dot the Triton kernel on the GPU, and the green square eager PyTorch fp32 on the same GPU where it was measured. Further right is faster. "vs CPU" is Triton over the CPU path; "vs eager" is Triton over eager PyTorch, so a value below 1× means the kernel is slower than plain PyTorch.
+Each dot is one input shape: Triton router throughput divided by eager PyTorch fp32 throughput on the same GPU, on a log axis. Left of the dashed 1× line the kernel is slower than plain PyTorch.
 
-- T4, Google Colab (June 2026): Triton 2.9–80.1× the CPU path; no eager baseline.
-- T4, Modal (December 2026): Triton 4.7–16.5× the CPU path; 0.58–0.86× eager PyTorch.
-- A100-SXM4-80GB, Lightning AI (July 2026): Triton 1.8–56.0× the CPU path; no eager baseline.
-- A100-SXM4-80GB, Modal (December 2026): Triton 3.7–50.1× the CPU path; 0.22–0.59× eager PyTorch.
-- H100 80GB HBM3, Modal (December 2026): Triton 2.1–95.7× the CPU path; 0.44–0.61× eager PyTorch.
+- T4, Modal, Dec 2026 (`ab6616d`): 0.58–0.86×.
+- A100-SXM4-80GB, Modal, Dec 2026, run 1 (`c42acd7`): 0.20–0.55×.
+- A100-SXM4-80GB, Modal, Dec 2026, run 2 (`2e66221`): 0.22–0.59×.
+- H100 80GB HBM3, Modal, Dec 2026 (`9eb9d14`): 0.44–0.61×.
 
-The CPU path differs between hosts and slows down as the shape grows, which drives most of the "vs CPU" ratio. Each panel is one run of 20 timed iterations on a shared cloud host. Absolute times: `RESULTS.md`.
+Single-device benchmark, one 20-iteration run per dot; multi-GPU runs test correctness, not speed. No multi-GPU throughput or scaling has been measured. Per-shape throughput, the CPU path and the earlier runs: [`RESULTS.md`](RESULTS.md#router-throughput-figure).
 
 </details>
-<!-- END GENERATED: explain-router -->
+<!-- END GENERATED: explain-router-eager -->
+
+Per-shape throughput with the CPU path and the earlier June and July runs: [five-panel figure in `RESULTS.md`](RESULTS.md#router-throughput-figure).
 
 Measured in December 2026, eager PyTorch fp32 on the same GPU is faster than
 the Triton forward kernel at all four shapes: Triton reaches 0.58–0.86× of

@@ -1,55 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d">
-<title id="t">Chaos scenario A recovery rate</title>
-<desc id="d">Passes out of N runs with Wilson 95% intervals, from docs/evidence/chaos_a.json.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 536" width="760" height="536" role="img" aria-labelledby="t d">
+<title id="t">Chaos scenario A on CPU/Gloo and on NCCL</title>
+<desc id="d">CPU/Gloo: passes out of N runs with Wilson 95% intervals. NCCL on 4x T4: time to recover and finish per run, with each arm&#x27;s limit marked.</desc>
 <style>
-.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}.ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}
-@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.ci{stroke:#3987e5}.pt{fill:#3987e5}.ring{stroke:#1a1a19}}
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}.pt2{fill:#2a78d6;fill-opacity:0.7}.lim{stroke:#eb6834;stroke-width:2}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.ci{stroke:#3987e5}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.pt2{fill:#3987e5}.lim{stroke:#d95926}}
 text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>
-<rect class="bg" width="760" height="330" rx="6"/>
-<text class="t1" x="16" y="26" font-size="16" font-weight="600">Chaos scenario A: runs that recovered and finished</text>
-<text class="t2" x="16" y="45" font-size="12">torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2. Dot: passes/N. Bar: Wilson 95% interval.</text>
-<line class="grid" x1="350.0" x2="350.0" y1="74" y2="268"/>
-<text class="t2" x="350.0" y="284" font-size="11" text-anchor="middle">0%</text>
-<line class="grid" x1="432.5" x2="432.5" y1="74" y2="268"/>
-<text class="t2" x="432.5" y="284" font-size="11" text-anchor="middle">25%</text>
-<line class="grid" x1="515.0" x2="515.0" y1="74" y2="268"/>
-<text class="t2" x="515.0" y="284" font-size="11" text-anchor="middle">50%</text>
-<line class="grid" x1="597.5" x2="597.5" y1="74" y2="268"/>
-<text class="t2" x="597.5" y="284" font-size="11" text-anchor="middle">75%</text>
-<line class="grid" x1="680.0" x2="680.0" y1="74" y2="268"/>
-<text class="t2" x="680.0" y="284" font-size="11" text-anchor="middle">100%</text>
-<text class="t1" x="16" y="105.0" font-size="13">Shared store (torchrun default), WSL2</text>
-<text class="t2" x="16" y="121.0" font-size="11">2026-12-01, commit ad81c23, WSL2, torch 2.14.1+cpu</text>
-<line class="ci" x1="359.2" x2="449.3" y1="107.0" y2="107.0"/>
-<line class="ci" x1="359.2" x2="359.2" y1="102.0" y2="112.0"/>
-<line class="ci" x1="449.3" x2="449.3" y1="102.0" y2="112.0"/>
-<circle class="pt ring" cx="383.0" cy="107.0" r="5"/>
-<text class="t1" x="744" y="105.0" font-size="12" text-anchor="end">2/20</text>
-<text class="t2" x="744" y="121.0" font-size="11" text-anchor="end">3–30%</text>
-<text class="t1" x="16" y="151.0" font-size="13">Fresh store per restart, WSL2</text>
-<text class="t2" x="16" y="167.0" font-size="11">2026-12-01, same, TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1</text>
-<line class="ci" x1="626.8" x2="680.0" y1="153.0" y2="153.0"/>
-<line class="ci" x1="626.8" x2="626.8" y1="148.0" y2="158.0"/>
-<line class="ci" x1="680.0" x2="680.0" y1="148.0" y2="158.0"/>
-<circle class="pt ring" cx="680.0" cy="153.0" r="5"/>
-<text class="t1" x="744" y="151.0" font-size="12" text-anchor="end">20/20</text>
-<text class="t2" x="744" y="167.0" font-size="11" text-anchor="end">84–100%</text>
-<text class="t1" x="16" y="197.0" font-size="13">Shared store, native Ubuntu</text>
-<text class="t2" x="16" y="213.0" font-size="11">2026-12-02, GitHub ubuntu-22.04, torch 2.14.1+cpu</text>
-<line class="ci" x1="352.9" x2="427.9" y1="199.0" y2="199.0"/>
-<line class="ci" x1="352.9" x2="352.9" y1="194.0" y2="204.0"/>
-<line class="ci" x1="427.9" x2="427.9" y1="194.0" y2="204.0"/>
-<circle class="pt ring" cx="366.5" cy="199.0" r="5"/>
-<text class="t1" x="744" y="197.0" font-size="12" text-anchor="end">1/20</text>
-<text class="t2" x="744" y="213.0" font-size="11" text-anchor="end">1–24%</text>
-<text class="t1" x="16" y="243.0" font-size="13">Fresh store, native Ubuntu</text>
-<text class="t2" x="16" y="259.0" font-size="11">2026-12-02, same runner type, TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1</text>
-<line class="ci" x1="626.8" x2="680.0" y1="245.0" y2="245.0"/>
-<line class="ci" x1="626.8" x2="626.8" y1="240.0" y2="250.0"/>
-<line class="ci" x1="680.0" x2="680.0" y1="240.0" y2="250.0"/>
-<circle class="pt ring" cx="680.0" cy="245.0" r="5"/>
-<text class="t1" x="744" y="243.0" font-size="12" text-anchor="end">20/20</text>
-<text class="t2" x="744" y="259.0" font-size="11" text-anchor="end">84–100%</text>
-<text class="t2" x="16" y="316" font-size="11">Source: docs/evidence/chaos_a.json (one outcome per run; raw logs are not committed)</text>
+<rect class="bg" width="760" height="536" rx="6"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">Chaos scenario A: kill one of four workers mid-training</text>
+<text class="t2" x="16" y="45" font-size="12">Two backends, two panels; each count is shown with its time limit.</text>
+<text class="t1" x="16" y="76" font-size="13" font-weight="600">CPU, Gloo: runs that recovered and finished (Wilson 95% interval)</text>
+<line class="grid" x1="350.0" x2="350.0" y1="92" y2="282"/>
+<text class="t2" x="350.0" y="298" font-size="11" text-anchor="middle">0%</text>
+<line class="grid" x1="432.5" x2="432.5" y1="92" y2="282"/>
+<text class="t2" x="432.5" y="298" font-size="11" text-anchor="middle">25%</text>
+<line class="grid" x1="515.0" x2="515.0" y1="92" y2="282"/>
+<text class="t2" x="515.0" y="298" font-size="11" text-anchor="middle">50%</text>
+<line class="grid" x1="597.5" x2="597.5" y1="92" y2="282"/>
+<text class="t2" x="597.5" y="298" font-size="11" text-anchor="middle">75%</text>
+<line class="grid" x1="680.0" x2="680.0" y1="92" y2="282"/>
+<text class="t2" x="680.0" y="298" font-size="11" text-anchor="middle">100%</text>
+<text class="t1" x="16" y="119.0" font-size="13">Shared store (torchrun default), WSL2</text>
+<text class="t2" x="16" y="135.0" font-size="11">2026-12-01 · WSL2 · ad81c23</text>
+<line class="ci" x1="359.2" x2="449.3" y1="121.0" y2="121.0"/>
+<line class="ci" x1="359.2" x2="359.2" y1="116.0" y2="126.0"/>
+<line class="ci" x1="449.3" x2="449.3" y1="116.0" y2="126.0"/>
+<circle class="pt ring" cx="383.0" cy="121.0" r="5"/>
+<text class="t1" x="744" y="119.0" font-size="12" text-anchor="end">2/20</text>
+<text class="t2" x="744" y="135.0" font-size="11" text-anchor="end">3–30%</text>
+<text class="t1" x="16" y="165.0" font-size="13">Fresh store per restart, WSL2</text>
+<text class="t2" x="16" y="181.0" font-size="11">2026-12-01 · WSL2 · ad81c23</text>
+<line class="ci" x1="626.8" x2="680.0" y1="167.0" y2="167.0"/>
+<line class="ci" x1="626.8" x2="626.8" y1="162.0" y2="172.0"/>
+<line class="ci" x1="680.0" x2="680.0" y1="162.0" y2="172.0"/>
+<circle class="pt ring" cx="680.0" cy="167.0" r="5"/>
+<text class="t1" x="744" y="165.0" font-size="12" text-anchor="end">20/20</text>
+<text class="t2" x="744" y="181.0" font-size="11" text-anchor="end">84–100%</text>
+<text class="t1" x="16" y="211.0" font-size="13">Shared store, native Ubuntu</text>
+<text class="t2" x="16" y="227.0" font-size="11">2026-12-02 · GitHub Actions · 8445f5f</text>
+<line class="ci" x1="352.9" x2="427.9" y1="213.0" y2="213.0"/>
+<line class="ci" x1="352.9" x2="352.9" y1="208.0" y2="218.0"/>
+<line class="ci" x1="427.9" x2="427.9" y1="208.0" y2="218.0"/>
+<circle class="pt ring" cx="366.5" cy="213.0" r="5"/>
+<text class="t1" x="744" y="211.0" font-size="12" text-anchor="end">1/20</text>
+<text class="t2" x="744" y="227.0" font-size="11" text-anchor="end">1–24%</text>
+<text class="t1" x="16" y="257.0" font-size="13">Fresh store, native Ubuntu</text>
+<text class="t2" x="16" y="273.0" font-size="11">2026-12-02 · GitHub Actions · 8445f5f</text>
+<line class="ci" x1="626.8" x2="680.0" y1="259.0" y2="259.0"/>
+<line class="ci" x1="626.8" x2="626.8" y1="254.0" y2="264.0"/>
+<line class="ci" x1="680.0" x2="680.0" y1="254.0" y2="264.0"/>
+<circle class="pt ring" cx="680.0" cy="259.0" r="5"/>
+<text class="t1" x="744" y="257.0" font-size="12" text-anchor="end">20/20</text>
+<text class="t2" x="744" y="273.0" font-size="11" text-anchor="end">84–100%</text>
+<line class="grid" x1="16" x2="744" y1="310" y2="310"/>
+<text class="t1" x="16" y="328" font-size="13" font-weight="600">NCCL, 4× T4 at c9c551c: time to recover and finish, per run</text>
+<line class="grid" x1="350.0" x2="350.0" y1="344" y2="442"/>
+<text class="t2" x="350.0" y="458" font-size="11" text-anchor="middle">0 s</text>
+<line class="grid" x1="401.4" x2="401.4" y1="344" y2="442"/>
+<text class="t2" x="401.4" y="458" font-size="11" text-anchor="middle">30 s</text>
+<line class="grid" x1="452.9" x2="452.9" y1="344" y2="442"/>
+<text class="t2" x="452.9" y="458" font-size="11" text-anchor="middle">60 s</text>
+<line class="grid" x1="504.3" x2="504.3" y1="344" y2="442"/>
+<text class="t2" x="504.3" y="458" font-size="11" text-anchor="middle">90 s</text>
+<line class="grid" x1="555.7" x2="555.7" y1="344" y2="442"/>
+<text class="t2" x="555.7" y="458" font-size="11" text-anchor="middle">120 s</text>
+<text class="t1" x="16" y="371.0" font-size="13">Fresh store per restart</text>
+<text class="t2" x="16" y="387.0" font-size="11">limit 60 s per run</text>
+<line class="lim" x1="452.9" x2="452.9" y1="361.0" y2="385.0"/>
+<circle class="pt2" cx="400.9" cy="369.0" r="3.5"/>
+<circle class="pt2" cx="403.1" cy="373.0" r="3.5"/>
+<circle class="pt2" cx="401.8" cy="377.0" r="3.5"/>
+<circle class="pt2" cx="401.1" cy="369.0" r="3.5"/>
+<circle class="pt2" cx="401.4" cy="373.0" r="3.5"/>
+<circle class="pt2" cx="400.2" cy="377.0" r="3.5"/>
+<circle class="pt2" cx="400.9" cy="369.0" r="3.5"/>
+<circle class="pt2" cx="400.4" cy="373.0" r="3.5"/>
+<circle class="pt2" cx="398.5" cy="377.0" r="3.5"/>
+<circle class="pt2" cx="398.5" cy="369.0" r="3.5"/>
+<circle class="pt2" cx="397.3" cy="373.0" r="3.5"/>
+<circle class="pt2" cx="398.5" cy="377.0" r="3.5"/>
+<circle class="pt2" cx="398.5" cy="369.0" r="3.5"/>
+<circle class="pt2" cx="397.5" cy="373.0" r="3.5"/>
+<circle class="pt2" cx="397.5" cy="377.0" r="3.5"/>
+<circle class="pt2" cx="399.4" cy="369.0" r="3.5"/>
+<circle class="pt2" cx="400.7" cy="373.0" r="3.5"/>
+<circle class="pt2" cx="400.6" cy="377.0" r="3.5"/>
+<circle class="pt2" cx="399.9" cy="369.0" r="3.5"/>
+<circle class="pt2" cx="397.7" cy="373.0" r="3.5"/>
+<text class="t1" x="744" y="371.0" font-size="12" text-anchor="end">20/20 within 60 s</text>
+<text class="t2" x="744" y="387.0" font-size="11" text-anchor="end">median 29.2 s</text>
+<text class="t1" x="16" y="417.0" font-size="13">Shared store (torchrun default)</text>
+<text class="t2" x="16" y="433.0" font-size="11">limit 130 s per run</text>
+<line class="lim" x1="572.9" x2="572.9" y1="407.0" y2="431.0"/>
+<circle class="pt2" cx="500.7" cy="415.0" r="3.5"/>
+<circle class="pt2" cx="501.2" cy="419.0" r="3.5"/>
+<circle class="pt2" cx="502.4" cy="423.0" r="3.5"/>
+<circle class="pt2" cx="505.5" cy="415.0" r="3.5"/>
+<circle class="pt2" cx="500.0" cy="419.0" r="3.5"/>
+<circle class="pt2" cx="503.6" cy="423.0" r="3.5"/>
+<circle class="pt2" cx="502.1" cy="415.0" r="3.5"/>
+<circle class="pt2" cx="505.1" cy="419.0" r="3.5"/>
+<circle class="pt2" cx="504.6" cy="423.0" r="3.5"/>
+<circle class="pt2" cx="397.7" cy="415.0" r="3.5"/>
+<text class="t1" x="744" y="417.0" font-size="12" text-anchor="end">10/10 within 130 s</text>
+<text class="t2" x="744" y="433.0" font-size="11" text-anchor="end">median 88.8 s</text>
+<text class="t1" x="16" y="480" font-size="12" font-weight="600">Earlier, f0eb056 (fresh store, 240 s limit):</text>
+<text class="t2" x="16" y="496" font-size="12">17 passed, 1 failed, 1 passed, run 20 of 20 cut off; times not recorded</text>
+<text class="t2" x="16" y="522" font-size="10">Sources: docs/evidence/chaos_a.json; gpu_runs/results/t4x4_chaos2-c9c551c.json, t4x4_chaos-f0eb056.step0.failed.log</text>
 </svg>

@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Generate docs/figures/evidence_matrix.svg and the counts block in
-docs/status.md from docs/evidence/evidence.json.
+"""Generate the figures in docs/figures/, the counts block in docs/status.md and
+the "About this figure" blocks, from committed data files.
 
     python docs/figures/make_figures.py          # write the outputs
-    python docs/figures/make_figures.py --check  # exit 1 if they are out of date
+    python docs/figures/make_figures.py --check  # exit 1 if any output is out of
+                                                 # date or any text overflows
 
-Standard library only; the output depends only on the JSON, so it is
+Standard library only; the output depends only on committed files, so it is
 byte-for-byte reproducible.
+
+Every text element goes through ``Canvas.text``, which estimates its width and
+records it against the box it must fit in (its column, or the canvas). A text
+that overflows makes both modes exit 1.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import re
 import sys
 from html import escape
 from pathlib import Path
@@ -21,29 +28,135 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs" / "evidence" / "evidence.json"
 SVG_OUT = ROOT / "docs" / "figures" / "evidence_matrix.svg"
 STATUS_MD = ROOT / "docs" / "status.md"
+README_MD = ROOT / "README.md"
+RESULTS_MD = ROOT / "RESULTS.md"
 BEGIN = "<!-- BEGIN GENERATED: counts (docs/figures/make_figures.py) -->"
 END = "<!-- END GENERATED: counts -->"
 
-# Layout (px)
-W, LABEL_W, COL_W = 760, 172, 147
-TOP, HEAD_H, ROW_H, LEGEND_H = 56, 40, 32, 44
+W = 760  # default canvas width (px)
+FONT = "text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}"
+LIGHT = ".bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}"
+DARK = ".bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}"
+
+# ---------------------------------------------------------------------------
+# Text width estimate and overflow check
+# ---------------------------------------------------------------------------
+# Per-character advance in em for a typical sans-serif UI font, rounded up so
+# the estimate errs wide. Used only to detect overflow, not for layout tricks.
+_EM = [
+    ("il.,:;|!'·", 0.30),
+    ("jtfr()[] -/", 0.38),
+    ("mwMW@%", 0.90),
+    ("ABCDEFGHJKLNOPQRSTUVXYZ×–—→≤", 0.68),
+    ("0123456789", 0.58),
+]
+
+
+def text_w(s: str, size: float, bold: bool = False) -> float:
+    w = 0.0
+    for ch in s:
+        for chars, em in _EM:
+            if ch in chars:
+                w += em
+                break
+        else:
+            w += 0.56
+    return w * size * (1.07 if bold else 1.0)
+
+
+OVERFLOWS: list = []
+
+
+class Canvas:
+    """Collects SVG elements; checks every text against its box."""
+
+    def __init__(self, name: str, width: int):
+        self.name, self.w, self.out = name, width, []
+
+    def add(self, s: str) -> None:
+        self.out.append(s)
+
+    def text(
+        self,
+        x: float,
+        y: float,
+        s: str,
+        size: float = 12,
+        cls: str = "t1",
+        anchor: str = "start",
+        bold: bool = False,
+        box: tuple | None = None,
+    ) -> float:
+        w = text_w(s, size, bold)
+        left = {"start": x, "end": x - w, "middle": x - w / 2}[anchor]
+        lo, hi = box if box else (0, self.w)
+        lo, hi = max(lo, 0), min(hi, self.w)
+        if left < lo - 0.5 or left + w > hi + 0.5:
+            OVERFLOWS.append(
+                f"{self.name}: '{s}' spans {left:.0f}–{left + w:.0f}, box {lo:.0f}–{hi:.0f}"
+            )
+        weight = ' font-weight="600"' if bold else ""
+        anc = f' text-anchor="{anchor}"' if anchor != "start" else ""
+        self.add(
+            f'<text class="{cls}" x="{round(x, 1)}" y="{round(y, 1)}" font-size="{size}"'
+            f"{weight}{anc}>{escape(s)}</text>"
+        )
+        return w
+
+    def svg(self, h: float, title: str, desc: str, style: str, dark: str) -> str:
+        head = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {h}" width="{self.w}" '
+            f'height="{h}" role="img" aria-labelledby="t d">',
+            f'<title id="t">{escape(title)}</title>',
+            f'<desc id="d">{escape(desc)}</desc>',
+            "<style>",
+            LIGHT + style,
+            "@media (prefers-color-scheme: dark){" + DARK + dark + "}",
+            FONT,
+            "</style>",
+            f'<rect class="bg" width="{self.w}" height="{h}" rx="6"/>',
+        ]
+        return "\n".join(head + self.out + ["</svg>"]) + "\n"
+
+
+def wrap(s: str, width: float, size: float) -> list:
+    """Greedy word wrap of ``s`` into lines no wider than ``width``."""
+    lines, cur = [], ""
+    for word in s.split(" "):
+        cand = f"{cur} {word}" if cur else word
+        if cur and text_w(cand, size) > width:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = cand
+    return lines + ([cur] if cur else [])
+
+
+# ---------------------------------------------------------------------------
+# Evidence matrix
+# ---------------------------------------------------------------------------
+EV_W = 880
+EV_LABEL_W = 156
+EV_COLS = [148, 136, 170, 254]  # column widths; label + columns + 16 margin = EV_W
+EV_TOP, EV_HEAD_H, EV_LEGEND_H = 56, 40, 44
 
 STATES = {
     # state: (legend text, marker kind)
-    "ci": ("Push CI", "filled"),
-    "manual": ("Manual run", "half"),
+    "ci": ("Re-checked on every push", "circle"),
+    "manual": ("Run once, at the commit shown", "diamond"),
     "none": ("Not run", "ring"),
 }
 
 
 def marker(kind: str, cx: float, cy: float) -> str:
     r = 6
-    if kind == "filled":
+    if kind == "circle":
         return f'<circle class="m-ci" cx="{cx}" cy="{cy}" r="{r}"/>'
-    if kind == "half":
+    if kind == "diamond":
+        d = r + 1
         return (
-            f'<circle class="m-manual-ring" cx="{cx}" cy="{cy}" r="{r - 0.75}"/>'
-            f'<path class="m-manual" d="M{cx} {cy - r}A{r} {r} 0 0 0 {cx} {cy + r}Z"/>'
+            f'<path class="m-manual" d="M{cx} {cy - d}L{cx + d} {cy}L{cx} {cy + d}'
+            f'L{cx - d} {cy}Z"/>'
         )
     return f'<circle class="m-none" cx="{cx}" cy="{cy}" r="{r - 0.75}"/>'
 
@@ -51,84 +164,99 @@ def marker(kind: str, cx: float, cy: float) -> str:
 def render_svg(ev: dict) -> str:
     m = ev["matrix"]
     cols, rows = m["columns"], m["rows"]
-    grid_top = TOP + HEAD_H
-    h = grid_top + ROW_H * len(rows) + LEGEND_H
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" '
-        f'height="{h}" role="img" aria-labelledby="t d">',
-        '<title id="t">moe-engine evidence matrix</title>',
-        f'<desc id="d">What backs each component, as of {escape(ev["as_of"])}. '
-        "Table version: docs/status.md.</desc>",
-        "<style>",
-        ".bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}"
-        ".m-ci{fill:#0ca30c}.m-manual{fill:#c98a00}.m-manual-ring{fill:none;stroke:#c98a00;"
-        "stroke-width:1.5}.m-none{fill:none;stroke:#8f8e87;stroke-width:1.5}",
-        "@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}"
-        ".t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.m-manual{fill:#fab219}"
-        ".m-manual-ring{stroke:#fab219}.m-none{stroke:#8f8e87}}",
-        "text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}",
-        "</style>",
-        f'<rect class="bg" width="{W}" height="{h}" rx="6"/>',
-        '<text class="t1" x="16" y="26" font-size="16" font-weight="600">'
-        "What backs each component</text>",
-        f'<text class="t2" x="16" y="45" font-size="12">As of {escape(ev["as_of"])}. '
-        "Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>",
-    ]
-    for j, c in enumerate(cols):
-        x = LABEL_W + j * COL_W + 10
-        out.append(
-            f'<text class="t2" x="{x}" y="{TOP + 26}" font-size="12" font-weight="600">'
-            f"{escape(c)}</text>"
-        )
-    for i, row in enumerate(rows):
-        y0 = grid_top + i * ROW_H
-        cy = y0 + ROW_H / 2
-        out.append(f'<line class="grid" x1="16" x2="{W - 16}" y1="{y0}" y2="{y0}"/>')
-        out.append(
-            f'<text class="t1" x="16" y="{cy + 4}" font-size="13">{escape(row["name"])}</text>'
-        )
+    assert EV_LABEL_W + sum(EV_COLS) + 16 == EV_W
+    c = Canvas("evidence_matrix.svg", EV_W)
+    xs = [EV_LABEL_W + sum(EV_COLS[:j]) for j in range(len(cols))]
+    c.text(16, 26, "What backs each component", 16, bold=True)
+    c.text(
+        16,
+        45,
+        f"As of {ev['as_of']}. Push CI runs on every push to main. "
+        "Source: docs/evidence/evidence.json",
+        12,
+        "t2",
+    )
+    for j, col in enumerate(cols):
+        c.text(xs[j] + 10, EV_TOP + 26, col, 12, "t2", bold=True, box=(xs[j], xs[j] + EV_COLS[j]))
+    # Lay out each cell: label lines (12 px) then commit lines (10 px).
+    layout, heights = [], []
+    for row in rows:
+        cells, hmax = [], 32
         for j, cell in enumerate(row["cells"]):
             state, label = cell[0], cell[1]
-            sub = cell[2] if len(cell) > 2 else ""  # e.g. the commit it was verified on
+            sub = cell[2] if len(cell) > 2 else ""
+            avail = EV_COLS[j] - 18 - 8
+            lab = wrap(label, avail, 12) if state != "na" else []
+            sl = wrap(sub, avail, 10) if (sub and state != "na") else []
+            cells.append((state, lab, sl))
+            hmax = max(hmax, 12 + 15 * len(lab) + 12 * len(sl))
+        layout.append(cells)
+        heights.append(hmax)
+    grid_top = EV_TOP + EV_HEAD_H
+    y0 = grid_top
+    for row, cells, rh in zip(rows, layout, heights):
+        c.add(f'<line class="grid" x1="16" x2="{EV_W - 16}" y1="{y0}" y2="{y0}"/>')
+        first = y0 + 6 + 12  # baseline of the first text line
+        c.text(16, first, row["name"], 13, box=(16, EV_LABEL_W - 4))
+        for j, (state, lab, sl) in enumerate(cells):
             if state == "na":
                 continue
-            x = LABEL_W + j * COL_W + 10
-            out.append(marker(STATES[state][1], x + 6, cy - (4 if sub else 0)))
-            cls = "t2" if state == "none" else "t1"
-            out.append(
-                f'<text class="{cls}" x="{x + 18}" y="{cy + (0 if sub else 4)}" font-size="12">'
-                f"{escape(label)}</text>"
-            )
-            if sub:
-                out.append(
-                    f'<text class="t2" x="{x + 18}" y="{cy + 12}" font-size="10">'
-                    f"{escape(sub)}</text>"
-                )
-    y_end = grid_top + ROW_H * len(rows)
-    out.append(f'<line class="grid" x1="16" x2="{W - 16}" y1="{y_end}" y2="{y_end}"/>')
-    ly = y_end + 26
-    x = 16
+            x = xs[j] + 10
+            box = (xs[j], xs[j] + EV_COLS[j])
+            c.add(marker(STATES[state][1], x + 6, first - 4))
+            y = first
+            for ln in lab:
+                c.text(x + 18, y, ln, 12, "t2" if state == "none" else "t1", box=box)
+                y += 15
+            for ln in sl:
+                c.text(x + 18, y - 3, ln, 10, "t2", box=box)
+                y += 12
+        y0 += rh
+    c.add(f'<line class="grid" x1="16" x2="{EV_W - 16}" y1="{y0}" y2="{y0}"/>')
+    ly = y0 + 26
+    x = 16.0
     for state in ("ci", "manual", "none"):
         text, kind = STATES[state]
-        out.append(marker(kind, x + 6, ly - 4))
-        out.append(f'<text class="t2" x="{x + 18}" y="{ly}" font-size="12">{text}</text>')
-        x += 120
-    out.append(f'<text class="t2" x="{x}" y="{ly}" font-size="12">Blank: not applicable</text>')
-    out.append("</svg>")
-    return "\n".join(out) + "\n"
+        c.add(marker(kind, x + 6, ly - 4))
+        x += 18 + c.text(x + 18, ly, text, 12, "t2") + 28
+    c.text(x, ly, "Blank: not applicable", 12, "t2")
+    h = ly + EV_LEGEND_H - 26
+    return c.svg(
+        h,
+        "moe-engine evidence matrix",
+        f"What backs each component, as of {ev['as_of']}. Table version: docs/status.md.",
+        ".m-ci{fill:#0ca30c}.m-manual{fill:#2a78d6}.m-none{fill:none;stroke:#8f8e87;"
+        "stroke-width:1.5}",
+        ".m-manual{fill:#3987e5}.m-none{stroke:#8f8e87}",
+    )
 
 
+# ---------------------------------------------------------------------------
+# Router: full five-run figure (RESULTS.md) and compact vs-eager chart (README)
+# ---------------------------------------------------------------------------
 BENCH = ROOT / "moe-engine" / "benchmarks"
 ROUTER_SVG = ROOT / "docs" / "figures" / "router_throughput.svg"
+ROUTER_EAGER_SVG = ROOT / "docs" / "figures" / "router_vs_eager.svg"
 GPU_RESULTS = ROOT / "gpu_runs" / "results"
-# (panel title, source file). A list of benchmark entries, or a gpu_runs result
-# file whose step carries the benchmark output under "bench".
-ROUTER_RUNS = [
-    ("T4, Google Colab (June 2026)", BENCH / "gpu_results_t4.json"),
-    ("T4, Modal (December 2026)", GPU_RESULTS / "t4_smoke-ab6616d.json"),
-    ("A100-SXM4-80GB, Lightning AI (July 2026)", BENCH / "gpu_results_a100.json"),
-    ("A100-SXM4-80GB, Modal (December 2026)", GPU_RESULTS / "a100_router-2e66221.json"),
-    ("H100 80GB HBM3, Modal (December 2026)", GPU_RESULTS / "h100_router-9eb9d14.json"),
+# December 2026 Modal runs, each with an eager PyTorch baseline on the same GPU.
+ROUTER_DEC = [
+    ("H100 80GB HBM3, Modal, Dec 2026", "H100", GPU_RESULTS / "h100_router-9eb9d14.json"),
+    (
+        "A100-SXM4-80GB, Modal, Dec 2026, run 1",
+        "A100 run 1",
+        GPU_RESULTS / "a100_router-c42acd7.json",
+    ),
+    (
+        "A100-SXM4-80GB, Modal, Dec 2026, run 2",
+        "A100 run 2",
+        GPU_RESULTS / "a100_router-2e66221.json",
+    ),
+    ("T4, Modal, Dec 2026", "T4", GPU_RESULTS / "t4_smoke-ab6616d.json"),
+]
+# Earlier runs, no eager baseline.
+ROUTER_EARLY = [
+    ("T4, Google Colab, June 2026", BENCH / "gpu_results_t4.json"),
+    ("A100-SXM4-80GB, Lightning AI, July 2026", BENCH / "gpu_results_a100.json"),
 ]
 
 
@@ -137,6 +265,10 @@ def _bench_entries(path: Path) -> list:
     if isinstance(data, list):
         return data
     return next(st["bench"] for st in data["result"]["steps"] if "bench" in st)
+
+
+def _commit(path: Path) -> str:
+    return path.stem.rsplit("-", 1)[-1]
 
 
 def _router_rows(path: Path) -> list:
@@ -155,9 +287,16 @@ def _router_rows(path: Path) -> list:
     ]
 
 
-def render_router_svg() -> str:
-    import math
+def _eager_range() -> tuple:
+    ratios = [g / e for _, _, f in ROUTER_DEC for _, _, g, e in _router_rows(f) if e]
+    return min(ratios), max(ratios)
 
+
+ROUTER_TITLE = "Eager PyTorch beats the Triton router kernel on the same GPU"
+ROUTER_SUB = "Single-device benchmark; multi-GPU runs test correctness, not speed"
+
+
+def render_router_svg() -> str:
     lo, hi = 0.01, 50.0  # M tokens/s, log axis
     x0, x1 = 222, 560
 
@@ -166,96 +305,165 @@ def render_router_svg() -> str:
             x0 + (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (x1 - x0), 1
         )
 
-    panels = [(title, _router_rows(f)) for title, f in ROUTER_RUNS]
+    rmin, rmax = _eager_range()
+    dec = [(t, _router_rows(f)) for t, _, f in ROUTER_DEC]
+    early = [(t, _router_rows(f)) for t, f in ROUTER_EARLY]
     row_h, panel_head = 30, 34
-    top = 110
-    h = top + sum(panel_head + row_h * len(rows) + 10 for _, rows in panels) + 104
-    c_cpu, c_eager = W - 92, W - 16
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" '
-        f'height="{h}" role="img" aria-labelledby="t d">',
-        '<title id="t">Router forward throughput: Triton, eager PyTorch and the CPU path</title>',
-        '<desc id="d">Per input shape on a log axis: the CPU reference path, eager '
-        "PyTorch fp32 on the GPU (where measured) and the Triton kernel. Sources are listed "
-        "at the bottom; the table version is in RESULTS.md.</desc>",
-        "<style>",
-        ".bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}"
-        ".link{stroke:#c3c2b7;stroke-width:2}.gpu{fill:#2a78d6}.cpu{fill:#eb6834}"
-        ".eager{fill:#1baf7a}.ring{stroke:#fcfcfb;stroke-width:2}",
-        "@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}"
-        ".t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.link{stroke:#383835}.gpu{fill:#3987e5}"
-        ".cpu{fill:#d95926}.eager{fill:#199e70}.ring{stroke:#1a1a19}}",
-        "text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}",
-        "</style>",
-        f'<rect class="bg" width="{W}" height="{h}" rx="6"/>',
-        '<text class="t1" x="16" y="26" font-size="16" font-weight="600">'
-        "Router forward throughput on one GPU</text>",
-        '<text class="t2" x="16" y="45" font-size="12">Million tokens/s, log scale. '
-        "Ratios are Triton's throughput over the CPU reference path and over eager</text>",
-        '<text class="t2" x="16" y="61" font-size="12">PyTorch fp32 on the same GPU. '
-        "The June and July runs had no eager GPU baseline.</text>",
-        '<circle class="cpu ring" cx="22" cy="86" r="5"/><text class="t2" x="32" y="90" '
-        'font-size="12">CPU reference path</text>',
-        '<rect class="eager ring" x="157" y="81" width="10" height="10"/>'
-        '<text class="t2" x="172" y="90" font-size="12">Eager PyTorch, GPU</text>',
-        '<circle class="gpu ring" cx="302" cy="86" r="5"/><text class="t2" x="312" y="90" '
-        'font-size="12">Triton kernel, GPU</text>',
-        f'<text class="t2" x="{c_cpu}" y="90" font-size="12" text-anchor="end">vs CPU</text>',
-        f'<text class="t2" x="{c_eager}" y="90" font-size="12" text-anchor="end">vs eager</text>',
-    ]
+    top = 126
+    n_panels = len(dec) + len(early)
+    h = top + sum(panel_head + row_h * len(r) + 24 for _, r in dec + early) + 34 + 50
+    c = Canvas("router_throughput.svg", W)
+    c_eager, c_cpu = W - 92, W - 16
+    c.text(16, 26, f"{ROUTER_TITLE} ({rmin:.2f}–{rmax:.2f}×)", 15, bold=True)
+    c.text(16, 45, ROUTER_SUB, 12, "t2")
+    c.text(16, 61, "Million tokens/s per input shape, log scale.", 12, "t2")
+    lx = 16.0
+    c.add(f'<rect class="eager ring" x="{lx + 1}" y="81" width="10" height="10"/>')
+    lx += 16 + c.text(lx + 16, 90, "Eager PyTorch, GPU", 12, "t2") + 24
+    c.add(f'<circle class="gpu ring" cx="{lx + 6}" cy="86" r="5"/>')
+    lx += 16 + c.text(lx + 16, 90, "Triton kernel, GPU", 12, "t2") + 24
+    c.add(f'<circle class="cpu ring" cx="{lx + 6}" cy="86" r="4"/>')
+    c.text(lx + 16, 90, "CPU reference path", 12, "t3", box=(0, c_eager - 70))
+    c.text(c_eager, 90, "vs eager", 12, "t1", anchor="end", bold=True)
+    c.text(c_cpu, 90, "vs CPU", 12, "t3", anchor="end")
     y = top
-    for title, rows in panels:
-        out.append(
-            f'<text class="t1" x="16" y="{y + 18}" font-size="13" font-weight="600">'
-            f"{escape(title)}</text>"
-        )
+
+    def panel(title: str, rows: list) -> None:
+        nonlocal y
+        c.text(16, y + 18, title, 13, bold=True, box=(16, x1))
         y += panel_head
         for tick in (0.01, 0.1, 1, 10):
             tx = xpos(tick)
-            out.append(
+            c.add(
                 f'<line class="grid" x1="{tx}" x2="{tx}" y1="{y - 4}" y2="{y + row_h * len(rows)}"/>'
             )
         for label, cpu, gpu, eager in rows:
             cy = y + row_h / 2
-            c, g = xpos(cpu / 1e6), xpos(gpu / 1e6)
-            xs = [c, g] + ([xpos(eager / 1e6)] if eager else [])
-            out.append(f'<text class="t2" x="16" y="{cy + 4}" font-size="12">{label}</text>')
-            out.append(f'<line class="link" x1="{min(xs)}" x2="{max(xs)}" y1="{cy}" y2="{cy}"/>')
-            out.append(f'<circle class="cpu ring" cx="{c}" cy="{cy}" r="5"/>')
+            cx, g = xpos(cpu / 1e6), xpos(gpu / 1e6)
+            pts = [cx, g] + ([xpos(eager / 1e6)] if eager else [])
+            c.text(16, cy + 4, label, 12, "t2", box=(16, x0 - 6))
+            c.add(f'<line class="link" x1="{min(pts)}" x2="{max(pts)}" y1="{cy}" y2="{cy}"/>')
+            c.add(f'<circle class="cpu ring" cx="{cx}" cy="{cy}" r="4"/>')
             if eager:
                 e = xpos(eager / 1e6)
-                out.append(
-                    f'<rect class="eager ring" x="{e - 5}" y="{cy - 5}" width="10" height="10"/>'
-                )
-            out.append(f'<circle class="gpu ring" cx="{g}" cy="{cy}" r="5"/>')
-            out.append(
-                f'<text class="t1" x="{c_cpu}" y="{cy + 4}" font-size="12" '
-                f'text-anchor="end">{gpu / cpu:.1f}×</text>'
-            )
+                c.add(f'<rect class="eager ring" x="{e - 5}" y="{cy - 5}" width="10" height="10"/>')
+            c.add(f'<circle class="gpu ring" cx="{g}" cy="{cy}" r="5"/>')
             ratio = f"{gpu / eager:.2f}×" if eager else "—"
-            out.append(
-                f'<text class="t1" x="{c_eager}" y="{cy + 4}" font-size="12" '
-                f'text-anchor="end">{ratio}</text>'
-            )
+            c.text(c_eager, cy + 4, ratio, 12, "t1", anchor="end", bold=bool(eager))
+            c.text(c_cpu, cy + 4, f"{gpu / cpu:.1f}×", 12, "t3", anchor="end")
             y += row_h
         for tick, lab in ((0.01, "0.01"), (0.1, "0.1"), (1, "1"), (10, "10")):
-            out.append(
-                f'<text class="t2" x="{xpos(tick)}" y="{y + 14}" font-size="11" '
-                f'text-anchor="middle">{lab}</text>'
-            )
-        y += 10 + 14
-    out.append(
-        f'<text class="t2" x="16" y="{h - 30}" font-size="11">Sources: '
-        "moe-engine/benchmarks/gpu_results_t4.json, gpu_results_a100.json,</text>"
+            c.text(xpos(tick), y + 14, lab, 11, "t2", anchor="middle")
+        y += 24
+
+    for title, rows in dec:
+        panel(title, rows)
+    y += 8
+    c.add(f'<line class="grid" x1="16" x2="{W - 16}" y1="{y}" y2="{y}"/>')
+    c.text(16, y + 22, "Earlier runs, no eager baseline", 13, "t2", bold=True)
+    y += 34
+    for title, rows in early:
+        panel(title, rows)
+    assert n_panels == len(dec) + len(early)
+    c.text(
+        16,
+        h - 30,
+        "Sources: gpu_runs/results/h100_router-9eb9d14.json, a100_router-c42acd7.json,",
+        11,
+        "t2",
     )
-    out.append(
-        f'<text class="t2" x="16" y="{h - 14}" font-size="11">'
-        "gpu_runs/results/t4_smoke-ab6616d.json, a100_router-2e66221.json, h100_router-9eb9d14.json.</text>"
+    c.text(
+        16,
+        h - 14,
+        "a100_router-2e66221.json, t4_smoke-ab6616d.json; moe-engine/benchmarks/gpu_results_*.json.",
+        11,
+        "t2",
     )
-    out.append("</svg>")
-    return "\n".join(out) + "\n"
+    return c.svg(
+        h,
+        "Router forward throughput: Triton, eager PyTorch and the CPU path",
+        "Per input shape on a log axis: eager PyTorch fp32 and the Triton kernel on the "
+        "same GPU, and the CPU reference path. December Modal runs first; earlier runs "
+        "had no eager baseline. Table version: RESULTS.md.",
+        ".link{stroke:#c3c2b7;stroke-width:2}.gpu{fill:#2a78d6}.cpu{fill:#c3c2b7}"
+        ".eager{fill:#1baf7a}.ring{stroke:#fcfcfb;stroke-width:2}",
+        ".link{stroke:#383835}.gpu{fill:#3987e5}.cpu{fill:#5f5e59}.eager{fill:#199e70}"
+        ".ring{stroke:#1a1a19}",
+    )
 
 
+ROUTER_EAGER_TITLE = "Triton router kernel vs eager PyTorch on the same GPU"
+ROUTER_EAGER_SUB = (
+    "Single-device benchmark, one 20-iteration run per dot; "
+    "multi-GPU runs test correctness, not speed"
+)
+
+
+def render_router_eager_svg() -> str:
+    lo, hi = 0.15, 1.5  # ratio, log axis
+    x0, x1 = 196, 610
+    order = [ROUTER_DEC[3], ROUTER_DEC[1], ROUTER_DEC[2], ROUTER_DEC[0]]  # T4, A100 ×2, H100
+
+    def xpos(v: float) -> float:
+        return round(
+            x0 + (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (x1 - x0), 1
+        )
+
+    row_h, top = 40, 92
+    h = top + row_h * len(order) + 74
+    c = Canvas("router_vs_eager.svg", W)
+    c.text(16, 26, ROUTER_EAGER_TITLE, 16, bold=True)
+    c.text(16, 45, ROUTER_EAGER_SUB, 12, "t2")
+    c.text(
+        16,
+        61,
+        "Triton throughput ÷ eager PyTorch throughput, log scale. One dot per input shape.",
+        12,
+        "t2",
+    )
+    y_end = top + row_h * len(order)
+    for t in (0.2, 0.3, 0.5, 1.0):
+        tx = xpos(t)
+        cls = "one" if t == 1.0 else "grid"
+        c.add(f'<line class="{cls}" x1="{tx}" x2="{tx}" y1="{top - 6}" y2="{y_end}"/>')
+        c.text(tx, y_end + 16, f"{t:g}×", 11, "t2", anchor="middle")
+    c.text(xpos(1.0) + 6, top + 4, "same speed", 11, "t2")
+    c.text(xpos(0.2), y_end + 34, "← kernel slower", 11, "t2")
+    for i, (_, short, f) in enumerate(order):
+        rows = _router_rows(f)
+        ratios = [g / e for _, _, g, e in rows if e]
+        cy = top + i * row_h + row_h / 2
+        c.text(16, cy, short, 13, box=(16, x0 - 8))
+        c.text(16, cy + 14, f"@ {_commit(f)}", 10, "t2", box=(16, x0 - 8))
+        c.add(
+            f'<line class="link" x1="{xpos(min(ratios))}" x2="{xpos(max(ratios))}" '
+            f'y1="{cy}" y2="{cy}"/>'
+        )
+        for r in ratios:
+            c.add(f'<circle class="pt ring" cx="{xpos(r)}" cy="{cy}" r="5"/>')
+        c.text(W - 16, cy + 4, f"{min(ratios):.2f}–{max(ratios):.2f}×", 12, anchor="end")
+    c.text(
+        16,
+        h - 14,
+        "Sources: gpu_runs/results/t4_smoke-ab6616d.json, a100_router-c42acd7.json, "
+        "a100_router-2e66221.json, h100_router-9eb9d14.json",
+        10,
+        "t2",
+    )
+    return c.svg(
+        h,
+        ROUTER_EAGER_TITLE,
+        "Ratio of Triton to eager PyTorch throughput per input shape on T4, A100 (two runs) "
+        "and H100, December 2026, on a log axis with a line at 1x.",
+        ".link{stroke:#c3c2b7;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}"
+        ".one{stroke:#0b0b0b;stroke-width:1.5;stroke-dasharray:4 3}",
+        ".link{stroke:#383835}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.one{stroke:#f0efec}",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Counts block
+# ---------------------------------------------------------------------------
 def render_counts(ev: dict) -> str:
     c = ev["counts"]
     lines = [
@@ -282,8 +490,14 @@ def render_status(ev: dict, current: str) -> str:
     return head + render_counts(ev) + tail
 
 
+# ---------------------------------------------------------------------------
+# Chaos scenario A: CPU/Gloo pass rates, NCCL recovery times
+# ---------------------------------------------------------------------------
 CHAOS = ROOT / "docs" / "evidence" / "chaos_a.json"
 CHAOS_SVG = ROOT / "docs" / "figures" / "chaos_a.svg"
+CHAOS_NCCL = GPU_RESULTS / "t4x4_chaos2-c9c551c.json"
+CHAOS_NCCL_EARLY = GPU_RESULTS / "t4x4_chaos-f0eb056.step0.failed.log"
+CHAOS_TEST = ROOT / "moe-engine" / "tests" / "test_chaos.py"
 
 
 def wilson(k: int, n: int, z: float = 1.959964) -> tuple:
@@ -297,73 +511,149 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple:
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
+def _nccl_arms() -> list:
+    """(label, limit_s, [seconds], passed, n) per arm of the c9c551c run."""
+    steps = json.loads(CHAOS_NCCL.read_text(encoding="utf-8"))["result"]["steps"]
+    names = ["Fresh store per restart", "Shared store (torchrun default)"]
+    return [
+        (
+            name,
+            st["limit_s"],
+            [r["seconds"] for r in st["runs"]],
+            sum(1 for r in st["runs"] if r["outcome"] == "pass"),
+            len(st["runs"]),
+        )
+        for name, st in zip(names, steps)
+    ]
+
+
+def _nccl_early() -> tuple:
+    """Run outcomes at f0eb056 from the cut-off step's progress line, the
+    configured run count, and the per-run limit (test default at that time)."""
+    line = CHAOS_NCCL_EARLY.read_text(encoding="utf-8").splitlines()[0].strip()
+    groups = [(m.group(0)[0], len(m.group(0))) for m in re.finditer(r"(\.+|F+|E+)", line)]
+    word = {".": "passed", "F": "failed", "E": "errored"}
+    parts = [f"{n} {word[ch]}" for ch, n in groups]
+    limit = re.search(r'CHAOS_A_TIMEOUT_S", "(\d+)"', CHAOS_TEST.read_text(encoding="utf-8"))
+    return parts, len(line), 20, int(limit.group(1)) if limit else None
+
+
+def _short_sub(r: dict) -> str:
+    env = "GitHub Actions" if r.get("ci_run") else "WSL2"
+    return f"{r['date']} · {env} · {r['commit']}"
+
+
 def render_chaos_svg(data: dict) -> str:
     rows = data["series"]
+    arms = _nccl_arms()
+    parts, done, planned, early_limit = _nccl_early()
+    c = Canvas("chaos_a.svg", W)
     x0, x1 = 350, 680
-    row_h, top = 46, 84
-    h = top + row_h * len(rows) + 62
+    row_h = 46
+    # Panel 1: CPU, Gloo
+    c.text(16, 26, "Chaos scenario A: kill one of four workers mid-training", 16, bold=True)
+    c.text(16, 45, "Two backends, two panels; each count is shown with its time limit.", 12, "t2")
+    p1 = 76
+    c.text(
+        16, p1, "CPU, Gloo: runs that recovered and finished (Wilson 95% interval)", 13, bold=True
+    )
+    top = p1 + 22
 
     def xp(f: float) -> float:
         return round(x0 + f * (x1 - x0), 1)
 
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" '
-        f'height="{h}" role="img" aria-labelledby="t d">',
-        '<title id="t">Chaos scenario A recovery rate</title>',
-        '<desc id="d">Passes out of N runs with Wilson 95% intervals, from '
-        "docs/evidence/chaos_a.json.</desc>",
-        "<style>",
-        ".bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}"
-        ".ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}",
-        "@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}"
-        ".t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.ci{stroke:#3987e5}.pt{fill:#3987e5}"
-        ".ring{stroke:#1a1a19}}",
-        "text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}",
-        "</style>",
-        f'<rect class="bg" width="{W}" height="{h}" rx="6"/>',
-        '<text class="t1" x="16" y="26" font-size="16" font-weight="600">'
-        "Chaos scenario A: runs that recovered and finished</text>",
-        f'<text class="t2" x="16" y="45" font-size="12">{escape(data["scenario"])}. '
-        "Dot: passes/N. Bar: Wilson 95% interval.</text>",
-    ]
     for f in (0.0, 0.25, 0.5, 0.75, 1.0):
-        out.append(
-            f'<line class="grid" x1="{xp(f)}" x2="{xp(f)}" y1="{top - 10}" '
-            f'y2="{top + row_h * len(rows)}"/>'
+        c.add(
+            f'<line class="grid" x1="{xp(f)}" x2="{xp(f)}" y1="{top - 6}" y2="{top + row_h * len(rows)}"/>'
         )
-        out.append(
-            f'<text class="t2" x="{xp(f)}" y="{top + row_h * len(rows) + 16}" font-size="11" '
-            f'text-anchor="middle">{int(f * 100)}%</text>'
-        )
+        c.text(xp(f), top + row_h * len(rows) + 16, f"{int(f * 100)}%", 11, "t2", anchor="middle")
     for i, r in enumerate(rows):
         k = sum(1 for o in r["outcomes"] if o == "pass")
         n = len(r["outcomes"])
         lo, hi = wilson(k, n)
         cy = top + i * row_h + row_h / 2
-        out.append(
-            f'<text class="t1" x="16" y="{cy - 2}" font-size="13">{escape(r["label"])}</text>'
-        )
-        out.append(
-            f'<text class="t2" x="16" y="{cy + 14}" font-size="11">{escape(r["sublabel"])}</text>'
-        )
-        out.append(f'<line class="ci" x1="{xp(lo)}" x2="{xp(hi)}" y1="{cy}" y2="{cy}"/>')
+        c.text(16, cy - 2, r["label"], 13, box=(16, x0 - 10))
+        c.text(16, cy + 14, _short_sub(r), 11, "t2", box=(16, x0 - 10))
+        c.add(f'<line class="ci" x1="{xp(lo)}" x2="{xp(hi)}" y1="{cy}" y2="{cy}"/>')
         for e in (lo, hi):
-            out.append(f'<line class="ci" x1="{xp(e)}" x2="{xp(e)}" y1="{cy - 5}" y2="{cy + 5}"/>')
-        out.append(f'<circle class="pt ring" cx="{xp(k / n)}" cy="{cy}" r="5"/>')
-        out.append(
-            f'<text class="t1" x="{W - 16}" y="{cy - 2}" font-size="12" text-anchor="end">'
-            f"{k}/{n}</text>"
+            c.add(f'<line class="ci" x1="{xp(e)}" x2="{xp(e)}" y1="{cy - 5}" y2="{cy + 5}"/>')
+        c.add(f'<circle class="pt ring" cx="{xp(k / n)}" cy="{cy}" r="5"/>')
+        c.text(W - 16, cy - 2, f"{k}/{n}", 12, anchor="end", box=(x1 + 12, W - 16))
+        c.text(
+            W - 16,
+            cy + 14,
+            f"{lo * 100:.0f}–{hi * 100:.0f}%",
+            11,
+            "t2",
+            anchor="end",
+            box=(x1 + 12, W - 16),
         )
-        out.append(
-            f'<text class="t2" x="{W - 16}" y="{cy + 14}" font-size="11" text-anchor="end">'
-            f"{lo * 100:.0f}–{hi * 100:.0f}%</text>"
+    # Panel 2: NCCL, 4x T4, recovery time per run
+    p2 = top + row_h * len(rows) + 46
+    c.add(f'<line class="grid" x1="16" x2="{W - 16}" y1="{p2 - 18}" y2="{p2 - 18}"/>')
+    c.text(16, p2, "NCCL, 4× T4 at c9c551c: time to recover and finish, per run", 13, bold=True)
+    top2 = p2 + 22
+    tmax, x1n = 140.0, 590
+
+    def xs(s: float) -> float:
+        return round(x0 + s / tmax * (x1n - x0), 1)
+
+    n_rows = len(arms) + 1
+    for s in (0, 30, 60, 90, 120):
+        c.add(
+            f'<line class="grid" x1="{xs(s)}" x2="{xs(s)}" y1="{top2 - 6}" y2="{top2 + row_h * len(arms)}"/>'
         )
-    out.append(
-        f'<text class="t2" x="16" y="{h - 14}" font-size="11">Source: docs/evidence/chaos_a.json '
-        "(one outcome per run; raw logs are not committed)</text>"
+        c.text(xs(s), top2 + row_h * len(arms) + 16, f"{s} s", 11, "t2", anchor="middle")
+    for i, (name, limit, secs, k, n) in enumerate(arms):
+        cy = top2 + i * row_h + row_h / 2
+        c.text(16, cy - 2, name, 13, box=(16, x0 - 10))
+        c.text(16, cy + 14, f"limit {limit} s per run", 11, "t2", box=(16, x0 - 10))
+        lx = xs(limit)
+        c.add(f'<line class="lim" x1="{lx}" x2="{lx}" y1="{cy - 12}" y2="{cy + 12}"/>')
+        for j, s in enumerate(secs):
+            dy = (j % 3 - 1) * 4
+            c.add(f'<circle class="pt2" cx="{xs(s)}" cy="{cy + dy}" r="3.5"/>')
+        c.text(
+            W - 16, cy - 2, f"{k}/{n} within {limit} s", 12, anchor="end", box=(x1n + 12, W - 16)
+        )
+        med = (
+            sorted(secs)[len(secs) // 2]
+            if len(secs) % 2
+            else sum(sorted(secs)[len(secs) // 2 - 1 : len(secs) // 2 + 1]) / 2
+        )
+        c.text(
+            W - 16, cy + 14, f"median {med:.1f} s", 11, "t2", anchor="end", box=(x1n + 12, W - 16)
+        )
+    cy = top2 + len(arms) * row_h + 38
+    lim = f", {early_limit} s limit" if early_limit else ""
+    c.text(16, cy, f"Earlier, f0eb056 (fresh store{lim}):", 12, bold=True)
+    c.text(
+        16,
+        cy + 16,
+        ", ".join(parts) + f", run {done + 1} of {planned} cut off; times not recorded",
+        12,
+        "t2",
     )
-    out.append("</svg>")
-    return "\n".join(out) + "\n"
+    h = cy + 56
+    c.text(
+        16,
+        h - 14,
+        "Sources: docs/evidence/chaos_a.json; gpu_runs/results/t4x4_chaos2-c9c551c.json, "
+        "t4x4_chaos-f0eb056.step0.failed.log",
+        10,
+        "t2",
+    )
+    assert n_rows == len(arms) + 1
+    return c.svg(
+        h,
+        "Chaos scenario A on CPU/Gloo and on NCCL",
+        "CPU/Gloo: passes out of N runs with Wilson 95% intervals. NCCL on 4x T4: time to "
+        "recover and finish per run, with each arm's limit marked.",
+        ".ci{stroke:#2a78d6;stroke-width:2}.pt{fill:#2a78d6}.ring{stroke:#fcfcfb;stroke-width:2}"
+        ".pt2{fill:#2a78d6;fill-opacity:0.7}.lim{stroke:#eb6834;stroke-width:2}",
+        ".ci{stroke:#3987e5}.pt{fill:#3987e5}.ring{stroke:#1a1a19}.pt2{fill:#3987e5}"
+        ".lim{stroke:#d95926}",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -371,11 +661,15 @@ def render_chaos_svg(data: dict) -> str:
 # generated from the same data as the figure, so the two cannot drift; --check
 # fails when a block is stale or when a figure has no block.
 # ---------------------------------------------------------------------------
-README_MD = ROOT / "README.md"
-EXPLAINED_DOCS = {README_MD: ["evidence", "router"], STATUS_MD: ["evidence", "chaos"]}
+EXPLAINED_DOCS = {
+    README_MD: ["evidence", "router-eager"],
+    STATUS_MD: ["evidence", "chaos"],
+    RESULTS_MD: ["router"],
+}
 FIGURE_FILES = {
     "evidence": "evidence_matrix.svg",
     "router": "router_throughput.svg",
+    "router-eager": "router_vs_eager.svg",
     "chaos": "chaos_a.svg",
 }
 
@@ -392,20 +686,25 @@ def explain_evidence(ev: dict) -> str:
         states = [r["cells"][j][0] for r in rows]
         parts = [
             f"{states.count(k)} {label}"
-            for k, label in (("ci", "push CI"), ("manual", "manual"), ("none", "not run"))
+            for k, label in (
+                ("ci", "re-checked on every push"),
+                ("manual", "run once"),
+                ("none", "not run"),
+            )
             if states.count(k)
         ]
         tally.append(f"{col}: " + ", ".join(parts))
     return _details(
         "About this figure",
         [
-            "Each row is a component; each column is a kind of evidence. A filled "
-            "dot means a push CI job checks it on every push to `main`; a half-filled "
-            "dot means a run outside CI, recorded in `docs/status.md`; a hollow dot "
+            "Each row is a component; each column is a kind of evidence. A filled green "
+            "circle means a push CI job re-checks it on every push to `main`; a filled "
+            "blue diamond means it was run once, outside CI (recorded in `docs/status.md`), "
+            "at the commit on the line below the label when one is given; a hollow grey ring "
             "means it has not been run; a blank cell means the column does not apply. "
-            "The label is the configuration that ran (`dp=2` is two data-parallel "
-            "ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` "
-            "names the commit(s) the GPU run verified.",
+            "The label is the configuration that ran: `dp=2, 4` is two and four "
+            "data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four "
+            "H100 GPUs in one node.",
             "",
             f"As of {ev['as_of']}, by column: " + "; ".join(tally) + ".",
             "",
@@ -416,41 +715,63 @@ def explain_evidence(ev: dict) -> str:
 
 
 def explain_router() -> str:
+    rmin, rmax = _eager_range()
     lines = [
         "One row per input shape (N tokens, hidden size H, E experts, top-K). On a "
-        "log axis of million tokens per second: the orange dot is the CPU reference "
-        "path, the blue dot the Triton kernel on the GPU, and the green square eager "
-        "PyTorch fp32 on the same GPU where it was measured. Further right is faster. "
-        '"vs CPU" is Triton over the CPU path; "vs eager" is Triton over eager '
-        "PyTorch, so a value below 1× means the kernel is slower than plain PyTorch.",
+        "log axis of million tokens per second: the green square is eager PyTorch fp32 "
+        "on the GPU, the blue dot the Triton kernel on the same GPU, and the small grey "
+        'dot the CPU reference path. Further right is faster. "vs eager" is Triton over '
+        "eager PyTorch, so a value below 1× means the kernel is slower than plain "
+        f'PyTorch ({rmin:.2f}–{rmax:.2f}× across the December runs). "vs CPU" is Triton '
+        "over the CPU path and is shown muted: it mostly measures the CPU.",
         "",
     ]
-    for title, f in ROUTER_RUNS:
+    for title, _, f in ROUTER_DEC:
         rows = _router_rows(f)
-        vs_cpu = [g / c for _, c, g, _ in rows]
-        line = f"- {title}: Triton {min(vs_cpu):.1f}–{max(vs_cpu):.1f}× the CPU path"
         eager = [g / e for _, _, g, e in rows if e]
-        line += (
-            f"; {min(eager):.2f}–{max(eager):.2f}× eager PyTorch."
-            if eager
-            else "; no eager baseline."
+        vs_cpu = [g / c for _, c, g, _ in rows]
+        lines.append(
+            f"- {title}: {min(eager):.2f}–{max(eager):.2f}× eager PyTorch; "
+            f"{min(vs_cpu):.1f}–{max(vs_cpu):.1f}× the CPU path."
         )
-        lines.append(line)
+    for title, f in ROUTER_EARLY:
+        vs_cpu = [g / c for _, c, g, _ in _router_rows(f)]
+        lines.append(
+            f"- {title}: no eager baseline; {min(vs_cpu):.1f}–{max(vs_cpu):.1f}× the CPU path."
+        )
     lines += [
         "",
-        "The CPU path differs between hosts and slows down as the shape grows, which "
-        'drives most of the "vs CPU" ratio. Each panel is one run of 20 timed '
-        "iterations on a shared cloud host. Absolute times: `RESULTS.md`.",
+        f"{ROUTER_SUB}. Each panel is one run of 20 timed iterations on a shared "
+        "cloud host. Absolute times: the tables in this file.",
+    ]
+    return _details("About this figure", lines)
+
+
+def explain_router_eager() -> str:
+    lines = [
+        "Each dot is one input shape: Triton router throughput divided by eager "
+        "PyTorch fp32 throughput on the same GPU, on a log axis. Left of the dashed "
+        "1× line the kernel is slower than plain PyTorch.",
+        "",
+    ]
+    for title, _, f in [ROUTER_DEC[3], ROUTER_DEC[1], ROUTER_DEC[2], ROUTER_DEC[0]]:
+        ratios = [g / e for _, _, g, e in _router_rows(f) if e]
+        lines.append(f"- {title} (`{_commit(f)}`): {min(ratios):.2f}–{max(ratios):.2f}×.")
+    lines += [
+        "",
+        f"{ROUTER_EAGER_SUB}. No multi-GPU throughput or scaling has been measured. "
+        "Per-shape throughput, the CPU path and the earlier runs: "
+        "[`RESULTS.md`](RESULTS.md#router-throughput-figure).",
     ]
     return _details("About this figure", lines)
 
 
 def explain_chaos(data: dict) -> str:
     lines = [
-        f"Scenario: {data['scenario']}. Each row is one setting and environment; the dot "
-        "is the fraction of runs that recovered and finished with exact token counts "
-        "and identical weights, and the bar is the Wilson 95% interval for that "
-        "fraction given the number of runs.",
+        f"Scenario: {data['scenario']}. Top panel, CPU/Gloo: each row is one setting and "
+        "environment; the dot is the fraction of runs that recovered and finished with "
+        "exact token counts and identical weights, and the bar is the Wilson 95% "
+        "interval for that fraction given the number of runs.",
         "",
     ]
     for r in data["series"]:
@@ -460,8 +781,26 @@ def explain_chaos(data: dict) -> str:
         lines.append(f"- {r['label']} ({r['date']}): {k}/{n}, {lo * 100:.0f}–{hi * 100:.0f}%.")
     lines += [
         "",
-        f"Earlier record: {data['historical']}",
-        "Per-run outcomes: `docs/evidence/chaos_a.json`.",
+        "Bottom panel, NCCL on 4× T4 at `c9c551c`: one dot per run at its time to "
+        "recover and finish; the orange tick is that arm's per-run limit. Every worker "
+        "recorded the NCCL backend on a CUDA device.",
+        "",
+    ]
+    for name, limit, secs, k, n in _nccl_arms():
+        s = sorted(secs)
+        lines.append(
+            f"- {name}: {k}/{n} within {limit} s; {s[0]:.1f} / "
+            f"{(s[(n - 1) // 2] + s[n // 2]) / 2:.1f} / {s[-1]:.1f} s (min / median / max)."
+        )
+    parts, done, planned, early_limit = _nccl_early()
+    lines += [
+        f"- Earlier, `f0eb056`, fresh store, {early_limit} s limit: "
+        + ", ".join(parts)
+        + f"; run {done + 1} of {planned} cut off when the step hit its time budget. "
+        "Per-run times were not recorded.",
+        "",
+        f"Earlier CPU record: {data['historical']}",
+        "Per-run outcomes: `docs/evidence/chaos_a.json` and `gpu_runs/results/`.",
     ]
     return _details("About this figure", lines)
 
@@ -476,10 +815,13 @@ def _replace_block(text: str, name: str, body: str, path: Path) -> str:
     return head + begin + "\n" + body + "\n" + end + tail
 
 
-def render_explained(path: Path, text: str, ev: dict, chaos: dict | None) -> str:
-    bodies = {"evidence": lambda: explain_evidence(ev), "router": explain_router}
-    if chaos is not None:
-        bodies["chaos"] = lambda: explain_chaos(chaos)
+def render_explained(path: Path, text: str, ev: dict, chaos: dict) -> str:
+    bodies = {
+        "evidence": lambda: explain_evidence(ev),
+        "router": explain_router,
+        "router-eager": explain_router_eager,
+        "chaos": lambda: explain_chaos(chaos),
+    }
     for name in EXPLAINED_DOCS[path]:
         text = _replace_block(text, name, bodies[name](), path)
     # A figure shown without its block fails, so new figures cannot skip one.
@@ -491,33 +833,36 @@ def render_explained(path: Path, text: str, ev: dict, chaos: dict | None) -> str
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="fail if outputs are stale")
+    ap.add_argument(
+        "--check", action="store_true", help="fail if outputs are stale or text overflows"
+    )
     args = ap.parse_args()
     ev = json.loads(EVIDENCE.read_text(encoding="utf-8"))
-    chaos = json.loads(CHAOS.read_text(encoding="utf-8")) if CHAOS.exists() else None
+    chaos = json.loads(CHAOS.read_text(encoding="utf-8"))
     status = render_status(ev, STATUS_MD.read_text(encoding="utf-8"))
     status = render_explained(STATUS_MD, status, ev, chaos)
     readme = render_explained(README_MD, README_MD.read_text(encoding="utf-8"), ev, chaos)
+    results = render_explained(RESULTS_MD, RESULTS_MD.read_text(encoding="utf-8"), ev, chaos)
     targets = {
         SVG_OUT: render_svg(ev),
         ROUTER_SVG: render_router_svg(),
-        **(
-            {CHAOS_SVG: render_chaos_svg(json.loads(CHAOS.read_text(encoding="utf-8")))}
-            if CHAOS.exists()
-            else {}
-        ),
+        ROUTER_EAGER_SVG: render_router_eager_svg(),
+        CHAOS_SVG: render_chaos_svg(chaos),
         STATUS_MD: status,
         README_MD: readme,
+        RESULTS_MD: results,
     }
+    for o in OVERFLOWS:
+        print(f"text overflow: {o}")
     stale = [p for p, text in targets.items() if not p.exists() or p.read_text("utf-8") != text]
     if args.check:
         for p in stale:
             print(f"out of date: {p.relative_to(ROOT)} (run python docs/figures/make_figures.py)")
-        return 1 if stale else 0
+        return 1 if (stale or OVERFLOWS) else 0
     for p in stale:
         p.write_text(targets[p], encoding="utf-8")
         print(f"wrote {p.relative_to(ROOT)}")
-    return 0
+    return 1 if OVERFLOWS else 0
 
 
 if __name__ == "__main__":

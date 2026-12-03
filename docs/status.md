@@ -12,9 +12,9 @@ are out of date.
 <details>
 <summary>About this figure</summary>
 
-Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` names the commit(s) the GPU run verified.
+Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 7 manual, 1 not run.
+As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -84,15 +84,21 @@ recorded run.
 <details>
 <summary>About this figure</summary>
 
-Scenario: torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2. Each row is one setting and environment; the dot is the fraction of runs that recovered and finished with exact token counts and identical weights, and the bar is the Wilson 95% interval for that fraction given the number of runs.
+Scenario: torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2. Top panel, CPU/Gloo: each row is one setting and environment; the dot is the fraction of runs that recovered and finished with exact token counts and identical weights, and the bar is the Wilson 95% interval for that fraction given the number of runs.
 
 - Shared store (torchrun default), WSL2 (2026-12-01): 2/20, 3–30%.
 - Fresh store per restart, WSL2 (2026-12-01): 20/20, 84–100%.
 - Shared store, native Ubuntu (2026-12-02): 1/20, 1–24%.
 - Fresh store, native Ubuntu (2026-12-02): 20/20, 84–100%.
 
-Earlier record: RESULTS.md records ~17/20 from a June 2026 manual run on an i9 workstation. The torch version and exact count were not recorded, so it is not charted.
-Per-run outcomes: `docs/evidence/chaos_a.json`.
+Bottom panel, NCCL on 4× T4 at `c9c551c`: one dot per run at its time to recover and finish; the orange tick is that arm's per-run limit. Every worker recorded the NCCL backend on a CUDA device.
+
+- Fresh store per restart: 20/20 within 60 s; 27.6 / 29.2 / 31.0 s (min / median / max).
+- Shared store (torchrun default): 10/10 within 130 s; 27.8 / 88.8 / 90.7 s (min / median / max).
+- Earlier, `f0eb056`, fresh store, 240 s limit: 17 passed, 1 failed, 1 passed; run 20 of 20 cut off when the step hit its time budget. Per-run times were not recorded.
+
+Earlier CPU record: RESULTS.md records ~17/20 from a June 2026 manual run on an i9 workstation. The torch version and exact count were not recorded, so it is not charted.
+Per-run outcomes: `docs/evidence/chaos_a.json` and `gpu_runs/results/`.
 
 </details>
 <!-- END GENERATED: explain-chaos -->
