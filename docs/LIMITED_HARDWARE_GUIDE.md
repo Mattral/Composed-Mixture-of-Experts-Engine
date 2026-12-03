@@ -115,7 +115,7 @@ real GPU hardware.
 
 ### Interpreting T4 numbers
 
-T4 peak is 65 TFLOPS BF16. MFU will be very low (~0.1–0.5%). This is expected — T4 is an inference card, not a training accelerator. The T4 run checks correctness and speedup versus the CPU reference path. There is no GPU baseline comparison yet. It is not an absolute production MFU result.
+T4 peak is 65 TFLOPS BF16. MFU will be very low. This is expected — T4 is an inference card, not a training accelerator. The T4 run checks correctness and speedup versus the CPU reference path. There is no GPU baseline comparison yet. It is not an absolute production MFU result.
 
 The H100 SXM5 figures cited as targets (989 TFLOPS BF16, ~40–55% MFU at `H=4096, B=8, S=4096, EP=8`) have not been measured in this repo. See `docs/benchmarks.md`.
 

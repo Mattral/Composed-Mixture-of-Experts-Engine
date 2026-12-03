@@ -27,7 +27,7 @@ clusters. What has been measured:
   PyTorch is now the default router on GPU and the kernel is opt-in.
 - **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
   store per restart (CPU), against 1–2/20 with torchrun's default.
-- **Not yet:** more than 4 GPUs, multi-node, recovery on NCCL.
+- **Not yet:** more than 4 GPUs, multi-node.
 
 ## Quick start
 
@@ -49,6 +49,11 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 
 ![What backs each component](docs/figures/evidence_matrix.svg)
 
+| Scenario | What it does; what passing means |
+|---|---|
+| Chaos A | Kill one of four workers mid-training; pass = training resumes from the last checkpoint with identical weights and token counts |
+| Chaos B | Stall checkpoint storage for 10 s; pass = training continues and finishes |
+
 <!-- BEGIN GENERATED: explain-evidence (docs/figures/make_figures.py) -->
 <details>
 <summary>About this figure</summary>
@@ -66,14 +71,12 @@ Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, 
   processes on CPU/Gloo, each compared with a dense reference for outputs
   and every gradient; router numerics vs an fp64 reference; config, telemetry,
   checkpointing and capacity-dropping tests.
-- **Manual runs**: the router kernel on one T4 and one A100, the
+- **Manual runs**: the router kernel on one T4, one A100 and one H100, the
   single-rank `train.py` loop, chaos scenarios A and B, and the
-  dense-reference tests on NCCL: all 2-rank cases pass on 2× T4 and all
-  4-rank cases on 4× T4. These runs found two EP bugs that CPU CI had
+  dense-reference tests on NCCL: all 2-rank cases pass on 2× T4, and all
+  4-rank cases on 4× T4 and on 4× H100. These runs found two EP bugs that CPU CI had
   missed; both are fixed.
-- **Not run**: pipeline parallelism on NCCL, Chaos A on NCCL, timing of the
-  CUDA-stream overlap, multi-node, kernel tests on H100 (only the router
-  benchmark ran there).
+- **Not run**: timing of the CUDA-stream overlap, multi-node.
 
 Test counts, the CI job behind each row, and the commands to rerun each job
 are in **[`docs/status.md`](docs/status.md)**.
@@ -114,11 +117,11 @@ times, hardware and reproduction: [`RESULTS.md`](RESULTS.md),
 flowchart TD
     T["train.py / moe train<br/>config → topology → model"] --> L
     subgraph L["DistributedMoELayer"]
-        R["MoERouter<br/>Triton, one HBM pass"] --> D["all-to-all dispatch"]
+        R["MoERouter<br/>eager PyTorch by default on GPU<br/>Triton opt-in; CPU: fp64 reference"] --> D["all-to-all dispatch"]
         D --> X["SwiGLU experts<br/>TP column/row shards"]
         X --> C["all-to-all combine"]
     end
-    L --> E["ElasticTrainerHarness<br/>async checkpoint: host → NVMe → S3"]
+    L --> E["ElasticTrainerHarness<br/>async checkpoint: host → NVMe → S3<br/>(S3 tested against a moto mock only)"]
     L --> M["Telemetry<br/>JSONL, TensorBoard, Prometheus, WandB"]
 ```
 
@@ -140,11 +143,15 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 
 - Pipeline parallelism is tested with DP (dp=2 × pp=2), not with EP or TP,
   and `train.py` does not use it.
-- The CUDA-stream overlap in `expert_parallel.py` has never run with ep > 1.
+- The CUDA-stream overlap in `expert_parallel.py` has run at ep=2 on NCCL for
+  correctness only; its timing has not been measured.
 - Chaos A (node kill) on CPU/Gloo, torch 2.14.1: with torchrun's shared
   rendezvous store 2/20 runs recovered on WSL2 and 1/20 on native Ubuntu;
   with a fresh store per restart, which the harness and launchers now set,
-  20/20 on both. Not run on NCCL or with `train.py`. Detail: [`docs/status.md`](docs/status.md#chaos-scenario-a).
+  20/20 on both. On NCCL (4× T4, `c9c551c`), 20/20 recovered within 60 s
+  with a fresh store (median 29.2 s) and 10/10 within 130 s with the shared
+  store (median 88.8 s), so there the fresh store shortens recovery. Not run
+  with `train.py`. Detail: [`docs/status.md`](docs/status.md#chaos-scenario-a).
 - `configs/default.yaml` (H=4096, E=64, dp=8, ep=8) and `large_scale.yaml`
   (E=256) are validated as configs and have not been run at that size.
 - Claims marked not yet validated: about 2.7× lower memory traffic for the
@@ -180,7 +187,7 @@ moe-engine/            installable package (pyproject.toml, train.py, Makefile)
   pkg/elastic/         async checkpointing, cluster state machine, recovery
   pkg/telemetry/       structured logger and sinks
   configs/             smoke, default and large_scale YAML
-  tests/               28 test files; counts in docs/status.md
+  tests/               29 test files; counts in docs/status.md
   benchmarks/          benchmark runner and committed GPU/CPU result JSON
   notebooks/           T4 and A100 reproduction notebooks
   deploy/              Dockerfile, compose, Kubernetes manifests

@@ -25,13 +25,13 @@ Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, 
 
 <!-- BEGIN GENERATED: counts (docs/figures/make_figures.py) -->
 
-Counted on push CI run `46803597846` at commit `ee1ac90` (GitHub ubuntu-22.04, Python 3.11, torch 2.14.1+cpu, Gloo). Full collection: 711 items in 28 test files.
+Counted on push CI run `47053707361` at commit `b2f8f78` (GitHub ubuntu-22.04, Python 3.11, torch 2.14.1+cpu, Gloo). Full collection: 753 items in 29 test files.
 
 | CI job | Selection | Result |
 |---|---|---|
-| `test-cpu (Tier-0)` | cpu-marked, single process | 417 passed, 3 skipped, 18 deselected, 1 xfailed |
+| `test-cpu (Tier-0)` | cpu-marked, single process | 427 passed, 3 skipped, 18 deselected, 1 xfailed |
 | `test-multiprocess` | the 18 Tier-0 deselects | 18 passed |
-| `test-differential` | 4 differential files | 266 passed |
+| `test-differential` | 4 differential files | 298 passed |
 | `test-config` | test_config.py (also in Tier-0) | 38 passed |
 | `benchmark` | CPU sweep + conservation | 15 entries, violations=0/100 |
 

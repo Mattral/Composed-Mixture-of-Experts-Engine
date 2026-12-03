@@ -24,8 +24,8 @@ decision flows from that premise. That scale has not been run.
 
 | Component | Status | Detail |
 |---|---|---|
-| **Triton router kernel — forward** | ✅ CPU path in push CI | Fused matmul+softmax+topK+renorm; single HBM pass; SRAM tile 64×64. The Triton GPU job is `workflow_dispatch` only and was skipped on the latest push. |
-| **Triton router kernel — backward** | ✅ CPU path in push CI | Analytic ∂/∂logits through softmax→topK→renorm; `atol=rtol=1e-5` on the CPU reference path. The GPU job did not run on the latest push. |
+| **Router — forward** | ✅ CPU path in push CI | Eager PyTorch by default on GPU; the fused Triton kernel (matmul+softmax+topK+renorm, SRAM tile 64×64) is opt-in (`MOE_ROUTER_BACKEND=triton`); CPU uses the fp64 reference path. GPU runs: [status.md](status.md). |
+| **Router — backward** | ✅ CPU path in push CI | Analytic ∂/∂logits through softmax→topK→renorm; `atol=rtol=1e-5` on the CPU reference path. GPU runs: [status.md](status.md). |
 | **Token conservation invariant** | ✅ CPU benchmark in push CI | `sum(dispatch_cnt) == N×K` asserted every forward. The latest push benchmark reported `violations=0/100`. The GPU sweep is not part of push CI. |
 | **Expert load imbalance metric** | ✅ v0.2 | `max_load / mean_load` tracked per step; logged to telemetry |
 | **Router auxiliary losses** | ✅ push CI | Tensor-valued z-loss and Switch load-balancing loss from every MoE layer (ADR-011, F5); before M2 the z-loss was a detached float that did not train the router. `test_router_losses.py`, differential `aux-*` layouts |
@@ -47,11 +47,11 @@ decision flows from that premise. That scale has not been run.
 | **TorchElastic state machine** | ✅ CPU unit tests in push CI | Evict → reshard (round-robin) → reload. The SIGKILL chaos scenario is not part of push CI. |
 | **Etcd rendezvous** | ✅ v0.2 | `ElasticTrainerHarness` backend selector; c10d (<100 nodes) / etcd (>100) |
 | **Prometheus metrics** | ✅ v0.3 | Optional in-process `/metrics` endpoint; 10 gauges (incl. `expert_compute_ms`, `comm_compute_overlap_ratio`) |
-| **Docker + docker-compose** | ✅ v0.2 | Multi-stage image; 1/4/8-GPU compose targets; monitoring stack. The Docker CI job is `workflow_dispatch` only and was skipped on the latest push. |
+| **Docker + docker-compose** | ✅ v0.2 | Multi-stage image; 1/4/8-GPU compose targets; monitoring stack. The Docker CI job is `workflow_dispatch` only; runs: [status.md](status.md). |
 | **Kubernetes manifests** | ✅ v0.2 | Single-node Job + multi-node Indexed Job; PVC; etcd rendezvous |
 | **Benchmark suite** | ✅ v0.2 | `benchmarks/run_benchmark.py`; CPU+GPU sweeps; JSON/CSV output |
-| **Chaos: storage stall (Scenario B)** | Manual | 10s injected stall. The Chaos job is `workflow_dispatch` only and was skipped on the latest push. The recorded result in RESULTS.md is 10/10. |
-| **Chaos: node kill + recovery (Scenario A)** | ⚠️ ~17/20 | Recovers in ~17 of 20 runs (failures attributed to a Gloo race in containers). Not a push CI job. |
+| **Chaos: storage stall (Scenario B)** | Manual | 10s injected stall. The Chaos job is `workflow_dispatch` only; runs: [status.md](status.md). |
+| **Chaos: node kill + recovery (Scenario A)** | Manual | Scenario A results and their limits are in [status.md](status.md#chaos-scenario-a). Not a push CI job. |
 | **Nsight/CUPTI integration** | ❌ Planned v0.4 | Requires GPU hardware |
 | **Real multi-node benchmark data** | ❌ Planned v0.4 | Requires sustained cluster access |
 
@@ -221,6 +221,11 @@ as `collective.comm_compute_overlap_ratio` in the telemetry record.
 ---
 
 ## Kernel Architecture: Triton Router
+
+On GPU the router runs eager PyTorch by default; this kernel is opt-in
+(`MOE_ROUTER_BACKEND=triton` or `backend="triton"`), and CPU uses the fp64
+reference path. The kernel was slower than eager PyTorch on T4, A100 and H100;
+see [status.md](status.md).
 
 The router kernel (`_router_fwd_kernel`) is a single Triton JIT kernel that fuses:
 

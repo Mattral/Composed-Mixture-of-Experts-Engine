@@ -21,7 +21,7 @@ Its responsibilities:
 - 4D parallel tensor distribution (DP × TP × PP × EP)
 - Expert-capacity enforcement with bounded token dropping (v0.3.3)
 - Async two-tier checkpointing (NVMe → S3, schema-versioned), covered by the CPU test suite
-- Scenario A recovers in ~17 of 20 runs (failures attributed to a Gloo race in containers). Scenario B is recorded at 10/10 and runs via `workflow_dispatch` only, not on push CI.
+- Scenario A: results and their limits are in [status.md](status.md#chaos-scenario-a). Scenario B is recorded at 10/10 and runs via `workflow_dispatch` only, not on push CI.
 - Observable telemetry (JSONL, plus optional TensorBoard, Prometheus, and WandB). A zero-cost claim for disabled sinks is not yet validated.
 - Validated configuration (Pydantic v2, fails loudly and immediately on bad input)
 
@@ -462,7 +462,7 @@ Verify with the CI Tier-0 invocation: `pytest tests/ -m cpu -k "not (2rank or mu
 | `test_properties.py` | Hypothesis property-based tests: conservation, ownership, config invariants |
 | `test_gpu_portability.py` | Permanent coverage for ADR-005's three A100 fixes + ADR-006's device-coercion correction; CPU-runnable logic/source tests plus honestly-skipped `gpu`-marked hardware tests |
 | `test_smoke_e2e.py` | Full `train.py` loop, all telemetry envelope keys, S3 mock |
-| `test_chaos.py` | Scenario B recorded 10/10 in RESULTS.md. The Chaos job is `workflow_dispatch` only and was skipped on the latest push. Scenario A recovers in ~17 of 20 runs (failures attributed to a Gloo race in containers). |
+| `test_chaos.py` | Scenario B recorded 10/10 in RESULTS.md. The Chaos job is `workflow_dispatch` only; runs: [status.md](status.md). Scenario A: results and their limits are in [status.md](status.md#chaos-scenario-a). |
 
 Per-job test counts and the evidence behind each component are in [`docs/status.md`](status.md). The GPU, Docker and Chaos jobs are `workflow_dispatch` only.
 
@@ -472,7 +472,7 @@ Per-job test counts and the evidence behind each component are in [`docs/status.
 
 | Limitation | Root Cause | Planned Fix |
 |---|---|---|
-| Chaos Scenario A recovers in ~17 of 20 runs | Failures are attributed to a Gloo `connectFullMesh` socket race after SIGKILL in containers. Not a push CI job. | v0.4 (NCCL, needs GPU) |
+| Chaos Scenario A | Scenario A results and their limits are in [status.md](status.md#chaos-scenario-a). Not a push CI job. | — |
 | No multi-node benchmark data yet | Two single-GPU architectures now validated (T4, A100); no multi-node/multi-GPU cluster data yet | v0.4 |
 | SP `sequence_length % tp_size == 0` required | No padding for non-divisible lengths | v0.4 |
 | PP `run_1f1b_distributed` not in chaos tests | `_chaos_worker.py` uses a dense model | v0.4 |
