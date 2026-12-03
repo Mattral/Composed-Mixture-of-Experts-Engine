@@ -143,6 +143,11 @@ Result files, JUnit XML and failure output are in
 [`gpu_runs/results/`](../gpu_runs/results/); cost per run is in
 [`gpu_runs/ledger.md`](../gpu_runs/ledger.md).
 
+Engine code is the same in every run of 2026-12-03: `moe-engine/pkg` and
+`moe-engine/configs` do not differ between `0466845`, `fcd9582`, `f0eb056`,
+`c9c551c`, `50b3236`, `da503e4` and the PR #10 head (`git diff --stat`, empty).
+Those commits differ only in tests, the test harness and `gpu_runs/`.
+
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
 | 4× T4, NCCL, Chaos A | `c9c551c` | ✅ fresh store: 20/20 within 60 s; shared store: 10/10 within 130 s | Time to finish a run with one worker killed: fresh store 27.6 / 29.2 / 31.0 s (min / median / max); shared store 27.8 / 88.8 / 90.7 s (9 runs at 87.5–90.7 s, one at 27.8 s). Every worker of every run recorded `nccl` on a `cuda` device. Each run's record was written as it ended |
