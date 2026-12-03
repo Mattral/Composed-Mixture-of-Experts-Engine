@@ -125,20 +125,73 @@ def cost(stage: str, seconds: float) -> float:
 WD = "/root/moe-engine"
 
 
-def _sh(cmd: list, env: dict | None = None, timeout: int = 1500) -> dict:
+_RESULT_WORDS = (" PASSED", " FAILED", " ERROR", " SKIPPED", " XFAIL", " XPASS")
+
+
+def _stream_results(path: str, events: str | None, stop) -> None:
+    """Print each test's result line from the pytest output file, and each
+    store event, to this function's stdout (the local log) as it appears."""
     import os
 
+    pos = {path: 0, events: 0}
+    while True:
+        done = stop.is_set()
+        for f, tag in ((path, "[case]"), (events, "[store-event]")):
+            if f and os.path.exists(f):
+                with open(f, errors="replace") as fh:
+                    fh.seek(pos[f])
+                    for ln in fh:
+                        if tag == "[store-event]" or (
+                            "::" in ln and any(w in ln for w in _RESULT_WORDS)
+                        ):
+                            print(f"{tag} {ln.rstrip()}", flush=True)
+                    pos[f] = fh.tell()
+        if done:
+            return
+        time.sleep(2)
+
+
+def _sh(
+    cmd: list, env: dict | None = None, timeout: int = 1500, stream_events: str | None = None
+) -> dict:
+    """Run ``cmd``. With ``stream_events`` set (a path, or ""), the output goes
+    to a file that a thread follows, printing each test result (and each line
+    of the events file, if a path) as it happens."""
+    import os
+    import threading
+
     t0 = time.time()
+    full_env = {**os.environ, **(env or {})}
     try:
-        p = subprocess.run(
-            cmd,
-            cwd=WD,
-            env={**os.environ, **(env or {})},
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-        rc, raw = p.returncode, (p.stdout or "") + (p.stderr or "")
+        if stream_events is None:
+            p = subprocess.run(
+                cmd, cwd=WD, env=full_env, capture_output=True, text=True, timeout=timeout
+            )
+            rc, raw = p.returncode, (p.stdout or "") + (p.stderr or "")
+        else:
+            out_path = "/tmp/step_output.log"
+            stop = threading.Event()
+            th = threading.Thread(
+                target=_stream_results, args=(out_path, stream_events or None, stop), daemon=True
+            )
+            with open(out_path, "w") as out:
+                proc = subprocess.Popen(
+                    cmd, cwd=WD, env=full_env, stdout=out, stderr=subprocess.STDOUT, text=True
+                )
+                th.start()
+                try:
+                    proc.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    stop.set()
+                    th.join(timeout=10)
+                    raise subprocess.TimeoutExpired(
+                        cmd, timeout, output=Path(out_path).read_text(errors="replace")
+                    ) from None
+            stop.set()
+            th.join(timeout=10)
+            rc, raw = proc.returncode, Path(out_path).read_text(errors="replace")
     except subprocess.TimeoutExpired as exc:
         # Keep what the step printed; the stage still returns a result.
         def _text(b):
@@ -196,7 +249,9 @@ def _env_info() -> dict:
     return info
 
 
-def _pytest(args: list, env: dict | None = None, timeout: int = 1500) -> dict:
+def _pytest(
+    args: list, env: dict | None = None, timeout: int = 1500, stream_events: str | None = None
+) -> dict:
     r = _sh(
         [
             "python",
@@ -214,6 +269,7 @@ def _pytest(args: list, env: dict | None = None, timeout: int = 1500) -> dict:
         ],
         env=env,
         timeout=timeout,
+        stream_events=stream_events,
     )
     junit = Path("/tmp/junit.xml")
     if junit.exists():
@@ -395,7 +451,9 @@ def _run_stage(stage: str) -> dict:
             "MOE_TEST_STORE_EVENTS": events,
         }
         args = ["--timeout=300", "-v", "-v", "-o", "junit_logging=system-err"]
-        steps.append(_pytest([*DIFFERENTIAL, *deselect, *args], env, timeout=720))
+        steps.append(
+            _pytest([*DIFFERENTIAL, *deselect, *args], env, timeout=720, stream_events=events)
+        )
         ev = Path(events)
         steps[-1]["store_events"] = (
             [json.loads(ln) for ln in ev.read_text().splitlines() if ln.strip()]
