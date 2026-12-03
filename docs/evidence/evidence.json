@@ -18,10 +18,10 @@
   "matrix": {
     "columns": ["Push CI (CPU, Gloo)", "Manual run (CPU)", "Single GPU", "Multi-GPU (NCCL)"],
     "rows": [
-      {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2, 4"], ["na", ""], ["na", ""], ["manual", "dp=2, 4; 2-4 T4", "@ 12e17cd, 2e66221, fcd9582"]]},
-      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4"], ["na", ""], ["na", ""], ["manual", "ep=2, 4", "@ 12e17cd, 2e66221"]]},
-      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2, 2× T4", "@ 12e17cd"]]},
-      {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2, 2-4 T4", "@ 12e17cd, 2e66221"]]},
+      {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2, 4"], ["na", ""], ["na", ""], ["manual", "dp=2, 4; 2-4 T4, 4 H100", "@ 12e17cd, 2e66221, fcd9582, 50b3236"]]},
+      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4"], ["na", ""], ["na", ""], ["manual", "ep=2, 4; T4, 4 H100", "@ 12e17cd, 2e66221, fcd9582, 50b3236"]]},
+      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2; 2× T4, 4× H100", "@ 12e17cd, 50b3236"]]},
+      {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2; 2-4 T4, 4 H100", "@ 12e17cd, 2e66221, 50b3236"]]},
       {"name": "PP (1F1B)",         "cells": [["ci", "pp=2, 3; dp2×pp2"], ["na", ""], ["na", ""], ["manual", "pp=2, 3; dp2×pp2, 4 T4/H100", "@ fcd9582"]]},
       {"name": "CUDA-stream overlap", "cells": [["na", ""], ["na", ""], ["none", "not run"], ["manual", "ep=2, no timing", "@ 12e17cd, 2e66221"]]},
       {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "tests: T4, A100, H100", "H100 @ da503e4"], ["na", ""]]},

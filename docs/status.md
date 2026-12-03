@@ -54,7 +54,7 @@ recorded run.
 | Router backend on GPU | ✅ | Push CI: `test_router_backend.py`; 1× T4 at `fe2331c` | Eager fp32 PyTorch is the default on CUDA; the Triton kernel is opt-in (`MOE_ROUTER_BACKEND=triton` or `backend="triton"`). `MOE_ROUTER_STRICT=1` raises instead of falling back to the reference path. CPU always uses the fp64 reference path. The router profile and each benchmark row record the path that ran. On 1× T4 the MoE layer ran the eager path, Triton rows ran strict, and the kernel tests passed with Triton selected |
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
-| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, degenerate routing (a rank with no tokens), and an empty batch on one rank. NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`); the empty-batch cases pass on 4× T4 (`fcd9582`); on 4× H100 (`fcd9582`) 21 ep=4 forward cases and the 2-rank empty-batch cases pass |
+| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, degenerate routing (a rank with no tokens), and an empty batch on one rank. NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`); the empty-batch cases pass on 4× T4 (`fcd9582`); on 4× H100 every 4-rank case passes across two runs, 21 at `fcd9582` and the other 98 at `50b3236` (no engine-code change between them), and the 2-rank empty-batch cases pass at `fcd9582` |
 | CUDA-stream compute/comm overlap | ⚠️ Correctness only | NCCL ep=2 on 2× T4 | The stream ordering was fixed after the first NCCL run hung (fd594c9). Overlap itself has not been measured |
 | DP via FSDP2 | ✅ CPU/Gloo; ✅ NCCL dp=2, 4 | Push CI: `test_differential.py`, `test_grad_sync.py`. NCCL: 2× T4; 4× T4 (`fcd9582`) | dp=2 and dp=4 (`dp4`, `aux-dp4`, `clip-dp4` layouts; dp=4 on NCCL on 4× T4 at `fcd9582`); experts sharded over DP (ADR-011); pinned torch 2.14.1. On 4× T4 the dp2×ep2 and dp2×sp2 layouts and the FSDP2 expert-data-parallel test pass |
 | TP | ✅ CPU/Gloo; ✅ NCCL tp=2 | Push CI: `test_differential.py`, `test_train_step.py`, `*_2rank` in `test_tensor_parallel.py`. NCCL: 2× T4 | tp=2 (ADR-008, ADR-010) |
@@ -145,6 +145,7 @@ Result files, JUnit XML and failure output are in
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 4× H100, NCCL | `50b3236` | ✅ 98 passed, 179 skipped (2- and 8-rank) | The 4-rank cases that did not run at `fcd9582`, including the one that hit the store timeout there: TP, SP, the FSDP2 layouts incl. dp=4, ep=4 empty-batch and degenerate routing, gradient checks, grad-sync and train-step. 52 store setups, 0 connect timeouts. `pkg/` is identical to `fcd9582` |
 | 1× H100 | `da503e4` | ✅ 63 passed, 1 skipped | Triton kernel tests on sm_90 (Triton 3.8.0); the skip needs 2+ GPUs, as on T4 |
 | 4× T4, NCCL, Chaos A | `f0eb056` | ⚠️ fresh store, 240 s limit per run: 17 passed, 1 failed, 1 passed, run 20 not completed; shared store: 5/5 recovered within 120 s | The fresh-store step hit its 800 s budget during run 20 and its JUnit was lost, so the failure's detail and that step's backend records are not available. In the shared-store step every worker recorded `nccl` on a `cuda` device; runs took about 78 s each |
 | 4× H100, NCCL | `fcd9582` | ❌ 21 passed, 1 failed (stopped at first failure); 2-rank empty batch 6 passed; PP gradients 3 passed | 21 ep=4 forward cases pass. `ep4-E10-k2-bal-drop` failed on a TCPStore connect timeout: no rank, including rank 0, which hosts the store, logged `store_connected`. The other 4-rank cases (layouts incl. dp=4, TP, SP, the ep=4 empty-batch and sweep cases, gradient checks) did not run on H100 |
@@ -171,7 +172,8 @@ of CPU generators with a CUDA default device.
   4× T4: 1 of 91 at `ed2e243` (`dp2-tp2` token count), 1 of 24 at `0bf8eec`
   (`ep4-E10-k2-imbal-drop`), 0 of 129 at `2e66221` (120 s store timeout,
   per-rank logging: 220 connects, 2.4 s at most). On 2× T4: 0 of 306 tests.
-  On 4× H100: 1 of 22 at `fcd9582` (`ep4-E10-k2-bal-drop`); all four ranks
+  On 4× H100: 1 of 22 at `fcd9582` (`ep4-E10-k2-bal-drop`), 0 in 52 store
+  setups at `50b3236` (same case passed there); at `fcd9582` all four ranks
   logged `start` at 2.8 s and none, including rank 0, which hosts the store,
   logged `store_connected`, so rank 0 stalled in CUDA device setup or in
   creating the store (a `cuda_ready` log line now separates the two). Not
@@ -205,8 +207,6 @@ of CPU generators with a CUDA default device.
   inference. Not known: the error, which rank or generation failed, and the
   backend it used: the step was cut off and its JUnit was not written.
   *Cause not determined; detail lost.*
-- The 4-rank suite on H100 beyond the first 21 ep=4 forward cases. *Not
-  run:* the run at `fcd9582` stopped at the store timeout above.
 - Multi-node. *Needs hardware:* more than one node.
 
 ## Running each job locally
