@@ -49,7 +49,7 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 
 ![What backs each component](docs/figures/evidence_matrix.svg)
 
-| Row or mark | Meaning |
+| Scenario | What it does; what passing means |
 |---|---|
 | Chaos A | Kill one of four workers mid-training; pass = training resumes from the last checkpoint with identical weights and token counts |
 | Chaos B | Stall checkpoint storage for 10 s; pass = training continues and finishes |
