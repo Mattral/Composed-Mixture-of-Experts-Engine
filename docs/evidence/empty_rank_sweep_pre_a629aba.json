@@ -1,0 +1,195 @@
+{
+ "_comment": "Degenerate-routing EP sweep (the 23 tests added in a629aba) run on the code before that fix. One entry per test, two runs. The summary is computed from the entries.",
+ "date": "2026-12-03",
+ "code_commit": "8445f5f (a629aba^, before the empty-rank fix)",
+ "tests_from": "c03cb40 (main): moe-engine/tests/test_differential.py and tests/_differential.py",
+ "selection": "pytest tests/test_differential.py -k \"(allhot or N1 or N2 or capmin) and not ep8 and not empty\"",
+ "environment": "WSL2, Python 3.12.3, torch 2.14.1+cpu, Gloo over loopback, OMP_NUM_THREADS=1",
+ "summary": {
+  "tests": 23,
+  "failed_both_runs": 17,
+  "passed_both_runs": 6,
+  "failed_by_kind": {
+   "capacity": 1,
+   "forward": 8,
+   "gradients": 8
+  },
+  "failed_cases": [
+   "ep2-E4-k1-allhot-drop",
+   "ep2-E4-k1-allhot-nodrop",
+   "ep4-E4-k1-allhot-nodrop",
+   "ep4-E5-k1-allhot-nodrop",
+   "ep4-E8-k1-N2-nodrop",
+   "ep4-E8-k1-allhot-nodrop",
+   "ep4-E8-k2-N1-nodrop",
+   "ep4-E8-k2-allhot-nodrop"
+  ],
+  "passed_cases": [
+   "ep2-E4-k2-capmin-drop",
+   "ep4-E8-k1-capmin-drop"
+  ]
+ },
+ "tests": [
+  {
+   "test": "test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k1-allhot-drop]",
+   "case": "ep2-E4-k1-allhot-drop",
+   "kind": "capacity",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_capacity_dropping_bounds_expert_rows[ep2-E4-k2-capmin-drop]",
+   "case": "ep2-E4-k2-capmin-drop",
+   "kind": "capacity",
+   "run1": "pass",
+   "run2": "pass"
+  },
+  {
+   "test": "test_ep_capacity_dropping_bounds_expert_rows[ep4-E8-k1-capmin-drop]",
+   "case": "ep4-E8-k1-capmin-drop",
+   "kind": "capacity",
+   "run1": "pass",
+   "run2": "pass"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep2-E4-k1-allhot-drop]",
+   "case": "ep2-E4-k1-allhot-drop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep2-E4-k1-allhot-nodrop]",
+   "case": "ep2-E4-k1-allhot-nodrop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep2-E4-k2-capmin-drop]",
+   "case": "ep2-E4-k2-capmin-drop",
+   "kind": "forward",
+   "run1": "pass",
+   "run2": "pass"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep4-E4-k1-allhot-nodrop]",
+   "case": "ep4-E4-k1-allhot-nodrop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep4-E5-k1-allhot-nodrop]",
+   "case": "ep4-E5-k1-allhot-nodrop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep4-E8-k1-N2-nodrop]",
+   "case": "ep4-E8-k1-N2-nodrop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep4-E8-k1-allhot-nodrop]",
+   "case": "ep4-E8-k1-allhot-nodrop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep4-E8-k1-capmin-drop]",
+   "case": "ep4-E8-k1-capmin-drop",
+   "kind": "forward",
+   "run1": "pass",
+   "run2": "pass"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep4-E8-k2-N1-nodrop]",
+   "case": "ep4-E8-k2-N1-nodrop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_forward_matches_dense[ep4-E8-k2-allhot-nodrop]",
+   "case": "ep4-E8-k2-allhot-nodrop",
+   "kind": "forward",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep2-E4-k1-allhot-drop]",
+   "case": "ep2-E4-k1-allhot-drop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep2-E4-k1-allhot-nodrop]",
+   "case": "ep2-E4-k1-allhot-nodrop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep2-E4-k2-capmin-drop]",
+   "case": "ep2-E4-k2-capmin-drop",
+   "kind": "gradients",
+   "run1": "pass",
+   "run2": "pass"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep4-E4-k1-allhot-nodrop]",
+   "case": "ep4-E4-k1-allhot-nodrop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep4-E5-k1-allhot-nodrop]",
+   "case": "ep4-E5-k1-allhot-nodrop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep4-E8-k1-N2-nodrop]",
+   "case": "ep4-E8-k1-N2-nodrop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep4-E8-k1-allhot-nodrop]",
+   "case": "ep4-E8-k1-allhot-nodrop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep4-E8-k1-capmin-drop]",
+   "case": "ep4-E8-k1-capmin-drop",
+   "kind": "gradients",
+   "run1": "pass",
+   "run2": "pass"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep4-E8-k2-N1-nodrop]",
+   "case": "ep4-E8-k2-N1-nodrop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  },
+  {
+   "test": "test_ep_gradients_match_dense[ep4-E8-k2-allhot-nodrop]",
+   "case": "ep4-E8-k2-allhot-nodrop",
+   "kind": "gradients",
+   "run1": "fail",
+   "run2": "fail"
+  }
+ ]
+}
