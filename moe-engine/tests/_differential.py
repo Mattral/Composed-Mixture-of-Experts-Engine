@@ -40,6 +40,7 @@ Expected local gradients:
 from __future__ import annotations
 
 import datetime
+import json
 import os
 import queue
 import socket
@@ -74,7 +75,12 @@ PG_TIMEOUT_S = 30
 # Connect timeout for each rank's TCPStore client (rank 0 hosts the store).
 # Longer than PG_TIMEOUT_S: 4-rank NCCL runs on Modal twice timed out
 # connecting to the store at 30 s; this shows whether a slow connect ends.
-STORE_TIMEOUT_S = 120
+STORE_TIMEOUT_S = int(os.environ.get("MOE_TEST_STORE_TIMEOUT_S", "120"))
+# MOE_TEST_STORE_RETRY=1: a case whose ranks time out connecting to the
+# store is run once more on a new port. Every attempt is appended as one
+# JSON line to MOE_TEST_STORE_EVENTS (if set), so a timeout and its retry
+# are counted separately.
+STORE_RETRY = os.environ.get("MOE_TEST_STORE_RETRY", "0") == "1"
 # Wall-clock budget for one multi-process case, spawn included.
 RUN_TIMEOUT_S = 150
 
@@ -321,17 +327,31 @@ def _store_log(rank: int, port: int, t_spawn: float, stage: str) -> None:
 
 
 def _entry(
-    worker: Callable, rank: int, world_size: int, port: int, cfg: dict, q, t_spawn: float
+    worker: Callable,
+    rank: int,
+    world_size: int,
+    port: int,
+    cfg: dict,
+    q,
+    t_spawn: float,
+    attempt: int = 1,
 ) -> None:
     os.environ["MASTER_ADDR"] = "127.0.0.1"
     os.environ["MASTER_PORT"] = str(port)
     result: dict
+    stage = "start"
     try:
         _store_log(rank, port, t_spawn, "start")
         if BACKEND == "nccl":
             torch.cuda.set_device(rank)
             torch.set_default_device(f"cuda:{rank}")
+            stage = "cuda_ready"
             _store_log(rank, port, t_spawn, "cuda_ready")
+        # Test-only fault injection for the retry path: the store's host
+        # stalls on the first attempt, so the other ranks find no store.
+        stall = float(os.environ.get("MOE_TEST_FAULT_STALL_MASTER_S", "0"))
+        if stall and rank == 0 and attempt == 1:
+            time.sleep(stall)
         store = dist.TCPStore(
             "127.0.0.1",
             port,
@@ -340,6 +360,7 @@ def _entry(
             timeout=datetime.timedelta(seconds=STORE_TIMEOUT_S),
             wait_for_workers=False,
         )
+        stage = "store_connected"
         _store_log(rank, port, t_spawn, "store_connected")
         dist.init_process_group(
             BACKEND,
@@ -348,10 +369,12 @@ def _entry(
             world_size=world_size,
             timeout=datetime.timedelta(seconds=PG_TIMEOUT_S),
         )
+        stage = "pg_ready"
         _store_log(rank, port, t_spawn, "pg_ready")
         result = {"rank": rank, "error": None, "checks": worker(rank, world_size, cfg)}
     except Exception:
-        result = {"rank": rank, "error": traceback.format_exc()[-2500:], "checks": []}
+        err = traceback.format_exc()[-2500:]
+        result = {"rank": rank, "error": err, "checks": [], "stage": stage}
     q.put(result)
     try:
         dist.destroy_process_group()
@@ -359,12 +382,37 @@ def _entry(
         pass
 
 
+def _is_store_timeout(res: Optional[dict]) -> bool:
+    """A rank that failed before its store connected, on a connect timeout."""
+    if not res or not res.get("error"):
+        return False
+    return res.get("stage") in ("start", "cuda_ready") and "timed out" in res["error"]
+
+
+def _store_event(**rec) -> None:
+    path = os.environ.get("MOE_TEST_STORE_EVENTS")
+    if path:
+        rec["test"] = os.environ.get("PYTEST_CURRENT_TEST", "").split(" ")[0]
+        with open(path, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+
+
 def run_multiprocess(worker: Callable, world_size: int, cfg: dict) -> Dict[int, Optional[dict]]:
     """Run ``worker(rank, world_size, cfg) -> List[check dict]`` on
     ``world_size`` processes (Gloo on CPU, or NCCL with one GPU per rank).
     Returns ``{rank: result or None}``; ``None`` means the rank never
-    reported (hung past the timeout, or died).
+    reported (hung past the timeout, or died). With MOE_TEST_STORE_RETRY=1, a
+    store-connect timeout is retried once on a new port.
     """
+    results = _run_once(worker, world_size, cfg, attempt=1)
+    if STORE_RETRY and any(_is_store_timeout(r) for r in results.values()):
+        results = _run_once(worker, world_size, cfg, attempt=2)
+    return results
+
+
+def _run_once(
+    worker: Callable, world_size: int, cfg: dict, attempt: int
+) -> Dict[int, Optional[dict]]:
     if BACKEND == "nccl":
         import pytest
 
@@ -377,8 +425,18 @@ def run_multiprocess(worker: Callable, world_size: int, cfg: dict) -> Dict[int, 
     q = ctx.Queue()
     port = _free_port()
     t_spawn = time.time()
+    # The port is one the kernel assigned to a socket bound to 127.0.0.1:0,
+    # closed again before the workers start; rank 0 binds it for the store.
+    print(
+        f"[harness-port] port={port} chosen by binding 127.0.0.1:0 and closing it; "
+        f"attempt={attempt} world={world_size} store_timeout={STORE_TIMEOUT_S}s",
+        file=sys.stderr,
+        flush=True,
+    )
     procs = [
-        ctx.Process(target=_entry, args=(worker, r, world_size, port, cfg, q, t_spawn), daemon=True)
+        ctx.Process(
+            target=_entry, args=(worker, r, world_size, port, cfg, q, t_spawn, attempt), daemon=True
+        )
         for r in range(world_size)
     ]
     for p in procs:
@@ -401,12 +459,28 @@ def run_multiprocess(worker: Callable, world_size: int, cfg: dict) -> Dict[int, 
                 continue
             results[res["rank"]] = res
             received += 1
+            if _is_store_timeout(res):
+                # Its peers are stuck in the same connect, or are the store's
+                # host that never came up; stop waiting for them.
+                deadline = min(deadline, time.monotonic() + 5.0)
     finally:
         for p in procs:
             p.join(timeout=10)
             if p.is_alive():
                 p.terminate()
                 p.join(timeout=5)
+    timeout = any(_is_store_timeout(r) for r in results.values())
+    _store_event(
+        attempt=attempt,
+        port=port,
+        world=world_size,
+        store_timeout=timeout,
+        stages={
+            r: (res or {}).get("stage", "done" if res else "no report")
+            for r, res in results.items()
+        },
+        reported=[r for r, res in results.items() if res is not None],
+    )
     return results
 
 
