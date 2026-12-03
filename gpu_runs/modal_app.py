@@ -75,6 +75,11 @@ STAGES = {
     "t4x4_nccl": ("T4:4", "T4", 4, 8.0, 32, 1800, 1200),
     "a100_router": ("A100-80GB", "A100-80GB", 1, 4.0, 32, 1200, 480),
     "h100_triton": ("H100", "H100", 1, 4.0, 32, 2700, 900),
+    # One 4x T4 container: FSDP2 dp=4 and empty-batch EP cases, PP over NCCL,
+    # then Chaos A over NCCL x20. Hard cap 2400 s (about $2.00).
+    "t4x4_bundle": ("T4:4", "T4", 4, 8.0, 32, 2400, 1150),
+    # Kernel tests only; the 85 s timeout keeps one run under $0.10.
+    "h100_kernels": ("H100", "H100", 1, 2.0, 16, 85, 45),
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
     "h100_router": ("H100", "H100", 1, 2.0, 16, 300, 120),
 }
@@ -225,6 +230,21 @@ def _run_stage(stage: str) -> dict:
             bench.append("--baselines")
         steps.append(_sh(bench))
         steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
+    elif stage == "h100_kernels":
+        steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"], timeout=70))
+    elif stage == "t4x4_bundle":
+        # Each step answers its own question, so a failure ends that step
+        # only (--maxfail) and the next step still runs. Step budgets add up
+        # to 2200 s, under the stage's 2400 s hard timeout.
+        args = ["--timeout=150", "-o", "junit_logging=system-err"]
+        dp4_empty = ["tests/test_differential.py", "-k", "dp4 or empty", "--maxfail=1"]
+        steps.append(_pytest([*dp4_empty, *args], nccl, timeout=400))
+        pp = ["tests/test_pipeline_parallel.py", "-k", "grads_match_dense", "--maxfail=1"]
+        steps.append(_pytest([*pp, *args], nccl, timeout=300))
+        # Scenario A x20 (240 s test timeout each); the step stops after 3 failures.
+        chaos = ["tests/test_chaos.py", "-k", "scenario_a", "--count=20", "--maxfail=3"]
+        chaos_env = {"CHAOS_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
+        steps.append(_pytest([*chaos, "-o", "junit_logging=system-err"], chaos_env, timeout=1500))
     elif stage == "h100_router":
         bench = ["python", "benchmarks/run_benchmark.py", "--cuda", "--json", "/tmp/bench.json"]
         steps.append(_sh([*bench, "--baselines"], timeout=240))
@@ -298,6 +318,16 @@ def h100_router() -> dict:
     return _run_stage("h100_router")
 
 
+@app.function(**_opts("t4x4_bundle"))
+def t4x4_bundle() -> dict:
+    return _run_stage("t4x4_bundle")
+
+
+@app.function(**_opts("h100_kernels"))
+def h100_kernels() -> dict:
+    return _run_stage("h100_kernels")
+
+
 @app.function(**_opts("h100_triton"))
 def h100_triton() -> dict:
     return _run_stage("h100_triton")
@@ -311,6 +341,8 @@ FUNCTIONS = {
     "a100_router": a100_router,
     "h100_triton": h100_triton,
     "h100_router": h100_router,
+    "t4x4_bundle": t4x4_bundle,
+    "h100_kernels": h100_kernels,
 }
 
 
