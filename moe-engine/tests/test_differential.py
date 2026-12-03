@@ -145,6 +145,8 @@ def _ep_worker(rank: int, ws: int, cfg: dict) -> list:
             scale = cfg.get("imb_scale", 1.0)
             layer.router.gate_w[:, HOT_EXPERT] += scale * IMB_GATE * _hot_direction(H)
 
+    if rank == cfg.get("empty_rank"):
+        N = 0  # this rank's batch is empty; its peers still send it tokens
     g = gen(SEED + 100 + rank)
     x = torch.randn(N, H, generator=g)
     if cfg["imbalanced"]:
@@ -180,7 +182,10 @@ def _ep_worker(rank: int, ws: int, cfg: dict) -> list:
         xs = blk["x"].clone().requires_grad_(True)
         gate_s = gate.clone().requires_grad_(True)
         ys = dense_moe(xs, gate_s, ref_experts, K, capacity)
-        (ys * blk["cot"]).sum().backward()
+        if ys.requires_grad:
+            (ys * blk["cot"]).sum().backward()
+        else:  # an empty block contributes nothing to any gradient
+            xs.grad, gate_s.grad = torch.zeros_like(xs), torch.zeros_like(gate_s)
         if s == rank:
             y_ref, x_grad_ref, gate_grad_ref = ys.detach(), xs.grad, gate_s.grad
 
@@ -283,6 +288,32 @@ def _ep_cases():
         ("ep2-E4-k2-capmin-drop", 2, 4, 2, 24, True, 1.0, True, 0.01),
         ("ep4-E8-k1-capmin-drop", 4, 8, 1, 24, True, 1.0, True, 0.01),
     ]
+    # Empty batch on one EP rank while its peers have tokens: that rank sends
+    # nothing but still receives tokens for its experts and must join every
+    # forward and backward all-to-all. With "allhot", every token goes to
+    # expert 0 on rank 0, so the empty rank also receives nothing: it sends
+    # and computes nothing yet must still join the backward all-to-alls (the
+    # a629aba fix). The other cases pass before that fix; this one does not.
+    for cid, ws, E, K, empty, allhot in (
+        ("ep2-E4-k1-empty1", 2, 4, 1, 1, False),
+        ("ep2-E4-k2-empty0", 2, 4, 2, 0, False),
+        ("ep4-E8-k2-empty2", 4, 8, 2, 2, False),
+        ("ep4-E5-k1-empty3", 4, 5, 1, 3, False),
+        ("ep2-E4-k1-empty1-allhot", 2, 4, 1, 1, True),
+    ):
+        cfg = dict(
+            H=16,
+            F=32,
+            E=E,
+            K=K,
+            N=24,
+            imbalanced=allhot,
+            imb_scale=10.0,
+            drop=False,
+            capacity_factor=1.25,
+            empty_rank=empty,
+        )
+        cases.append((cid, ws, cfg, (), (), ()))
     for cid, ws, E, K, N, imbalanced, scale, drop, cf in degenerate:
         cfg = dict(
             H=16,
@@ -1010,6 +1041,7 @@ def _layout_worker(rank: int, ws: int, cfg: dict) -> list:
 _LAYOUT_CASES = [
     ("single", dict(dp=1, ep=1, tp=1), (), (), ()),
     ("dp2", dict(dp=2, ep=1, tp=1), (), (), ()),
+    ("dp4", dict(dp=4, ep=1, tp=1), (), (), ()),
     ("ep2", dict(dp=1, ep=2, tp=1), (), (), ()),
     ("sp2", dict(dp=1, ep=1, tp=2), (), (), ()),
     ("dp2-ep2", dict(dp=2, ep=2, tp=1), (), (), ()),
@@ -1020,6 +1052,7 @@ _LAYOUT_CASES = [
     # over TP.
     ("aux-single", dict(dp=1, ep=1, tp=1, aux=True), (), (), ()),
     ("aux-dp2", dict(dp=2, ep=1, tp=1, aux=True), (), (), ()),
+    ("aux-dp4", dict(dp=4, ep=1, tp=1, aux=True), (), (), ()),
     ("aux-ep2", dict(dp=1, ep=2, tp=1, aux=True), (), (), ()),
     ("aux-sp2", dict(dp=1, ep=1, tp=2, aux=True), (), (), ()),
     ("aux-dp2-ep2", dict(dp=2, ep=2, tp=1, aux=True), (), (), ()),
@@ -1027,6 +1060,7 @@ _LAYOUT_CASES = [
     # the engine's norm must cover every shard once (DP, EP, TP).
     ("clip-single", dict(dp=1, ep=1, tp=1, clip=True), (), (), ()),
     ("clip-dp2", dict(dp=2, ep=1, tp=1, clip=True), (), (), ()),
+    ("clip-dp4", dict(dp=4, ep=1, tp=1, clip=True), (), (), ()),
     ("clip-ep2", dict(dp=1, ep=2, tp=1, clip=True), (), (), ()),
     ("clip-sp2", dict(dp=1, ep=1, tp=2, clip=True), (), (), ()),
     ("clip-dp2-ep2", dict(dp=2, ep=2, tp=1, clip=True), (), (), ()),
