@@ -229,7 +229,27 @@ Forward + backward:
 | N=2048, H=1024, E=64, K=2 | 0.289 | 2.028 | 7.02× |
 | N=4096, H=2048, E=64, K=4 | 0.097 | 3.724 | 38.4× |
 
-Both GPUs on one chart: [`docs/figures/router_throughput.svg`](docs/figures/router_throughput.svg).
+## Router throughput figure
+
+![Router forward throughput](docs/figures/router_throughput.svg)
+
+<!-- BEGIN GENERATED: explain-router (docs/figures/make_figures.py) -->
+<details>
+<summary>About this figure</summary>
+
+One row per input shape (N tokens, hidden size H, E experts, top-K). On a log axis of million tokens per second: the green square is eager PyTorch fp32 on the GPU, the blue dot the Triton kernel on the same GPU, and the small grey dot the CPU reference path. Further right is faster. "vs eager" is Triton over eager PyTorch, so a value below 1× means the kernel is slower than plain PyTorch (0.20–0.86× across the December runs). "vs CPU" is Triton over the CPU path and is shown muted: it mostly measures the CPU.
+
+- H100 80GB HBM3, Modal, Dec 2026: 0.44–0.61× eager PyTorch; 2.1–95.7× the CPU path.
+- A100-SXM4-80GB, Modal, Dec 2026, run 1: 0.20–0.55× eager PyTorch; 2.6–40.6× the CPU path.
+- A100-SXM4-80GB, Modal, Dec 2026, run 2: 0.22–0.59× eager PyTorch; 3.7–50.1× the CPU path.
+- T4, Modal, Dec 2026: 0.58–0.86× eager PyTorch; 4.7–16.5× the CPU path.
+- T4, Google Colab, June 2026: no eager baseline; 2.9–80.1× the CPU path.
+- A100-SXM4-80GB, Lightning AI, July 2026: no eager baseline; 1.8–56.0× the CPU path.
+
+Single-device benchmark; multi-GPU runs test correctness, not speed. Each panel is one run of 20 timed iterations on a shared cloud host. Absolute times: the tables in this file.
+
+</details>
+<!-- END GENERATED: explain-router -->
 
 ---
 
