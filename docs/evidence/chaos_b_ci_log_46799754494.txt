@@ -15,6 +15,13 @@ Status of the check: fixed in 0bfb3a0 ("ci: count Chaos B passes from the JUnit 
 "Assert 10/10 pass rate" in .github/workflows/ci.yml (line 473 at the time of writing) now reads
 /tmp/chaos_b_junit.xml and fails unless there are exactly 10 test cases and none failed, errored or was skipped.
 
+Negative control, 2026-12-03, local: the step's script, copied from ci.yml with only the input path
+changed, run on synthetic JUnit files:
+  exactly 10 passes       exit 0  "Scenario B: 10/10 passed", "PASS: 10/10"
+  9 passes + 1 skip       exit 1  "Scenario B: 9/10 passed", "REGRESSION: ..."
+  10 passes + 1 failure   exit 1  "Scenario B: 10/11 passed", "REGRESSION: ..."
+  empty file              exit 1  xml.etree.ElementTree.ParseError: no element found
+
  637  2026-12-02T03:11:07.0748046Z ================ 10 passed, 20 deselected in 167.66s (0:02:47) =================
  640  2026-12-02T03:11:07.7225782Z import re, sys
  641  2026-12-02T03:11:07.7226081Z text = open('/tmp/chaos_b_output.txt').read()
