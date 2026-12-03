@@ -308,24 +308,31 @@ def _pp_grad_worker(
     the DP group, so they equal the dense gradient of the summed loss."""
     os.environ["MASTER_ADDR"] = "127.0.0.1"
     os.environ["MASTER_PORT"] = str(port)
-    dist.init_process_group("gloo", rank=rank, world_size=world_size)
+    # MOE_TEST_BACKEND=nccl puts each rank on its own GPU (cuda:rank).
+    backend = os.environ.get("MOE_TEST_BACKEND", "gloo")
+    device = torch.device("cuda", rank) if backend == "nccl" else torch.device("cpu")
+    if backend == "nccl":
+        torch.cuda.set_device(device)
+    dist.init_process_group(backend, rank=rank, world_size=world_size)
     error, grads, outputs, stage_id, dp_rank = None, {}, [], None, None
     try:
         num_stages = world_size // dp
         topo = build_topology(
-            dp_size=dp, ep_size=1, tp_size=1, pp_size=num_stages, device_type="cpu"
+            dp_size=dp, ep_size=1, tp_size=1, pp_size=num_stages, device_type=device.type
         )
         stage_id, dp_rank = topo.pp_rank, topo.dp_rank
-        module = _pp_build_stage(stage_id, num_stages, H)
+        module = _pp_build_stage(stage_id, num_stages, H).to(device)
         stage = PipelineStage(
             stage_id=stage_id, num_stages=num_stages, module=module, topology=topo
         )
-        mbs = _pp_micro_batches(m * dp, B, H)[dp_rank * m : (dp_rank + 1) * m]
+        mbs = [
+            x.to(device) for x in _pp_micro_batches(m * dp, B, H)[dp_rank * m : (dp_rank + 1) * m]
+        ]
         out_list, _ = stage.run_1f1b_distributed(mbs if stage_id == 0 else [], loss_fn=_pp_loss)
         for p in module.parameters():
             sum_over_data_ranks(p.grad, topo)
-        grads = {n: p.grad.clone() for n, p in module.named_parameters()}
-        outputs = [o.detach().clone() for o in out_list]
+        grads = {n: p.grad.cpu() for n, p in module.named_parameters()}
+        outputs = [o.detach().cpu() for o in out_list]
     except Exception as exc:
         error = f"rank {rank}: {type(exc).__name__}: {exc}"
     result_queue.put(

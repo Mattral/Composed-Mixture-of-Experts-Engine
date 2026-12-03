@@ -142,6 +142,10 @@ class PipelineStage:
     # Low-level communication helpers
     # ------------------------------------------------------------------
 
+    def _comm_device(self) -> torch.device:
+        """Device for headers and counts: NCCL sends only CUDA tensors."""
+        return self.topology.device if self.topology else torch.device("cpu")
+
     def _send_activation(self, tensor: torch.Tensor, mb_index: int) -> None:
         """Send activation tensor to the next stage (tagged header + data)."""
         next_rank = self._next_rank()
@@ -154,7 +158,7 @@ class PipelineStage:
             )
         if tensor.dtype not in self._DTYPES:
             raise ValueError(f"Stage {self.stage_id}: unsupported activation dtype {tensor.dtype}")
-        header = torch.zeros(self._HEADER_LEN, dtype=torch.long)
+        header = torch.zeros(self._HEADER_LEN, dtype=torch.long, device=self._comm_device())
         header[0] = self.stage_id
         header[1] = mb_index
         header[2] = self._DTYPES.index(tensor.dtype)
@@ -183,7 +187,7 @@ class PipelineStage:
                 f"Stage {self.stage_id}: no previous stage to receive activation from"
             )
         tag = self._SEND_TAG_BASE + mb_index
-        header = torch.zeros(self._HEADER_LEN, dtype=torch.long)
+        header = torch.zeros(self._HEADER_LEN, dtype=torch.long, device=self._comm_device())
         dist.recv(header, src=prev_rank, group=self._pp_group, tag=tag)
         h = header.tolist()
         if h[0] != self.stage_id - 1 or h[1] != mb_index:
@@ -212,7 +216,7 @@ class PipelineStage:
         The first stage sends ``local_count``; every other stage receives the
         count from its predecessor and forwards it to its successor.
         """
-        count = torch.tensor([local_count], dtype=torch.long)
+        count = torch.tensor([local_count], dtype=torch.long, device=self._comm_device())
         if not self.is_first:
             dist.recv(count, src=self._prev_rank(), group=self._pp_group, tag=self._COUNT_TAG)
         if not self.is_last:
