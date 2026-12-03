@@ -78,6 +78,9 @@ STAGES = {
     # One 4x T4 container: FSDP2 dp=4 and empty-batch EP cases, PP over NCCL,
     # then Chaos A over NCCL x20. Hard cap 2400 s (about $2.00).
     "t4x4_bundle": ("T4:4", "T4", 4, 8.0, 32, 2400, 1150),
+    # 4x H100: the 4-rank NCCL correctness suite, the 2-rank empty-batch cases
+    # and the PP gradient tests. Hard cap 1400 s (about $6.39, under $6.60).
+    "h100x4_nccl": ("H100:4", "H100", 4, 8.0, 32, 1400, 600),
     # Kernel tests only; the 85 s timeout keeps one run under $0.10.
     "h100_kernels": ("H100", "H100", 1, 2.0, 16, 85, 45),
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
@@ -230,6 +233,19 @@ def _run_stage(stage: str) -> dict:
             bench.append("--baselines")
         steps.append(_sh(bench))
         steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
+    elif stage == "h100x4_nccl":
+        # Every 4-rank case of the differential, comm-op, grad-sync and
+        # train-step tests (EP, TP, SP, FSDP2 layouts incl. dp=4, ep=4 empty
+        # batch and degenerate routing), then the 2-rank empty-batch cases,
+        # then the PP gradient tests. One failure ends a step. Step budgets add
+        # up to 1220 s, under the stage's 1400 s hard timeout.
+        args = ["--maxfail=1", "--timeout=150", "-o", "junit_logging=system-err"]
+        four = {**nccl, "MOE_TEST_MIN_WORLD": "4"}
+        steps.append(_pytest([*DIFFERENTIAL, *args], four, timeout=900))
+        empty2 = ["tests/test_differential.py", "-k", "empty and ep2"]
+        steps.append(_pytest([*empty2, *args], nccl, timeout=120))
+        pp = ["tests/test_pipeline_parallel.py", "-k", "grads_match_dense"]
+        steps.append(_pytest([*pp, *args], nccl, timeout=200))
     elif stage == "h100_kernels":
         steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"], timeout=70))
     elif stage == "t4x4_bundle":
@@ -324,6 +340,11 @@ def t4x4_bundle() -> dict:
     return _run_stage("t4x4_bundle")
 
 
+@app.function(**_opts("h100x4_nccl"))
+def h100x4_nccl() -> dict:
+    return _run_stage("h100x4_nccl")
+
+
 @app.function(**_opts("h100_kernels"))
 def h100_kernels() -> dict:
     return _run_stage("h100_kernels")
@@ -344,6 +365,7 @@ FUNCTIONS = {
     "h100_router": h100_router,
     "t4x4_bundle": t4x4_bundle,
     "h100_kernels": h100_kernels,
+    "h100x4_nccl": h100x4_nccl,
 }
 
 
