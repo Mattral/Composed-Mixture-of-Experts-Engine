@@ -168,7 +168,9 @@ of CPU generators with a CUDA default device.
 **Not yet verified**, each with the kind of gap it is:
 
 - A TCPStore connect timeout at 4 ranks on Modal: a rank's store client
-  could not reach rank 0's store within 30 s. Counts per run, tests run on
+  could not reach rank 0's store within its connect timeout (30 s at
+  `ed2e243` and `0bf8eec`, 120 s at `2e66221` and `fcd9582`, 60 s with one
+  retry at `50b3236`). Counts per run, tests run on
   4× T4: 1 of 91 at `ed2e243` (`dp2-tp2` token count), 1 of 24 at `0bf8eec`
   (`ep4-E10-k2-imbal-drop`), 0 of 129 at `2e66221` (120 s store timeout,
   per-rank logging: 220 connects, 2.4 s at most). On 2× T4: 0 of 306 tests.
