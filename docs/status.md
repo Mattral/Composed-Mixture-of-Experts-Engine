@@ -188,10 +188,7 @@ of CPU generators with a CUDA default device.
   port held by a listener that accepts but never answers made both ranks,
   rank 0 included, hang past a 5 s store timeout. *Cause not determined.*
 - FSDP2 at dp > 4. *No test case yet* (needs 8 ranks).
-- The degenerate-routing sweep at ep=8 on NCCL. *Not run, GPUs unavailable
-  (2026-12-03):* 8× T4 (queued 14:17–14:35 JST) and 8× L4 (queued
-  14:37–14:55 JST) were tried and neither got a container. CPU/Gloo only:
-  the 13 ep=8 tests (E = 8, 10, 16; N = 1, 2; capmin) pass in push CI.
+- EP sweep at ep=8 on NCCL. *Not run:* Modal could not schedule 8 GPUs (8× T4 and 8× L4 tried, 2026-12-03); CPU/Gloo only, 13 passed.
 - Chaos A over NCCL with a fresh store per restart, backend recorded.
   *Inferred, not recorded:* 20/20 recovered within 240 s at `fcd9582` with
   `CHAOS_BACKEND=nccl` configured but no backend recorded; at `f0eb056`, with
