@@ -181,9 +181,11 @@ of CPU generators with a CUDA default device.
   is_master=rank == 0)` in `_entry`, `moe-engine/tests/_differential.py`
   line 334 at `fcd9582` (line 355 now). Rank 0 hosts it on a port the parent
   takes from `_free_port()` (line 301), a socket bound to `127.0.0.1:0` and
-  closed before the workers start. Observation, not a diagnosis: on CPU, a port held by a
-  listener that accepts but never answers made both ranks, rank 0 included,
-  hang past a 5 s store timeout. *Cause not determined.*
+  closed before the workers start. Hypothesis, not a diagnosis:
+  `_free_port()` releases the port before rank 0 binds it, so another
+  process could take it in between. Observation, not a diagnosis: on CPU, a
+  port held by a listener that accepts but never answers made both ranks,
+  rank 0 included, hang past a 5 s store timeout. *Cause not determined.*
 - FSDP2 at dp > 4. *No test case yet* (needs 8 ranks).
 - Chaos A over NCCL with a fresh store per restart, backend recorded.
   *Inferred, not recorded:* 20/20 recovered within 240 s at `fcd9582` with
@@ -192,6 +194,15 @@ of CPU generators with a CUDA default device.
   complete (failure detail lost). The shared-store baseline recovered 5/5
   within 120 s on NCCL at `f0eb056`, slower; a larger sample of both is
   needed before saying whether the fix matters on NCCL.
+- The Chaos A run 18 failure at `f0eb056` (4× T4, NCCL, fresh store). This
+  is a separate item from the harness store timeout above: Chaos A uses
+  torchrun's rendezvous, not the differential harness's store. Known: it was
+  the 18th of 20 runs; the 17 before it and the 19th passed; the timing (19
+  runs and part of a 20th filling the 800 s step budget, at about 28 s per
+  passing run) fits a run that used its full 240 s limit, but that is an
+  inference. Not known: the error, which rank or generation failed, and the
+  backend it used: the step was cut off and its JUnit was not written.
+  *Cause not determined; detail lost.*
 - The 4-rank suite on H100 beyond the first 21 ep=4 forward cases. *Not
   run:* the run at `fcd9582` stopped at the store timeout above.
 - Kernel tests on H100. *Not run:* only the router benchmark ran there (it
