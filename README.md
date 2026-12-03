@@ -114,17 +114,21 @@ times, hardware and reproduction: [`RESULTS.md`](RESULTS.md),
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    T["train.py / moe train<br/>config → topology → model"] --> L
-    subgraph L["DistributedMoELayer"]
-        R["MoERouter<br/>eager PyTorch by default on GPU<br/>Triton opt-in; CPU: fp64 reference"] --> D["all-to-all dispatch"]
-        D --> X["SwiGLU experts<br/>TP column/row shards"]
-        X --> C["all-to-all combine"]
-    end
-    L --> E["ElasticTrainerHarness<br/>async checkpoint: host → NVMe → S3<br/>(S3 tested against a moto mock only)"]
-    L --> M["Telemetry<br/>JSONL, TensorBoard, Prometheus, WandB"]
-```
+![moe-engine architecture](docs/figures/architecture.svg)
+
+- The router runs eager PyTorch by default on GPU; the Triton kernel is opt-in, and CPU uses the fp64 reference path.
+- The S3 checkpoint tier is tested against a moto mock only, never real S3.
+
+<!-- BEGIN GENERATED: explain-architecture (docs/figures/make_figures.py) -->
+<details>
+<summary>About this figure</summary>
+
+`train.py / moe train` builds the config, the device-mesh topology and the model. Inside each `DistributedMoELayer` a token goes through MoERouter (top-K gate), then All-to-all (dispatch), then SwiGLU experts (TP column/row shards), then All-to-all (combine). Below the layer: `ElasticTrainerHarness`: async checkpoint: host → NVMe → S3; `Telemetry`: JSONL, TensorBoard, Prometheus, WandB.
+
+Drawn by `docs/figures/make_figures.py`; box labels are fixed text, checked for overflow like the other figures.
+
+</details>
+<!-- END GENERATED: explain-architecture -->
 
 The device mesh is `(dp × tp × pp × ep)`:
 
@@ -146,13 +150,35 @@ tokens, independent of the parallel layout (ADR-011). Detail:
   and `train.py` does not use it.
 - The CUDA-stream overlap in `expert_parallel.py` has run at ep=2 on NCCL for
   correctness only; its timing has not been measured.
-- Chaos A (node kill) on CPU/Gloo, torch 2.14.1: with torchrun's shared
-  rendezvous store 2/20 runs recovered on WSL2 and 1/20 on native Ubuntu;
-  with a fresh store per restart, which the harness and launchers now set,
-  20/20 on both. On NCCL (4× T4, `c9c551c`), 20/20 recovered within 60 s
-  with a fresh store (median 29.2 s) and 10/10 within 130 s with the shared
-  store (median 88.8 s), so there the fresh store shortens recovery. Not run
-  with `train.py`. Detail: [`docs/status.md`](docs/status.md#chaos-scenario-a).
+- Chaos A (node kill) has not been run with `train.py`; the results below are
+  per backend, each with its time limit. Detail:
+  [`docs/status.md`](docs/status.md#chaos-scenario-a).
+
+  ![Chaos scenario A](docs/figures/chaos_a.svg)
+
+<!-- BEGIN GENERATED: explain-chaos (docs/figures/make_figures.py) -->
+<details>
+<summary>About this figure</summary>
+
+Top panel, CPU/Gloo (torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2): each row is one setting and environment; the dot is the fraction of runs that recovered and finished with exact token counts and identical weights, and the bar is the Wilson 95% interval for that fraction given the number of runs.
+
+- Shared store (torchrun default), WSL2 (2026-12-01): 2/20, 3–30%.
+- Fresh store per restart, WSL2 (2026-12-01): 20/20, 84–100%.
+- Shared store, native Ubuntu (2026-12-02): 1/20, 1–24%.
+- Fresh store, native Ubuntu (2026-12-02): 20/20, 84–100%.
+
+Bottom panel, NCCL on 4× T4 at `c9c551c`: one dot per run at its time to recover and finish; the orange tick is that arm's per-run limit. Every worker recorded the NCCL backend on a CUDA device.
+
+- Fresh store per restart: 20/20 within 60 s; 27.6 / 29.2 / 31.0 s (min / median / max).
+- Shared store (torchrun default): 10/10 within 130 s; 27.8 / 88.8 / 90.7 s (min / median / max).
+- Earlier, `f0eb056`, fresh store, 240 s limit: runs 1–17 passed, run 18 failed (cause lost), run 19 passed, run 20 cut off by the step timeout. Per-run times were not recorded.
+
+Earlier CPU record: RESULTS.md records ~17/20 from a June 2026 manual run on an i9 workstation. The torch version and exact count were not recorded, so it is not charted.
+Per-run outcomes: `docs/evidence/chaos_a.json` and `gpu_runs/results/`.
+
+</details>
+<!-- END GENERATED: explain-chaos -->
+
 - `configs/default.yaml` (H=4096, E=64, dp=8, ep=8) and `large_scale.yaml`
   (E=256) are validated as configs and have not been run at that size.
 - Claims marked not yet validated: about 2.7× lower memory traffic for the

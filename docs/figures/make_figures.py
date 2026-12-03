@@ -665,12 +665,100 @@ def render_chaos_svg(data: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Architecture diagram (README)
+# ---------------------------------------------------------------------------
+ARCH_SVG = ROOT / "docs" / "figures" / "architecture.svg"
+ARCH_TRAIN = ("train.py / moe train", "config → topology → model")
+ARCH_LAYER = "DistributedMoELayer"
+ARCH_STEPS = [
+    ("MoERouter", "top-K gate"),
+    ("All-to-all", "dispatch"),
+    ("SwiGLU experts", "TP column/row shards"),
+    ("All-to-all", "combine"),
+]
+ARCH_BELOW = [
+    ("ElasticTrainerHarness", "async checkpoint: host → NVMe → S3"),
+    ("Telemetry", "JSONL, TensorBoard, Prometheus, WandB"),
+]
+
+
+def render_arch_svg() -> str:
+    c = Canvas("architecture.svg", W)
+
+    def box(x: float, y: float, w: float, h: float, title: str, sub: str) -> None:
+        c.add(f'<rect class="box" x="{x}" y="{y}" width="{w}" height="{h}" rx="6"/>')
+        c.text(x + w / 2, y + 22, title, 13, anchor="middle", bold=True, box=(x + 6, x + w - 6))
+        c.text(x + w / 2, y + 40, sub, 11, "t2", anchor="middle", box=(x + 6, x + w - 6))
+
+    def arrow(x1: float, y1: float, x2: float, y2: float) -> None:
+        c.add(f'<line class="arr" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" marker-end="url(#ah)"/>')
+
+    c.add(
+        '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+        'markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0 0L10 5L0 10Z"/>'
+        "</marker></defs>"
+    )
+    bh = 54
+    tw = 300
+    tx = (W - tw) / 2
+    box(tx, 16, tw, bh, *ARCH_TRAIN)
+    gy, gh = 16 + bh + 30, bh + 56
+    c.add(f'<rect class="grp" x="16" y="{gy}" width="{W - 32}" height="{gh}" rx="8"/>')
+    c.text(28, gy + 20, ARCH_LAYER, 12, "t2", bold=True, box=(16, W - 16))
+    arrow(W / 2, 16 + bh, W / 2, gy)
+    inner_x0, inner_x1, gap = 32, W - 32, 24
+    n = len(ARCH_STEPS)
+    bw = (inner_x1 - inner_x0 - gap * (n - 1)) / n
+    by = gy + 34
+    for i, (t, s) in enumerate(ARCH_STEPS):
+        x = inner_x0 + i * (bw + gap)
+        box(x, by, bw, bh, t, s)
+        if i:
+            arrow(x - gap + 2, by + bh / 2, x - 2, by + bh / 2)
+    ly = gy + gh + 30
+    lw = (W - 32 - gap) / 2
+    for i, (t, s) in enumerate(ARCH_BELOW):
+        x = 16 + i * (lw + gap)
+        box(x, ly, lw, bh, t, s)
+        arrow(x + lw / 2, gy + gh, x + lw / 2, ly)
+    h = ly + bh + 16
+    return c.svg(
+        h,
+        "moe-engine architecture",
+        "train.py builds the model and topology; each DistributedMoELayer routes tokens, "
+        "dispatches them with an all-to-all, runs SwiGLU experts and combines the results; "
+        "the elastic harness checkpoints asynchronously and telemetry records each step.",
+        ".box{fill:#f2f1ec;stroke:#c3c2b7;stroke-width:1}.grp{fill:none;stroke:#c3c2b7;"
+        "stroke-width:1;stroke-dasharray:5 4}.arr{stroke:#8f8e87;stroke-width:1.5}.ahp{fill:#8f8e87}",
+        ".box{fill:#242423;stroke:#4a4a47}.grp{stroke:#4a4a47}.arr{stroke:#8f8e87}"
+        ".ahp{fill:#8f8e87}",
+    )
+
+
+def explain_arch() -> str:
+    return _details(
+        "About this figure",
+        [
+            f"`{ARCH_TRAIN[0]}` builds the config, the device-mesh topology and the model. "
+            f"Inside each `{ARCH_LAYER}` a token goes through "
+            + ", then ".join(f"{t} ({s})" for t, s in ARCH_STEPS)
+            + ". Below the layer: "
+            + "; ".join(f"`{t}`: {s}" for t, s in ARCH_BELOW)
+            + ".",
+            "",
+            "Drawn by `docs/figures/make_figures.py`; box labels are fixed text, checked "
+            "for overflow like the other figures.",
+        ],
+    )
+
+
+# ---------------------------------------------------------------------------
 # Figure explanations. Every figure shown in a doc gets a collapsible block
 # generated from the same data as the figure, so the two cannot drift; --check
 # fails when a block is stale or when a figure has no block.
 # ---------------------------------------------------------------------------
 EXPLAINED_DOCS = {
-    README_MD: ["evidence", "router-eager"],
+    README_MD: ["evidence", "router-eager", "architecture", "chaos"],
     STATUS_MD: ["evidence", "chaos"],
     RESULTS_MD: ["router"],
 }
@@ -679,6 +767,7 @@ FIGURE_FILES = {
     "router": "router_throughput.svg",
     "router-eager": "router_vs_eager.svg",
     "chaos": "chaos_a.svg",
+    "architecture": "architecture.svg",
 }
 
 
@@ -776,7 +865,7 @@ def explain_router_eager() -> str:
 
 def explain_chaos(data: dict) -> str:
     lines = [
-        f"Scenario: {data['scenario']}. Top panel, CPU/Gloo: each row is one setting and "
+        f"Top panel, CPU/Gloo ({data['scenario']}): each row is one setting and "
         "environment; the dot is the fraction of runs that recovered and finished with "
         "exact token counts and identical weights, and the bar is the Wilson 95% "
         "interval for that fraction given the number of runs.",
@@ -828,6 +917,7 @@ def render_explained(path: Path, text: str, ev: dict, chaos: dict) -> str:
         "router": explain_router,
         "router-eager": explain_router_eager,
         "chaos": lambda: explain_chaos(chaos),
+        "architecture": explain_arch,
     }
     for name in EXPLAINED_DOCS[path]:
         text = _replace_block(text, name, bodies[name](), path)
@@ -855,6 +945,7 @@ def main() -> int:
         ROUTER_SVG: render_router_svg(),
         ROUTER_EAGER_SVG: render_router_eager_svg(),
         CHAOS_SVG: render_chaos_svg(chaos),
+        ARCH_SVG: render_arch_svg(),
         STATUS_MD: status,
         README_MD: readme,
         RESULTS_MD: results,

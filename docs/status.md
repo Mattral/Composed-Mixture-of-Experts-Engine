@@ -71,7 +71,7 @@ recorded run.
 | `train.py` loop | ✅ CPU, 1 rank | Manual: `test_smoke_e2e.py`, `moe train --smoke` | No CI job runs it |
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
-| Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0; the pytest summary of that run shows 10 passed |
+| Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0 (log lines: [`evidence/chaos_b_ci_log_46799754494.txt`](evidence/chaos_b_ci_log_46799754494.txt)); the pytest summary of that run shows 10 passed |
 | Chaos A (node kill) | ✅ Manual, CPU/Gloo; ✅ NCCL, recovery-time difference | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL on 4× T4: see [GPU runs](#gpu-runs-modal) | Not in CI; not run with `train.py`. NCCL, all on 4× T4: at `c9c551c` (backend recorded, `nccl` on `cuda` for all 8 workers of every run), fresh store: 20/20 recovered within 60 s (27.6 / 29.2 / 31.0 s min / median / max); shared store: 10/10 recovered within 130 s (27.8 / 88.8 / 90.7 s). Earlier: fresh store 20/20 within 240 s at `fcd9582` (backend inferred, not recorded); at `f0eb056`, 240 s limit, 17 passed, 1 failed, 1 passed, run 20 not completed, failure detail lost; shared store 5/5 within 120 s at `f0eb056`. On NCCL the fresh store shortens recovery; the shared store had no failures in 15 runs. That the default fails is a CPU/Gloo result only |
 | Multi-GPU (NCCL) | ✅ 2 and 4 GPUs, one node | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4 |
 | Multi-node | ❌ | None | |
@@ -84,7 +84,7 @@ recorded run.
 <details>
 <summary>About this figure</summary>
 
-Scenario: torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2. Top panel, CPU/Gloo: each row is one setting and environment; the dot is the fraction of runs that recovered and finished with exact token counts and identical weights, and the bar is the Wilson 95% interval for that fraction given the number of runs.
+Top panel, CPU/Gloo (torchrun, 4 CPU ranks, rank 2 SIGKILLs itself at step 3, --max-restarts=2): each row is one setting and environment; the dot is the fraction of runs that recovered and finished with exact token counts and identical weights, and the bar is the Wilson 95% interval for that fraction given the number of runs.
 
 - Shared store (torchrun default), WSL2 (2026-12-01): 2/20, 3–30%.
 - Fresh store per restart, WSL2 (2026-12-01): 20/20, 84–100%.
@@ -178,6 +178,10 @@ The GPU runs found three defects the CPU CI did not: the stream ordering
 (CUDA only), the empty-rank backward (also on Gloo, but no CPU case produced
 an empty rank until the sweep added in `a629aba`), and the harness's mixing
 of CPU generators with a CUDA default device.
+On the code before `a629aba`, 17 of the sweep's 23 tests fail on CPU/Gloo
+(8 cases × forward and gradients, plus 1 capacity check) and the 6 tests of
+the two capmin cases pass; per-test results of two runs:
+[`evidence/empty_rank_sweep_pre_a629aba.json`](evidence/empty_rank_sweep_pre_a629aba.json).
 
 **Not yet verified**, each with the kind of gap it is:
 

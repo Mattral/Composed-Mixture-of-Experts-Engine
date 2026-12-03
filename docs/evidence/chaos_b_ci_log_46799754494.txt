@@ -1,0 +1,27 @@
+Chaos Scenario B CI check: verbatim log lines
+
+Run:    GitHub Actions run 46799754494 (workflow_dispatch, workflow CI), 2026-12-02
+Job:    143184002699, "Chaos Scenario B (storage stall, 10/10 expected)"
+Commit: 8445f5f
+Fetched 2026-12-03 with: gh api repos/Mattral/Composed-Mixture-of-Experts-Engine/actions/jobs/143184002699/logs
+GitHub deletes Actions logs after the repository's log-retention period, so this copy is the record.
+Lines are verbatim apart from removed ANSI colour codes; numbers are line numbers in the downloaded log.
+
+Line 637 is pytest's own summary. Lines 640-650 are the check script, which counts the word
+PASSED in the output; the project's pytest settings include -q, so that word never appears.
+Lines 664-665 are the check's output: 0 counted, and the job still printed PASS.
+
+ 637  2026-12-02T03:11:07.0748046Z ================ 10 passed, 20 deselected in 167.66s (0:02:47) =================
+ 640  2026-12-02T03:11:07.7225782Z import re, sys
+ 641  2026-12-02T03:11:07.7226081Z text = open('/tmp/chaos_b_output.txt').read()
+ 642  2026-12-02T03:11:07.7226466Z passed = len(re.findall('PASSED', text))
+ 643  2026-12-02T03:11:07.7226825Z failed = len(re.findall('FAILED', text))
+ 644  2026-12-02T03:11:07.7227364Z total  = passed + failed
+ 645  2026-12-02T03:11:07.7227683Z print(f'Scenario B: {passed}/{total} passed')
+ 646  2026-12-02T03:11:07.7228009Z if failed > 0:
+ 647  2026-12-02T03:11:07.7228362Z     print(f'REGRESSION: Scenario B should be 10/10, got {passed}/10')
+ 648  2026-12-02T03:11:07.7228757Z     sys.exit(1)
+ 649  2026-12-02T03:11:07.7229008Z print('PASS: 10/10')
+ 650  2026-12-02T03:11:07.7229254Z PYEOF
+ 664  2026-12-02T03:11:07.7610223Z Scenario B: 0/0 passed
+ 665  2026-12-02T03:11:07.7610790Z PASS: 10/10
