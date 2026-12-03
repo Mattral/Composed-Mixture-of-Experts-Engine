@@ -391,8 +391,51 @@ def _check_backend(tele: Dict[int, Dict[int, List[dict]]]) -> List[str]:
     return [f"rank {w['rank']} gen {w['generation']}: {w['backend']} on {w['device']}" for w in bad]
 
 
+def _record_run(tmp_path: Path, outcome: str, seconds: float, error: str) -> None:
+    """Append one JSON line per Scenario A run to CHAOS_RESULTS_JSONL (if set),
+    written as soon as the run ends: outcome, duration, each worker's
+    process-group backend and device, and on failure the error and the last
+    telemetry events of every rank and generation."""
+    path = os.environ.get("CHAOS_RESULTS_JSONL")
+    if not path:
+        return
+    tele = _load_telemetry(tmp_path)
+    rec = {
+        "test": os.environ.get("PYTEST_CURRENT_TEST", "").split(" ")[0],
+        "outcome": outcome,
+        "seconds": round(seconds, 1),
+        "requested": os.environ.get("CHAOS_BACKEND", "gloo"),
+        "share_store": os.environ.get("TORCH_DISABLE_SHARE_RDZV_TCP_STORE", "1") != "1",
+        "workers": [
+            {"rank": r, "generation": g, "backend": ev.get("backend"), "device": ev.get("device")}
+            for r, gens in sorted(tele.items())
+            for g, events in sorted(gens.items())
+            for ev in events
+            if ev.get("event") == "pg_ready"
+        ],
+    }
+    if outcome != "pass":
+        rec["error"] = error[-3000:]
+        rec["telemetry_tail"] = {
+            f"rank{r}-gen{g}": events[-3:] for r, gens in tele.items() for g, events in gens.items()
+        }
+    with open(path, "a") as f:
+        f.write(json.dumps(rec, default=str) + "\n")
+
+
 @pytest.mark.timeout(_A_TIMEOUT_S)
 def test_chaos_scenario_a_sudden_node_failure(tmp_path: Path) -> None:
+    """Scenario A, with one result line per run (see ``_record_run``)."""
+    t0 = time.time()
+    try:
+        _scenario_a(tmp_path)
+    except BaseException as exc:
+        _record_run(tmp_path, "fail", time.time() - t0, f"{type(exc).__name__}: {exc}")
+        raise
+    _record_run(tmp_path, "pass", time.time() - t0, "")
+
+
+def _scenario_a(tmp_path: Path) -> None:
     """SIGKILL local rank 2 mid-run. Assert TorchElastic re-rendezvous,
     resume from the last sharded snapshot, and bit-exact checksum identity
     of recovered weights (SHA256 + ``torch.testing.assert_close``)."""
