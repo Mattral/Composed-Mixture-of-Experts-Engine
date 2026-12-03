@@ -331,6 +331,7 @@ def _entry(
         if BACKEND == "nccl":
             torch.cuda.set_device(rank)
             torch.set_default_device(f"cuda:{rank}")
+            _store_log(rank, port, t_spawn, "cuda_ready")
         store = dist.TCPStore(
             "127.0.0.1",
             port,
