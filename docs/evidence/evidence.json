@@ -24,7 +24,7 @@
       {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2, 2-4 T4", "@ 12e17cd, 2e66221"]]},
       {"name": "PP (1F1B)",         "cells": [["ci", "pp=2, 3; dp2×pp2"], ["na", ""], ["na", ""], ["manual", "pp=2, 3; dp2×pp2, 4 T4/H100", "@ fcd9582"]]},
       {"name": "CUDA-stream overlap", "cells": [["na", ""], ["na", ""], ["none", "not run"], ["manual", "ep=2, no timing", "@ 12e17cd, 2e66221"]]},
-      {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "tests: T4, A100", "H100: timing only"], ["na", ""]]},
+      {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "tests: T4, A100, H100", "H100 @ da503e4"], ["na", ""]]},
       {"name": "train.py loop",     "cells": [["none", "not run"], ["manual", "1 rank, smoke"], ["none", "not run"], ["none", "not run"]]},
       {"name": "Chaos B (stall)",   "cells": [["none", "not run"], ["manual", "10/10"], ["na", ""], ["na", ""]]},
       {"name": "Chaos A (node kill)", "cells": [["none", "not run"], ["manual", "2/20 → 20/20 fixed"], ["na", ""], ["manual", "20/20, 4× T4, backend inferred", "@ fcd9582"]]}

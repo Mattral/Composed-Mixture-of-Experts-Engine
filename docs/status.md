@@ -50,7 +50,7 @@ recorded run.
 
 | Component | Status | Evidence | Scope and notes |
 |---|---|---|---|
-| Triton router, forward and backward | ✅ | Push CI (CPU reference path); T4 and A100 notebooks (Triton path) | 31 cases vs an fp64 reference in `test_kernels_numerics.py`. GPU numbers: [`RESULTS.md`](../RESULTS.md) |
+| Triton router, forward and backward | ✅ | Push CI (CPU reference path); T4 and A100 notebooks (Triton path); kernel tests on 1× H100 at `da503e4` | 31 cases vs an fp64 reference in `test_kernels_numerics.py`. GPU numbers: [`RESULTS.md`](../RESULTS.md) |
 | Router backend on GPU | ✅ | Push CI: `test_router_backend.py`; 1× T4 at `fe2331c` | Eager fp32 PyTorch is the default on CUDA; the Triton kernel is opt-in (`MOE_ROUTER_BACKEND=triton` or `backend="triton"`). `MOE_ROUTER_STRICT=1` raises instead of falling back to the reference path. CPU always uses the fp64 reference path. The router profile and each benchmark row record the path that ran. On 1× T4 the MoE layer ran the eager path, Triton rows ran strict, and the kernel tests passed with Triton selected |
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
@@ -145,6 +145,7 @@ Result files, JUnit XML and failure output are in
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 1× H100 | `da503e4` | ✅ 63 passed, 1 skipped | Triton kernel tests on sm_90 (Triton 3.8.0); the skip needs 2+ GPUs, as on T4 |
 | 4× T4, NCCL, Chaos A | `f0eb056` | ⚠️ fresh store, 240 s limit per run: 17 passed, 1 failed, 1 passed, run 20 not completed; shared store: 5/5 recovered within 120 s | The fresh-store step hit its 800 s budget during run 20 and its JUnit was lost, so the failure's detail and that step's backend records are not available. In the shared-store step every worker recorded `nccl` on a `cuda` device; runs took about 78 s each |
 | 4× H100, NCCL | `fcd9582` | ❌ 21 passed, 1 failed (stopped at first failure); 2-rank empty batch 6 passed; PP gradients 3 passed | 21 ep=4 forward cases pass. `ep4-E10-k2-bal-drop` failed on a TCPStore connect timeout: no rank, including rank 0, which hosts the store, logged `store_connected`. The other 4-rank cases (layouts incl. dp=4, TP, SP, the ep=4 empty-batch and sweep cases, gradient checks) did not run on H100 |
 | 4× T4, NCCL bundle | `fcd9582` | ✅ 19 + 3 passed; Chaos A 20/20 | FSDP2 dp=4 layouts and the 5 empty-batch cases; the PP gradient tests (pp=2, pp=3, dp2×pp2); Chaos A with a fresh store per restart. `CHAOS_BACKEND=nccl` was configured; the backend each worker used was not recorded |
@@ -209,8 +210,6 @@ of CPU generators with a CUDA default device.
   *Cause not determined; detail lost.*
 - The 4-rank suite on H100 beyond the first 21 ep=4 forward cases. *Not
   run:* the run at `fcd9582` stopped at the store timeout above.
-- Kernel tests on H100. *Not run:* only the router benchmark ran there (it
-  compiles and runs on sm_90). Stage `h100_kernels` (85 s timeout) is ready.
 - Multi-node. *Needs hardware:* more than one node.
 
 ## Running each job locally
