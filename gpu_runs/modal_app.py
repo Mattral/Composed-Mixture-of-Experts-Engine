@@ -89,8 +89,8 @@ STAGES = {
     # Chaos A on 4x T4 over NCCL: 20 runs with the fix (60 s each at most),
     # then 10 with torchrun's shared store (130 s each at most). Step budgets
     # are above the worst case (every run at its limit): 1240 s + 1320 s.
-    # 4 cores and 16 GiB; hard cap 2650 s ($1.97).
-    "t4x4_chaos2": ("T4:4", "T4", 4, 4.0, 16, 2650, 1100),
+    # Same resources as t4x4_chaos (8 cores, 32 GiB); hard cap 2860 s ($2.38).
+    "t4x4_chaos2": ("T4:4", "T4", 4, 8.0, 32, 2860, 1100),
     # 8x T4: the ep=8 degenerate-routing sweep, every case recorded (no
     # --maxfail). Hard cap 640 s ($0.95).
     "t4x8_ep8": ("T4:8", "T4", 8, 8.0, 32, 640, 200),
@@ -361,6 +361,11 @@ def _run_stage(stage: str) -> dict:
         recs = [json.loads(ln) for ln in lines if ln.strip()]
         steps[0]["runs"] = [r for r in recs if not r["share_store"]]
         steps[1]["runs"] = [r for r in recs if r["share_store"]]
+        steps[0]["limit_s"], steps[1]["limit_s"] = 60, 130
+        steps[0]["resources_note"] = (
+            "8 cores, 32 GiB requested, as t4x4_chaos at f0eb056; both values are the "
+            "requested function resources (STAGES), not measured inside the container"
+        )
     elif stage == "t4x8_ep8":
         # Every case runs and is recorded; -v -v prints one line per test so
         # the tail keeps each result even if the step is cut off.
