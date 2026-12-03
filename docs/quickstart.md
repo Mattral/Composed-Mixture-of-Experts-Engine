@@ -95,8 +95,6 @@ INFO ... Smoke complete. Checkpoint written.
 ```
 
 MFU is near zero because the CPU reference path is not GPU hardware.
-On T4 with Triton, expect ~0.1–0.5% MFU (T4 is an inference card).
-On H100 SXM5 at production scale, expect 40–55% MFU.
 
 Outputs in `/tmp/moe-engine/logs/step.jsonl` and `/tmp/moe-engine/ckpts/`.
 
@@ -153,7 +151,6 @@ If you have a T4 GPU (e.g. Google Colab free tier):
 This confirms the Triton kernel compiles and runs on real GPU hardware. Expected:
 - Triton kernel: ✅ compiles
 - Token conservation: `violations=0/100` on CUDA
-- Smoke train: MFU > 0% (Triton GPU path active)
 
 ---
 
@@ -177,7 +174,7 @@ torchrun --standalone --nproc_per_node=4 \
 | `configs/smoke.yaml` | Toy config (H=32, E=4) — fast development |
 | `configs/default.yaml` | Production-scale shape (H=4096, E=64, dp=8, ep=8). Has not been run. |
 | `pkg/distributed/` | 7 focused modules + backward-compat shim |
-| `pkg/kernels/moe_router.py` | Triton fused router kernel |
+| `pkg/kernels/moe_router.py` | Router: eager PyTorch by default on GPU, fused Triton kernel opt-in (`MOE_ROUTER_BACKEND=triton`), fp64 reference on CPU |
 | `pkg/utils/config.py` | Pydantic MoEConfig (start here for config changes) |
 | `pkg/models/registry.py` | Model registry and factory |
 | `tests/test_config.py` | 38 config system tests |

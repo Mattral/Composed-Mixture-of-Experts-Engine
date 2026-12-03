@@ -95,8 +95,7 @@ Summary" section in `roadmap.md` is not a weakness — it is evidence that the
 system is understood and its boundaries are known.
 
 Specifically:
-- Chaos Scenario A recovers in ~17 of 20 runs. Failures are attributed to a
-  Gloo race in containers. Scenario B is recorded at 10/10 via `workflow_dispatch`
+- Chaos Scenario A: results and their limits are in [status.md](status.md#chaos-scenario-a). Scenario B is recorded at 10/10 via `workflow_dispatch`
   only, not on push CI.
 - Pipeline parallelism `run_1f1b_distributed` was explicitly deferred from v0.2
   to v0.3 and delivered in v0.3 with full dist.send/recv and mp.spawn verification.
@@ -154,6 +153,6 @@ These principles are instantiated in the codebase today:
 | Correct collective per pattern | `all_reduce` in `RowParallelLinear`; structural test enforces it |
 | Consistent TP sharding | Both `w_gate` and `w_up` are `ColumnParallelLinear` in `_SwiGLUExpert` |
 | Real collective tests | `test_column_row_parallel_2rank_numerically_correct` (mp.spawn, Gloo) |
-| Honest documentation | `roadmap.md §Honest Status Summary`; Scenario A recorded as ~17 of 20 runs |
+| Honest documentation | `roadmap.md §Honest Status Summary`; Scenario A results and limits in [status.md](status.md#chaos-scenario-a) |
 | Observability first | `routing.expert_load_imbalance`, `router_z_loss`, `collective.expert_compute_ms`, `collective.comm_compute_overlap_ratio` in every StepRecord; WandB sink active when `WANDB_API_KEY` set |
 | Link, don't duplicate | Test names cited in `docs/testing.md`; function names in `SYSTEM_DESIGN.md` |

@@ -89,10 +89,10 @@ F16 fix.
 
 ```bash
 # Scenario B: storage stall (10s I/O delay). Recorded 10/10 in RESULTS.md.
-# The Chaos CI job is workflow_dispatch only and did not run on the latest push.
+# The Chaos CI job is workflow_dispatch only; its runs are listed in docs/status.md.
 make chaos-b
 
-# Scenario A: node kill + recovery — recorded ~17/20 (failures attributed to a Gloo race in containers)
+# Scenario A: node kill + recovery; results and limits: docs/status.md#chaos-scenario-a
 make chaos-a
 ```
 
@@ -207,7 +207,7 @@ codebase and is present in the original repo's CI. It does not reflect a bug
 in the refactored code.
 
 Status: **non-blocking**. Marked `xfail(strict=False)` with the mechanism
-documented inline; it is the 1 xfailed in the Tier-0 summary, not one of the 417 passed, when counting
+documented inline; it is the 1 xfailed in the Tier-0 summary, not one of the 427 passed, when counting
 stable tests. Tracked as a known issue.
 
 ### Multi-process tests (`2rank`, `multiprocess`, `distributed_invariants`)
@@ -220,10 +220,7 @@ Fix: `export GLOO_SOCKET_IFNAME=lo` before running.
 
 ### Chaos Scenario A
 
-The recorded result is ~17 of 20 runs resuming. Failures are attributed to a
-Gloo `connectFullMesh` socket race when restarting a rank after SIGKILL in
-containers. This job is `workflow_dispatch` only and does not run on push CI.
-A switch of the chaos harness to NCCL is planned for v0.4.
+Scenario A results and their limits are in [status.md](status.md#chaos-scenario-a). This job is `workflow_dispatch` only and does not run on push CI.
 
 ---
 

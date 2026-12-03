@@ -2,15 +2,15 @@
   "_comment": "Single source for the test counts and the evidence matrix. Edit this file, then run: python docs/figures/make_figures.py. CI fails if the generated files are out of date.",
   "as_of": "2026-12-03",
   "counts": {
-    "commit": "ee1ac90",
-    "ci_run": "46803597846",
+    "commit": "b2f8f78",
+    "ci_run": "47053707361",
     "environment": "GitHub ubuntu-22.04, Python 3.11, torch 2.14.1+cpu, Gloo",
-    "collected": 711,
-    "test_files": 28,
+    "collected": 753,
+    "test_files": 29,
     "jobs": [
-      {"job": "test-cpu (Tier-0)", "selection": "cpu-marked, single process", "result": "417 passed, 3 skipped, 18 deselected, 1 xfailed"},
+      {"job": "test-cpu (Tier-0)", "selection": "cpu-marked, single process", "result": "427 passed, 3 skipped, 18 deselected, 1 xfailed"},
       {"job": "test-multiprocess", "selection": "the 18 Tier-0 deselects", "result": "18 passed"},
-      {"job": "test-differential", "selection": "4 differential files", "result": "266 passed"},
+      {"job": "test-differential", "selection": "4 differential files", "result": "298 passed"},
       {"job": "test-config", "selection": "test_config.py (also in Tier-0)", "result": "38 passed"},
       {"job": "benchmark", "selection": "CPU sweep + conservation", "result": "15 entries, violations=0/100"}
     ]

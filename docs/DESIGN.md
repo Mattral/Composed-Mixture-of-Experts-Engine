@@ -262,10 +262,8 @@ and exercises real collectives. The routing quality tests cover 5 different
 random seeds. The elastic tests exercise real file I/O, not mocks.
 
 **Chaos test status.**
-Scenario A (node kill) recovers in ~17 of 20 runs. Failures are attributed to
-a Gloo `connectFullMesh` race on socket re-binding after SIGKILL in containers.
-The recorded mitigation is exponential-backoff retry in `_safe_all_reduce` and
-`_safe_pg_reinit`. A switch to NCCL is planned for v0.4. Scenario B is recorded
+Scenario A (node kill): results and their limits are in
+[status.md](status.md#chaos-scenario-a). Scenario B is recorded
 at 10/10. The Chaos job is `workflow_dispatch` only and does not run on push CI.
 
 ---

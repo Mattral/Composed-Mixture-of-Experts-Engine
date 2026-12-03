@@ -302,7 +302,7 @@ GLOO_SOCKET_IFNAME=lo pytest tests/test_chaos.py -v -k "baseline"
 # Scenario B — storage stall (10s injected I/O latency). Recorded 10/10. workflow_dispatch only, not push CI.
 GLOO_SOCKET_IFNAME=lo pytest tests/test_chaos.py -v -k "scenario_b"
 
-# Scenario A — node kill + recovery (recorded ~17/20; failures attributed to a Gloo race in containers). Not a push CI job.
+# Scenario A — node kill + recovery; results and limits: docs/status.md#chaos-scenario-a. Not a push CI job.
 CHAOS_FAULT_TOLERANT=1 GLOO_SOCKET_IFNAME=lo \
   pytest tests/test_chaos.py -v -k "scenario_a"
 
