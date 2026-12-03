@@ -24,9 +24,15 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "gpu_runs" / "results"
 
-# Prices from modal.com/pricing, read 2026-12-01 (USD per second).
-PRICE_DATE = "2026-12-01"
-GPU_PER_S = {"T4": 0.000164, "A100-80GB": 0.000694, "H100": 0.001097}
+# Prices from `modal billing rates`, read 2026-12-03 (USD per second; the
+# 2026-12-01 figures were T4 0.000164, A100-80GB 0.000694, H100 0.001097).
+PRICE_DATE = "2026-12-03"
+GPU_PER_S = {
+    "T4": 0.54 / 3600,
+    "L4": 0.74 / 3600,
+    "A100-80GB": 2.69 / 3600,
+    "H100": 4.29 / 3600,
+}
 CPU_CORE_PER_S = 0.0000131
 MEM_GIB_PER_S = 0.00000222
 
@@ -95,8 +101,10 @@ STAGES = {
     # --maxfail). Hard cap 640 s ($0.95).
     "t4x8_ep8": ("T4:8", "T4", 8, 8.0, 32, 640, 200),
     # 4x H100: the 4-rank cases that did not run at fcd9582, one retry per
-    # store-connect timeout. Hard cap 860 s ($3.93).
-    "h100x4_rerun": ("H100:4", "H100", 4, 8.0, 32, 860, 560),
+    # store-connect timeout. Hard cap 800 s ($3.95 at the 2026-12-03 rate).
+    "h100x4_rerun": ("H100:4", "H100", 4, 8.0, 32, 800, 560),
+    # The ep=8 sweep on 8x L4, if 8x T4 cannot be scheduled. Hard cap 640 s.
+    "l4x8_ep8": ("L4:8", "L4", 8, 8.0, 32, 640, 200),
     # Kernel tests only; the 75 s timeout plus start-up keeps one run near $0.098.
     "h100_kernels": ("H100", "H100", 1, 2.0, 16, 75, 45),
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
@@ -366,7 +374,7 @@ def _run_stage(stage: str) -> dict:
             "8 cores, 32 GiB requested, as t4x4_chaos at f0eb056; both values are the "
             "requested function resources (STAGES), not measured inside the container"
         )
-    elif stage == "t4x8_ep8":
+    elif stage in ("t4x8_ep8", "l4x8_ep8"):
         # Every case runs and is recorded; -v -v prints one line per test so
         # the tail keeps each result even if the step is cut off.
         args = ["-k", "ep8", "--timeout=150", "-v", "-v", "-o", "junit_logging=system-err"]
@@ -387,7 +395,7 @@ def _run_stage(stage: str) -> dict:
             "MOE_TEST_STORE_EVENTS": events,
         }
         args = ["--timeout=300", "-v", "-v", "-o", "junit_logging=system-err"]
-        steps.append(_pytest([*DIFFERENTIAL, *deselect, *args], env, timeout=780))
+        steps.append(_pytest([*DIFFERENTIAL, *deselect, *args], env, timeout=720))
         ev = Path(events)
         steps[-1]["store_events"] = (
             [json.loads(ln) for ln in ev.read_text().splitlines() if ln.strip()]
@@ -501,6 +509,11 @@ def t4x4_chaos() -> dict:
     return _run_stage("t4x4_chaos")
 
 
+@app.function(**_opts("l4x8_ep8"))
+def l4x8_ep8() -> dict:
+    return _run_stage("l4x8_ep8")
+
+
 @app.function(**_opts("t4x4_chaos2"))
 def t4x4_chaos2() -> dict:
     return _run_stage("t4x4_chaos2")
@@ -540,6 +553,7 @@ FUNCTIONS = {
     "t4x4_chaos": t4x4_chaos,
     "t4x8_ep8": t4x8_ep8,
     "t4x4_chaos2": t4x4_chaos2,
+    "l4x8_ep8": l4x8_ep8,
     "h100x4_rerun": h100x4_rerun,
 }
 
