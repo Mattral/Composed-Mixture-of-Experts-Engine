@@ -11,6 +11,10 @@ Line 637 is pytest's own summary. Lines 640-650 are the check script, which coun
 PASSED in the output; the project's pytest settings include -q, so that word never appears.
 Lines 664-665 are the check's output: 0 counted, and the job still printed PASS.
 
+Status of the check: fixed in 0bfb3a0 ("ci: count Chaos B passes from the JUnit XML"). The step
+"Assert 10/10 pass rate" in .github/workflows/ci.yml (line 473 at the time of writing) now reads
+/tmp/chaos_b_junit.xml and fails unless there are exactly 10 test cases and none failed, errored or was skipped.
+
  637  2026-12-02T03:11:07.0748046Z ================ 10 passed, 20 deselected in 167.66s (0:02:47) =================
  640  2026-12-02T03:11:07.7225782Z import re, sys
  641  2026-12-02T03:11:07.7226081Z text = open('/tmp/chaos_b_output.txt').read()
