@@ -119,6 +119,15 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
 
     scenario = os.environ.get("CHAOS_SCENARIO", "A").upper()
+    # CHAOS_BACKEND=nccl runs the same scenario on one GPU per local rank.
+    backend = os.environ.get("CHAOS_BACKEND", "gloo")
+    if backend not in ("gloo", "nccl"):
+        raise ValueError(f"CHAOS_BACKEND must be gloo or nccl, got {backend!r}")
+    if backend == "nccl":
+        device = torch.device("cuda", local_rank)
+        torch.cuda.set_device(device)
+    else:
+        device = torch.device("cpu")
     total_steps = int(os.environ.get("CHAOS_TOTAL_STEPS", "10"))
     tokens_per_step = int(os.environ.get("CHAOS_TOKENS_PER_STEP", "8"))
     kill_step = int(os.environ.get("CHAOS_KILL_STEP", "3"))
@@ -160,6 +169,8 @@ def main() -> int:
         event="boot",
         local_rank=local_rank,
         scenario=scenario,
+        backend=backend,
+        device=str(device),
         pid=os.getpid(),
         torch_version=torch.__version__,
         master_addr=os.environ.get("MASTER_ADDR"),
@@ -205,11 +216,18 @@ def main() -> int:
             # Use env:// for compatibility with torchrun/elastic which
             # supplies rank/WORLD_SIZE via environment variables.
             dist.init_process_group(
-                backend="gloo",
+                backend=backend,
                 init_method=init_method,
                 timeout=timeout,
             )
-            emit(event="pg_ready", attempt=attempt)
+            # The backend the process group actually uses, and this rank's
+            # device; the test checks them against CHAOS_BACKEND.
+            emit(
+                event="pg_ready",
+                attempt=attempt,
+                backend=str(dist.get_backend()),
+                device=str(device),
+            )
             break
         except Exception as e:
             base = min(10.0, 0.5 * attempt)
@@ -228,7 +246,7 @@ def main() -> int:
             time.sleep(wait_s)
 
     # ----- model + optimizer + checkpointer ----------------------------
-    model = _build_model()
+    model = _build_model().to(device)
     optim = torch.optim.SGD(model.parameters(), lr=1e-2)
 
     ckpt_dir = work / "ckpts"
@@ -310,8 +328,8 @@ def main() -> int:
         # Deterministic per-(step,rank) input so identical recovery yields
         # identical post-step weights — required for the checksum invariant.
         gen = torch.Generator().manual_seed(1000 * step + rank)
-        x = torch.randn(tokens_per_step, 8, generator=gen)
-        y = torch.randn(tokens_per_step, 8, generator=gen)
+        x = torch.randn(tokens_per_step, 8, generator=gen).to(device)
+        y = torch.randn(tokens_per_step, 8, generator=gen).to(device)
 
         optim.zero_grad(set_to_none=True)
         out = model(x)
@@ -329,6 +347,7 @@ def main() -> int:
                     emit_fn=emit,
                     init_method=init_method,
                     timeout=timeout,
+                    backend=backend,
                 )
                 p.grad.div_(world)
 
@@ -417,6 +436,7 @@ def _safe_all_reduce(
     emit_fn=None,
     init_method: str = "env://",
     timeout: timedelta = timedelta(seconds=90),
+    backend: str = "gloo",
 ) -> None:
     """Attempt an all_reduce with retries; on repeated failure try to
     re-init the process group (best-effort). Only used when
@@ -449,7 +469,7 @@ def _safe_all_reduce(
                 time.sleep(backoff + random.uniform(0.0, 0.2))
                 # re-init with same parameters as above
                 dist.init_process_group(
-                    backend="gloo",
+                    backend=backend,
                     init_method=init_method,
                     timeout=timeout,
                 )

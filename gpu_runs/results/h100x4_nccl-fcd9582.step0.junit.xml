@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="24" tests="46" time="397.177" timestamp="2026-12-03T04:37:17.786494+00:00" hostname="modal"><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-bal-nodrop]" time="0.080"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-imbal-nodrop]" time="0.002"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E8-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E5-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k1-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-bal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-bal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-imbal-nodrop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E10-k2-imbal-drop]" time="0.001"><skipped type="pytest.skip" message="world size 2 below MOE_TEST_MIN_WORLD">tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD</skipped><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-bal-nodrop]" time="11.230"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=15 port=17075 start t=3.13s cpus=24 affinity=24
+[harness-store] rank=3 pid=18 port=17075 start t=3.14s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=17075 start t=3.14s cpus=24 affinity=24
+[harness-store] rank=2 pid=17 port=17075 start t=3.14s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=17075 store_connected t=4.44s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=17075 pg_ready t=4.45s cpus=24 affinity=24
+[harness-store] rank=2 pid=17 port=17075 store_connected t=4.53s cpus=24 affinity=24
+[harness-store] rank=2 pid=17 port=17075 pg_ready t=4.54s cpus=24 affinity=24
+[harness-store] rank=3 pid=18 port=17075 store_connected t=4.57s cpus=24 affinity=24
+[harness-store] rank=3 pid=18 port=17075 pg_ready t=4.57s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=17075 store_connected t=4.58s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=17075 pg_ready t=4.59s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-bal-drop]" time="10.404"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=114 port=27800 start t=2.88s cpus=24 affinity=24
+[harness-store] rank=2 pid=115 port=27800 start t=2.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=113 port=27800 start t=2.88s cpus=24 affinity=24[harness-store] rank=3 pid=116 port=27800 start t=2.88s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=113 port=27800 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=114 port=27800 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=0 pid=113 port=27800 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=114 port=27800 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=2 pid=115 port=27800 store_connected t=4.40s cpus=24 affinity=24
+[harness-store] rank=2 pid=115 port=27800 pg_ready t=4.41s cpus=24 affinity=24
+[harness-store] rank=3 pid=116 port=27800 store_connected t=4.73s cpus=24 affinity=24
+[harness-store] rank=3 pid=116 port=27800 pg_ready t=4.73s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-imbal-nodrop]" time="10.314"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=213 port=38320 start t=2.79s cpus=24 affinity=24
+[harness-store] rank=1 pid=212 port=38320 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=0 pid=211 port=38320 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=3 pid=214 port=38320 start t=2.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=211 port=38320 store_connected t=3.97s cpus=24 affinity=24
+[harness-store] rank=0 pid=211 port=38320 pg_ready t=3.98s cpus=24 affinity=24
+[harness-store] rank=2 pid=213 port=38320 store_connected t=4.49s cpus=24 affinity=24
+[harness-store] rank=2 pid=213 port=38320 pg_ready t=4.50s cpus=24 affinity=24
+[harness-store] rank=3 pid=214 port=38320 store_connected t=4.51s cpus=24 affinity=24
+[harness-store] rank=3 pid=214 port=38320 pg_ready t=4.52s cpus=24 affinity=24
+[harness-store] rank=1 pid=212 port=38320 store_connected t=4.70s cpus=24 affinity=24
+[harness-store] rank=1 pid=212 port=38320 pg_ready t=4.71s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k1-imbal-drop]" time="9.975"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=312 port=31396 start t=2.91s cpus=24 affinity=24
+[harness-store] rank=1 pid=310 port=31396 start t=2.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=309 port=31396 start t=2.95s cpus=24 affinity=24
+[harness-store] rank=2 pid=311 port=31396 start t=2.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=309 port=31396 store_connected t=4.15s cpus=24 affinity=24
+[harness-store] rank=0 pid=309 port=31396 pg_ready t=4.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=310 port=31396 store_connected t=4.16s cpus=24 affinity=24
+[harness-store] rank=2 pid=311 port=31396 store_connected t=4.16s cpus=24 affinity=24
+[harness-store] rank=1 pid=310 port=31396 pg_ready t=4.17s cpus=24 affinity=24
+[harness-store] rank=2 pid=311 port=31396 pg_ready t=4.17s cpus=24 affinity=24
+[harness-store] rank=3 pid=312 port=31396 store_connected t=4.51s cpus=24 affinity=24
+[harness-store] rank=3 pid=312 port=31396 pg_ready t=4.51s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-bal-nodrop]" time="9.524"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=408 port=39239 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=3 pid=410 port=39239 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=2 pid=409 port=39239 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=407 port=39239 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=407 port=39239 store_connected t=3.87s cpus=24 affinity=24
+[harness-store] rank=1 pid=408 port=39239 store_connected t=3.87s cpus=24 affinity=24
+[harness-store] rank=2 pid=409 port=39239 store_connected t=3.87s cpus=24 affinity=24
+[harness-store] rank=3 pid=410 port=39239 store_connected t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=407 port=39239 pg_ready t=3.88s cpus=24 affinity=24
+[harness-store] rank=1 pid=408 port=39239 pg_ready t=3.88s cpus=24 affinity=24
+[harness-store] rank=2 pid=409 port=39239 pg_ready t=3.88s cpus=24 affinity=24
+[harness-store] rank=3 pid=410 port=39239 pg_ready t=3.89s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-bal-drop]" time="10.878"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=505 port=59582 start t=3.23s cpus=24 affinity=24
+[harness-store] rank=2 pid=507 port=59582 start t=3.23s cpus=24 affinity=24
+[harness-store] rank=1 pid=506 port=59582 start t=3.23s cpus=24 affinity=24
+[harness-store] rank=3 pid=508 port=59582 start t=3.23s cpus=24 affinity=24
+[harness-store] rank=0 pid=505 port=59582 store_connected t=4.41s cpus=24 affinity=24
+[harness-store] rank=0 pid=505 port=59582 pg_ready t=4.41s cpus=24 affinity=24
+[harness-store] rank=2 pid=507 port=59582 store_connected t=4.65s cpus=24 affinity=24
+[harness-store] rank=2 pid=507 port=59582 pg_ready t=4.65s cpus=24 affinity=24
+[harness-store] rank=1 pid=506 port=59582 store_connected t=5.06s cpus=24 affinity=24
+[harness-store] rank=3 pid=508 port=59582 store_connected t=5.07s cpus=24 affinity=24
+[harness-store] rank=1 pid=506 port=59582 pg_ready t=5.07s cpus=24 affinity=24
+[harness-store] rank=3 pid=508 port=59582 pg_ready t=5.07s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-imbal-nodrop]" time="11.116"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=604 port=25107 start t=3.30s cpus=24 affinity=24
+[harness-store] rank=2 pid=605 port=25107 start t=3.31s cpus=24 affinity=24
+[harness-store] rank=3 pid=606 port=25107 start t=3.31s cpus=24 affinity=24
+[harness-store] rank=0 pid=603 port=25107 start t=3.31s cpus=24 affinity=24
+[harness-store] rank=3 pid=606 port=25107 store_connected t=4.70s cpus=24 affinity=24
+[harness-store] rank=0 pid=603 port=25107 store_connected t=4.70s cpus=24 affinity=24
+[harness-store] rank=3 pid=606 port=25107 pg_ready t=4.71s cpus=24 affinity=24
+[harness-store] rank=0 pid=603 port=25107 pg_ready t=4.71s cpus=24 affinity=24
+[harness-store] rank=1 pid=604 port=25107 store_connected t=5.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=604 port=25107 pg_ready t=5.11s cpus=24 affinity=24
+[harness-store] rank=2 pid=605 port=25107 store_connected t=5.17s cpus=24 affinity=24
+[harness-store] rank=2 pid=605 port=25107 pg_ready t=5.18s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-imbal-drop]" time="9.689"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=703 port=38575 start t=2.83s cpus=24 affinity=24
+[harness-store] rank=0 pid=701 port=38575 start t=2.85s cpus=24 affinity=24
+[harness-store] rank=1 pid=702 port=38575 start t=2.86s cpus=24 affinity=24
+[harness-store] rank=3 pid=704 port=38575 start t=2.86s cpus=24 affinity=24
+[harness-store] rank=0 pid=701 port=38575 store_connected t=4.05s cpus=24 affinity=24
+[harness-store] rank=0 pid=701 port=38575 pg_ready t=4.05s cpus=24 affinity=24
+[harness-store] rank=1 pid=702 port=38575 store_connected t=4.06s cpus=24 affinity=24
+[harness-store] rank=3 pid=704 port=38575 store_connected t=4.06s cpus=24 affinity=24
+[harness-store] rank=1 pid=702 port=38575 pg_ready t=4.06s cpus=24 affinity=24
+[harness-store] rank=3 pid=704 port=38575 pg_ready t=4.07s cpus=24 affinity=24
+[harness-store] rank=2 pid=703 port=38575 store_connected t=4.23s cpus=24 affinity=24
+[harness-store] rank=2 pid=703 port=38575 pg_ready t=4.23s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-bal-nodrop]" time="10.094"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=799 port=32956 start t=2.79s cpus=24 affinity=24
+[harness-store] rank=3 pid=802 port=32956 start t=2.79s cpus=24 affinity=24
+[harness-store] rank=1 pid=800 port=32956 start t=2.79s cpus=24 affinity=24
+[harness-store] rank=2 pid=801 port=32956 start t=2.79s cpus=24 affinity=24
+[harness-store] rank=0 pid=799 port=32956 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=3 pid=802 port=32956 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=800 port=32956 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=0 pid=799 port=32956 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=3 pid=802 port=32956 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=800 port=32956 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=2 pid=801 port=32956 store_connected t=4.46s cpus=24 affinity=24
+[harness-store] rank=2 pid=801 port=32956 pg_ready t=4.47s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-bal-drop]" time="12.484"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=899 port=16950 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=3 pid=900 port=16950 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=1 pid=898 port=16950 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=0 pid=897 port=16950 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=0 pid=897 port=16950 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=1 pid=898 port=16950 store_connected t=4.09s cpus=24 affinity=24
+[harness-store] rank=0 pid=897 port=16950 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=898 port=16950 pg_ready t=4.10s cpus=24 affinity=24
+[harness-store] rank=2 pid=899 port=16950 store_connected t=4.10s cpus=24 affinity=24
+[harness-store] rank=2 pid=899 port=16950 pg_ready t=4.11s cpus=24 affinity=24
+[harness-store] rank=3 pid=900 port=16950 store_connected t=4.77s cpus=24 affinity=24
+[harness-store] rank=3 pid=900 port=16950 pg_ready t=4.78s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop]" time="9.731"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=995 port=64003 start t=2.89s cpus=24 affinity=24
+[harness-store] rank=1 pid=996 port=64003 start t=2.90s cpus=24 affinity=24
+[harness-store] rank=2 pid=997 port=64003 start t=2.90s cpus=24 affinity=24
+[harness-store] rank=3 pid=998 port=64003 start t=2.91s cpus=24 affinity=24
+[harness-store] rank=0 pid=995 port=64003 store_connected t=4.11s cpus=24 affinity=24
+[harness-store] rank=0 pid=995 port=64003 pg_ready t=4.11s cpus=24 affinity=24
+[harness-store] rank=1 pid=996 port=64003 store_connected t=4.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=996 port=64003 pg_ready t=4.23s cpus=24 affinity=24
+[harness-store] rank=3 pid=998 port=64003 store_connected t=4.29s cpus=24 affinity=24
+[harness-store] rank=2 pid=997 port=64003 store_connected t=4.29s cpus=24 affinity=24
+[harness-store] rank=3 pid=998 port=64003 pg_ready t=4.30s cpus=24 affinity=24
+[harness-store] rank=2 pid=997 port=64003 pg_ready t=4.30s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop]" time="9.794"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1093 port=20373 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=2 pid=1095 port=20373 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=1094 port=20373 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=3 pid=1096 port=20373 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=1093 port=20373 store_connected t=3.89s cpus=24 affinity=24
+[harness-store] rank=2 pid=1095 port=20373 store_connected t=3.90s cpus=24 affinity=24
+[harness-store] rank=0 pid=1093 port=20373 pg_ready t=3.90s cpus=24 affinity=24
+[harness-store] rank=2 pid=1095 port=20373 pg_ready t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=1094 port=20373 store_connected t=3.90s cpus=24 affinity=24
+[harness-store] rank=3 pid=1096 port=20373 store_connected t=3.90s cpus=24 affinity=24
+[harness-store] rank=1 pid=1094 port=20373 pg_ready t=3.91s cpus=24 affinity=24
+[harness-store] rank=3 pid=1096 port=20373 pg_ready t=3.91s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-bal-nodrop]" time="10.059"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1192 port=32569 start t=2.84s cpus=24 affinity=24
+[harness-store] rank=3 pid=1194 port=32569 start t=2.84s cpus=24 affinity=24
+[harness-store] rank=0 pid=1191 port=32569 start t=2.84s cpus=24 affinity=24
+[harness-store] rank=2 pid=1193 port=32569 start t=2.84s cpus=24 affinity=24
+[harness-store] rank=0 pid=1191 port=32569 store_connected t=3.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=1191 port=32569 pg_ready t=3.95s cpus=24 affinity=24
+[harness-store] rank=3 pid=1194 port=32569 store_connected t=3.99s cpus=24 affinity=24
+[harness-store] rank=3 pid=1194 port=32569 pg_ready t=4.00s cpus=24 affinity=24
+[harness-store] rank=1 pid=1192 port=32569 store_connected t=4.02s cpus=24 affinity=24
+[harness-store] rank=1 pid=1192 port=32569 pg_ready t=4.02s cpus=24 affinity=24
+[harness-store] rank=2 pid=1193 port=32569 store_connected t=4.68s cpus=24 affinity=24
+[harness-store] rank=2 pid=1193 port=32569 pg_ready t=4.69s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-bal-drop]" time="9.886"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1292 port=28693 start t=3.23s cpus=24 affinity=24[harness-store] rank=2 pid=1291 port=28693 start t=3.23s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=1289 port=28693 start t=3.23s cpus=24 affinity=24[harness-store] rank=1 pid=1290 port=28693 start t=3.23s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=1289 port=28693 store_connected t=4.41s cpus=24 affinity=24
+[harness-store] rank=2 pid=1291 port=28693 store_connected t=4.42s cpus=24 affinity=24
+[harness-store] rank=1 pid=1290 port=28693 store_connected t=4.42s cpus=24 affinity=24
+[harness-store] rank=3 pid=1292 port=28693 store_connected t=4.42s cpus=24 affinity=24
+[harness-store] rank=0 pid=1289 port=28693 pg_ready t=4.42s cpus=24 affinity=24
+[harness-store] rank=2 pid=1291 port=28693 pg_ready t=4.42s cpus=24 affinity=24
+[harness-store] rank=1 pid=1290 port=28693 pg_ready t=4.42s cpus=24 affinity=24
+[harness-store] rank=3 pid=1292 port=28693 pg_ready t=4.43s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-imbal-nodrop]" time="9.957"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1387 port=32411 start t=2.66s cpus=24 affinity=24
+[harness-store] rank=1 pid=1388 port=32411 start t=2.66s cpus=24 affinity=24
+[harness-store] rank=2 pid=1389 port=32411 start t=2.66s cpus=24 affinity=24[harness-store] rank=3 pid=1390 port=32411 start t=2.66s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=1387 port=32411 store_connected t=3.93s cpus=24 affinity=24
+[harness-store] rank=0 pid=1387 port=32411 pg_ready t=3.94s cpus=24 affinity=24
+[harness-store] rank=3 pid=1390 port=32411 store_connected t=4.22s cpus=24 affinity=24
+[harness-store] rank=3 pid=1390 port=32411 pg_ready t=4.22s cpus=24 affinity=24
+[harness-store] rank=1 pid=1388 port=32411 store_connected t=4.58s cpus=24 affinity=24
+[harness-store] rank=1 pid=1388 port=32411 pg_ready t=4.59s cpus=24 affinity=24
+[harness-store] rank=2 pid=1389 port=32411 store_connected t=4.64s cpus=24 affinity=24
+[harness-store] rank=2 pid=1389 port=32411 pg_ready t=4.65s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k2-imbal-drop]" time="10.273"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=1487 port=56168 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=1 pid=1486 port=56168 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=0 pid=1485 port=56168 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=3 pid=1488 port=56168 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=0 pid=1485 port=56168 store_connected t=4.02s cpus=24 affinity=24
+[harness-store] rank=3 pid=1488 port=56168 store_connected t=4.02s cpus=24 affinity=24
+[harness-store] rank=0 pid=1485 port=56168 pg_ready t=4.03s cpus=24 affinity=24
+[harness-store] rank=3 pid=1488 port=56168 pg_ready t=4.03s cpus=24 affinity=24
+[harness-store] rank=2 pid=1487 port=56168 store_connected t=4.28s cpus=24 affinity=24
+[harness-store] rank=2 pid=1487 port=56168 pg_ready t=4.29s cpus=24 affinity=24
+[harness-store] rank=1 pid=1486 port=56168 store_connected t=4.43s cpus=24 affinity=24
+[harness-store] rank=1 pid=1486 port=56168 pg_ready t=4.44s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-bal-nodrop]" time="10.025"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1586 port=25855 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=1583 port=25855 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=1584 port=25855 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=2 pid=1585 port=25855 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=1583 port=25855 store_connected t=3.94s cpus=24 affinity=24
+[harness-store] rank=3 pid=1586 port=25855 store_connected t=3.95s cpus=24 affinity=24
+[harness-store] rank=0 pid=1583 port=25855 pg_ready t=3.95s cpus=24 affinity=24
+[harness-store] rank=3 pid=1586 port=25855 pg_ready t=3.95s cpus=24 affinity=24
+[harness-store] rank=2 pid=1585 port=25855 store_connected t=4.30s cpus=24 affinity=24
+[harness-store] rank=2 pid=1585 port=25855 pg_ready t=4.31s cpus=24 affinity=24
+[harness-store] rank=1 pid=1584 port=25855 store_connected t=4.62s cpus=24 affinity=24
+[harness-store] rank=1 pid=1584 port=25855 pg_ready t=4.62s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-bal-drop]" time="10.234"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=1681 port=24337 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=3 pid=1684 port=24337 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=1 pid=1682 port=24337 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=2 pid=1683 port=24337 start t=2.82s cpus=24 affinity=24
+[harness-store] rank=2 pid=1683 port=24337 store_connected t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=1681 port=24337 store_connected t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=1681 port=24337 pg_ready t=3.88s cpus=24 affinity=24
+[harness-store] rank=2 pid=1683 port=24337 pg_ready t=3.88s cpus=24 affinity=24
+[harness-store] rank=3 pid=1684 port=24337 store_connected t=4.18s cpus=24 affinity=24
+[harness-store] rank=3 pid=1684 port=24337 pg_ready t=4.19s cpus=24 affinity=24
+[harness-store] rank=1 pid=1682 port=24337 store_connected t=4.56s cpus=24 affinity=24
+[harness-store] rank=1 pid=1682 port=24337 pg_ready t=4.57s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-imbal-nodrop]" time="9.870"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=1780 port=42892 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=2 pid=1781 port=42892 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=0 pid=1779 port=42892 start t=2.80s cpus=24 affinity=24
+[harness-store] rank=3 pid=1782 port=42892 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=0 pid=1779 port=42892 store_connected t=3.92s cpus=24 affinity=24
+[harness-store] rank=0 pid=1779 port=42892 pg_ready t=3.92s cpus=24 affinity=24
+[harness-store] rank=2 pid=1781 port=42892 store_connected t=4.22s cpus=24 affinity=24
+[harness-store] rank=2 pid=1781 port=42892 pg_ready t=4.23s cpus=24 affinity=24
+[harness-store] rank=1 pid=1780 port=42892 store_connected t=4.55s cpus=24 affinity=24
+[harness-store] rank=1 pid=1780 port=42892 pg_ready t=4.56s cpus=24 affinity=24
+[harness-store] rank=3 pid=1782 port=42892 store_connected t=4.63s cpus=24 affinity=24
+[harness-store] rank=3 pid=1782 port=42892 pg_ready t=4.63s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k1-imbal-drop]" time="9.832"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=1880 port=46668 start t=2.77s cpus=24 affinity=24
+[harness-store] rank=0 pid=1877 port=46668 start t=2.77s cpus=24 affinity=24
+[harness-store] rank=2 pid=1879 port=46668 start t=2.77s cpus=24 affinity=24
+[harness-store] rank=1 pid=1878 port=46668 start t=2.77s cpus=24 affinity=24
+[harness-store] rank=3 pid=1880 port=46668 store_connected t=3.87s cpus=24 affinity=24
+[harness-store] rank=0 pid=1877 port=46668 store_connected t=3.87s cpus=24 affinity=24
+[harness-store] rank=3 pid=1880 port=46668 pg_ready t=3.88s cpus=24 affinity=24
+[harness-store] rank=0 pid=1877 port=46668 pg_ready t=3.88s cpus=24 affinity=24
+[harness-store] rank=2 pid=1879 port=46668 store_connected t=3.89s cpus=24 affinity=24
+[harness-store] rank=2 pid=1879 port=46668 pg_ready t=3.89s cpus=24 affinity=24
+[harness-store] rank=1 pid=1878 port=46668 store_connected t=4.42s cpus=24 affinity=24
+[harness-store] rank=1 pid=1878 port=46668 pg_ready t=4.43s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-bal-nodrop]" time="9.813"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=1977 port=44990 start t=2.68s cpus=24 affinity=24
+[harness-store] rank=3 pid=1978 port=44990 start t=2.68s cpus=24 affinity=24
+[harness-store] rank=0 pid=1975 port=44990 start t=2.69s cpus=24 affinity=24
+[harness-store] rank=1 pid=1976 port=44990 start t=2.69s cpus=24 affinity=24
+[harness-store] rank=0 pid=1975 port=44990 store_connected t=3.79s cpus=24 affinity=24
+[harness-store] rank=0 pid=1975 port=44990 pg_ready t=3.79s cpus=24 affinity=24
+[harness-store] rank=3 pid=1978 port=44990 store_connected t=3.79s cpus=24 affinity=24
+[harness-store] rank=1 pid=1976 port=44990 store_connected t=3.80s cpus=24 affinity=24
+[harness-store] rank=3 pid=1978 port=44990 pg_ready t=3.80s cpus=24 affinity=24
+[harness-store] rank=2 pid=1977 port=44990 store_connected t=3.80s cpus=24 affinity=24
+[harness-store] rank=1 pid=1976 port=44990 pg_ready t=3.81s cpus=24 affinity=24
+[harness-store] rank=2 pid=1977 port=44990 pg_ready t=3.81s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E10-k2-bal-drop]" time="180.305"><failure message="Failed: Timeout (&gt;150.0s) from pytest-timeout.">tests/test_differential.py:368: in test_ep_forward_matches_dense
+    _assert_kind(_ep_result(cid), "fwd")
+                 ^^^^^^^^^^^^^^^
+tests/test_differential.py:340: in _ep_result
+    return run_multiprocess(_ep_worker, ws, cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_differential.py:396: in run_multiprocess
+    res = q.get(timeout=min(remaining, 5.0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/queues.py:113: in get
+    if not self._poll(timeout):
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:257: in poll
+    return self._poll(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:440: in _poll
+    r = wait([self], timeout)
+        ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/multiprocessing/connection.py:1136: in wait
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/selectors.py:415: in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Timeout (&gt;150.0s) from pytest-timeout.</failure><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=2 pid=2075 port=16692 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=3 pid=2076 port=16692 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=1 pid=2074 port=16692 start t=2.81s cpus=24 affinity=24
+[harness-store] rank=0 pid=2073 port=16692 start t=2.81s cpus=24 affinity=24
+[E1203 04:42:48.545024018 socket.cpp:1028] [c10d] The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).
+[W1203 04:42:48.546539044 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:16692 - retrying (try=0, timeout=120000ms, delay=88459ms): The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x9d (0x2ab128b5b60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x72 (0x2ab128b5c5e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x72 (0x2ab128b5caa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: &lt;unknown function&gt; + 0x15ea028 (0x2ab1d2fb5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: &lt;unknown function&gt; + 0x69d9b5d (0x2ab1d83a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: &lt;unknown function&gt; + 0x69d9d9f (0x2ab1d83a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: &lt;unknown function&gt; + 0x69da28b (0x2ab1d83a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: &lt;unknown function&gt; + 0x69359d3 (0x2ab1d83009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, c10d::TCPStoreOptions const&amp;) + 0x41d (0x2ab1d830975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: &lt;unknown function&gt; + 0xf628c7 (0x2ab1d116c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: &lt;unknown function&gt; + 0xf77f8e (0x2ab1d1181f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: &lt;unknown function&gt; + 0x406542 (0x2ab1d0610542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+&lt;omitting python frames&gt;
+frame #17: &lt;unknown function&gt; + 0x4049fb (0x2ab1d060e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #27: &lt;unknown function&gt; + 0x2724a (0x2ab127b4224a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #28: __libc_start_main + 0x85 (0x2ab127b42305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #29: _start + 0x21 (0x55f297339071 in /usr/local/bin/python)
+
+[E1203 04:42:48.592874936 socket.cpp:1028] [c10d] The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).
+[W1203 04:42:48.593120655 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:16692 - retrying (try=0, timeout=120000ms, delay=86782ms): The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x9d (0x2b9618aaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x72 (0x2b9618ab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x72 (0x2b9618ab0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: &lt;unknown function&gt; + 0x15ea028 (0x2b96c29b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: &lt;unknown function&gt; + 0x69d9b5d (0x2b96c7da4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: &lt;unknown function&gt; + 0x69d9d9f (0x2b96c7da4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: &lt;unknown function&gt; + 0x69da28b (0x2b96c7da528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: &lt;unknown function&gt; + 0x69359d3 (0x2b96c7d009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, c10d::TCPStoreOptions const&amp;) + 0x41d (0x2b96c7d0975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: &lt;unknown function&gt; + 0xf628c7 (0x2b96c0b6c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: &lt;unknown function&gt; + 0xf77f8e (0x2b96c0b81f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: &lt;unknown function&gt; + 0x406542 (0x2b96c0010542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+&lt;omitting python frames&gt;
+frame #17: &lt;unknown function&gt; + 0x4049fb (0x2b96c000e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #27: &lt;unknown function&gt; + 0x2724a (0x2b96175eb24a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #28: __libc_start_main + 0x85 (0x2b96175eb305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #29: _start + 0x21 (0x5637c8f6d071 in /usr/local/bin/python)
+
+[E1203 04:42:53.059557010 socket.cpp:1028] [c10d] The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).
+[W1203 04:42:53.059840468 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:16692 - retrying (try=0, timeout=120000ms, delay=64365ms): The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).
+Exception raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x9d (0x2afecf6af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x72 (0x2afecf6b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) + 0x72 (0x2afecf6b0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: &lt;unknown function&gt; + 0x15ea028 (0x2aff795b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: &lt;unknown function&gt; + 0x69d9b5d (0x2aff7e9a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: &lt;unknown function&gt; + 0x69d9d9f (0x2aff7e9a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: &lt;unknown function&gt; + 0x69da28b (0x2aff7e9a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: &lt;unknown function&gt; + 0x69359d3 (0x2aff7e9009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, c10d::TCPStoreOptions const&amp;) + 0x41d (0x2aff7e90975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: &lt;unknown function&gt; + 0xf628c7 (0x2aff7776c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #10: &lt;unknown function&gt; + 0xf77f8e (0x2aff77781f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #11: &lt;unknown function&gt; + 0x406542 (0x2aff76c10542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+&lt;omitting python frames&gt;
+frame #17: &lt;unknown function&gt; + 0x4049fb (0x2aff76c0e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #27: &lt;unknown function&gt; + 0x2724a (0x2afece24824a in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #28: __libc_start_main + 0x85 (0x2afece248305 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+frame #29: _start + 0x21 (0x5651aed1e071 in /usr/local/bin/python)
+
+
+</system-err></testcase></testsuite></testsuites>

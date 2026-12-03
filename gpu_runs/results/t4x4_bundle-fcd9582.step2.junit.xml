@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="20" time="553.597" timestamp="2026-12-03T04:27:17.230705+00:00" hostname="modal"><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[1-20]" time="28.296"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[2-20]" time="27.319"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[3-20]" time="27.424"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[4-20]" time="27.318"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[5-20]" time="27.499"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[6-20]" time="27.742"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[7-20]" time="26.126"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[8-20]" time="27.360"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[9-20]" time="28.097"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[10-20]" time="28.220"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[11-20]" time="28.426"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[12-20]" time="27.362"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[13-20]" time="27.213"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[14-20]" time="27.328"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[15-20]" time="28.252"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[16-20]" time="28.881"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[17-20]" time="27.377"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[18-20]" time="27.562"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[19-20]" time="27.450"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_chaos" name="test_chaos_scenario_a_sudden_node_failure[20-20]" time="28.219"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

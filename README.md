@@ -55,7 +55,7 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 
 Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` names the commit(s) the GPU run verified.
 
-As of 2026-12-02, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 5 manual, 3 not run.
+As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 7 manual, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 

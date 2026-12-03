@@ -24,9 +24,15 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "gpu_runs" / "results"
 
-# Prices from modal.com/pricing, read 2026-12-01 (USD per second).
-PRICE_DATE = "2026-12-01"
-GPU_PER_S = {"T4": 0.000164, "A100-80GB": 0.000694, "H100": 0.001097}
+# Prices from `modal billing rates`, read 2026-12-03 (USD per second; the
+# 2026-12-01 figures were T4 0.000164, A100-80GB 0.000694, H100 0.001097).
+PRICE_DATE = "2026-12-03"
+GPU_PER_S = {
+    "T4": 0.54 / 3600,
+    "L4": 0.74 / 3600,
+    "A100-80GB": 2.69 / 3600,
+    "H100": 4.29 / 3600,
+}
 CPU_CORE_PER_S = 0.0000131
 MEM_GIB_PER_S = 0.00000222
 
@@ -55,6 +61,8 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(TORCH, index_url=TORCH_INDEX)
     .pip_install(*DEPS)
+    # procps: pgrep, used by test_chaos.py's check for leftover workers.
+    .apt_install("procps")
     .env({"PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
     .add_local_dir(
         REPO / "moe-engine",
@@ -75,6 +83,30 @@ STAGES = {
     "t4x4_nccl": ("T4:4", "T4", 4, 8.0, 32, 1800, 1200),
     "a100_router": ("A100-80GB", "A100-80GB", 1, 4.0, 32, 1200, 480),
     "h100_triton": ("H100", "H100", 1, 4.0, 32, 2700, 900),
+    # One 4x T4 container: FSDP2 dp=4 and empty-batch EP cases, PP over NCCL,
+    # then Chaos A over NCCL x20. Hard cap 2400 s (about $2.00).
+    "t4x4_bundle": ("T4:4", "T4", 4, 8.0, 32, 2400, 1150),
+    # 4x H100: the 4-rank NCCL correctness suite, the 2-rank empty-batch cases
+    # and the PP gradient tests. Hard cap 1400 s (about $6.39, under $6.60).
+    "h100x4_nccl": ("H100:4", "H100", 4, 8.0, 32, 1400, 600),
+    # Chaos A on 4x T4 over NCCL: 20 runs with a fresh store per restart, then
+    # 5 with torchrun's shared store (120 s per run). Hard cap 1700 s ($1.41).
+    "t4x4_chaos": ("T4:4", "T4", 4, 8.0, 32, 1700, 1220),
+    # Chaos A on 4x T4 over NCCL: 20 runs with the fix (60 s each at most),
+    # then 10 with torchrun's shared store (130 s each at most). Step budgets
+    # are above the worst case (every run at its limit): 1240 s + 1320 s.
+    # Same resources as t4x4_chaos (8 cores, 32 GiB); hard cap 2860 s ($2.38).
+    "t4x4_chaos2": ("T4:4", "T4", 4, 8.0, 32, 2860, 1100),
+    # 8x T4: the ep=8 degenerate-routing sweep, every case recorded (no
+    # --maxfail). Hard cap 640 s ($0.95).
+    "t4x8_ep8": ("T4:8", "T4", 8, 8.0, 32, 640, 200),
+    # 4x H100: the 4-rank cases that did not run at fcd9582, one retry per
+    # store-connect timeout. Hard cap 800 s ($3.95 at the 2026-12-03 rate).
+    "h100x4_rerun": ("H100:4", "H100", 4, 8.0, 32, 800, 560),
+    # The ep=8 sweep on 8x L4, if 8x T4 cannot be scheduled. Hard cap 640 s.
+    "l4x8_ep8": ("L4:8", "L4", 8, 8.0, 32, 640, 200),
+    # Kernel tests only; the 75 s timeout plus start-up keeps one run near $0.098.
+    "h100_kernels": ("H100", "H100", 1, 2.0, 16, 75, 45),
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
     "h100_router": ("H100", "H100", 1, 2.0, 16, 300, 120),
 }
@@ -93,20 +125,73 @@ def cost(stage: str, seconds: float) -> float:
 WD = "/root/moe-engine"
 
 
-def _sh(cmd: list, env: dict | None = None, timeout: int = 1500) -> dict:
+_RESULT_WORDS = (" PASSED", " FAILED", " ERROR", " SKIPPED", " XFAIL", " XPASS")
+
+
+def _stream_results(path: str, events: str | None, stop) -> None:
+    """Print each test's result line from the pytest output file, and each
+    store event, to this function's stdout (the local log) as it appears."""
     import os
 
+    pos = {path: 0, events: 0}
+    while True:
+        done = stop.is_set()
+        for f, tag in ((path, "[case]"), (events, "[store-event]")):
+            if f and os.path.exists(f):
+                with open(f, errors="replace") as fh:
+                    fh.seek(pos[f])
+                    for ln in fh:
+                        if tag == "[store-event]" or (
+                            "::" in ln and any(w in ln for w in _RESULT_WORDS)
+                        ):
+                            print(f"{tag} {ln.rstrip()}", flush=True)
+                    pos[f] = fh.tell()
+        if done:
+            return
+        time.sleep(2)
+
+
+def _sh(
+    cmd: list, env: dict | None = None, timeout: int = 1500, stream_events: str | None = None
+) -> dict:
+    """Run ``cmd``. With ``stream_events`` set (a path, or ""), the output goes
+    to a file that a thread follows, printing each test result (and each line
+    of the events file, if a path) as it happens."""
+    import os
+    import threading
+
     t0 = time.time()
+    full_env = {**os.environ, **(env or {})}
     try:
-        p = subprocess.run(
-            cmd,
-            cwd=WD,
-            env={**os.environ, **(env or {})},
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-        rc, raw = p.returncode, (p.stdout or "") + (p.stderr or "")
+        if stream_events is None:
+            p = subprocess.run(
+                cmd, cwd=WD, env=full_env, capture_output=True, text=True, timeout=timeout
+            )
+            rc, raw = p.returncode, (p.stdout or "") + (p.stderr or "")
+        else:
+            out_path = "/tmp/step_output.log"
+            stop = threading.Event()
+            th = threading.Thread(
+                target=_stream_results, args=(out_path, stream_events or None, stop), daemon=True
+            )
+            with open(out_path, "w") as out:
+                proc = subprocess.Popen(
+                    cmd, cwd=WD, env=full_env, stdout=out, stderr=subprocess.STDOUT, text=True
+                )
+                th.start()
+                try:
+                    proc.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    stop.set()
+                    th.join(timeout=10)
+                    raise subprocess.TimeoutExpired(
+                        cmd, timeout, output=Path(out_path).read_text(errors="replace")
+                    ) from None
+            stop.set()
+            th.join(timeout=10)
+            rc, raw = proc.returncode, Path(out_path).read_text(errors="replace")
     except subprocess.TimeoutExpired as exc:
         # Keep what the step printed; the stage still returns a result.
         def _text(b):
@@ -164,7 +249,9 @@ def _env_info() -> dict:
     return info
 
 
-def _pytest(args: list, env: dict | None = None, timeout: int = 1500) -> dict:
+def _pytest(
+    args: list, env: dict | None = None, timeout: int = 1500, stream_events: str | None = None
+) -> dict:
     r = _sh(
         [
             "python",
@@ -182,6 +269,7 @@ def _pytest(args: list, env: dict | None = None, timeout: int = 1500) -> dict:
         ],
         env=env,
         timeout=timeout,
+        stream_events=stream_events,
     )
     junit = Path("/tmp/junit.xml")
     if junit.exists():
@@ -208,7 +296,75 @@ KERNELS = [
 ]
 
 
+# The 21 tests that passed in step 0 of h100x4_nccl at fcd9582
+# (gpu_runs/results/h100x4_nccl-fcd9582.step0.junit.xml); h100x4_rerun skips them.
+H100X4_PASSED_AT_FCD9582 = [
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-bal-nodrop]",
+]
+
+
+def _follow(path: str, stop) -> None:
+    """Print each line appended to ``path`` as ``[chaos-run] ...`` until
+    ``stop`` is set, so every run's result reaches the local log as it ends."""
+    import os
+
+    pos = 0
+    while True:
+        done = stop.is_set()
+        if os.path.exists(path):
+            with open(path) as f:
+                f.seek(pos)
+                for ln in f:
+                    print("[chaos-run] " + ln.rstrip(), flush=True)
+                pos = f.tell()
+        if done:
+            return
+        time.sleep(2)
+
+
+def _chaos_backends(step: dict) -> list:
+    """Per-run ``[chaos-backend]`` records (backend and device of every
+    worker's process group) from the step's JUnit XML."""
+    import xml.etree.ElementTree as ET
+
+    out = []
+    if not step.get("junit_xml"):
+        return out
+    for case in ET.fromstring(step["junit_xml"]).iter("testcase"):
+        err = case.find("system-err")
+        text = err.text if err is not None and err.text else ""
+        recs = [
+            json.loads(ln.split("[chaos-backend] ", 1)[1])
+            for ln in text.splitlines()
+            if "[chaos-backend] " in ln
+        ]
+        passed = all(case.find(k) is None for k in ("failure", "error", "skipped"))
+        out.append({"test": case.get("name"), "passed": passed, "records": recs})
+    return out
+
+
 def _run_stage(stage: str) -> dict:
+    t_container = time.time()
     steps = []
     nccl = {"MOE_TEST_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
     if stage == "cpu_rehearsal":
@@ -225,6 +381,105 @@ def _run_stage(stage: str) -> dict:
             bench.append("--baselines")
         steps.append(_sh(bench))
         steps[-1]["bench"] = json.loads(Path("/tmp/bench.json").read_text())
+    elif stage == "h100x4_nccl":
+        # Every 4-rank case of the differential, comm-op, grad-sync and
+        # train-step tests (EP, TP, SP, FSDP2 layouts incl. dp=4, ep=4 empty
+        # batch and degenerate routing), then the 2-rank empty-batch cases,
+        # then the PP gradient tests. One failure ends a step. Step budgets add
+        # up to 1220 s, under the stage's 1400 s hard timeout.
+        args = ["--maxfail=1", "--timeout=150", "-o", "junit_logging=system-err"]
+        four = {**nccl, "MOE_TEST_MIN_WORLD": "4"}
+        steps.append(_pytest([*DIFFERENTIAL, *args], four, timeout=900))
+        empty2 = ["tests/test_differential.py", "-k", "empty and ep2"]
+        steps.append(_pytest([*empty2, *args], nccl, timeout=120))
+        pp = ["tests/test_pipeline_parallel.py", "-k", "grads_match_dense"]
+        steps.append(_pytest([*pp, *args], nccl, timeout=200))
+    elif stage == "t4x4_chaos":
+        # Every run prints the backend and device of each worker's process
+        # group; a run whose backend is not CHAOS_BACKEND fails. Step budgets
+        # add up to 1500 s, under the stage's 1700 s hard timeout.
+        chaos = ["tests/test_chaos.py", "-k", "scenario_a", "-o", "junit_logging=system-err"]
+        fixed = {"CHAOS_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
+        steps.append(_pytest([*chaos, "--count=20", "--maxfail=3"], fixed, timeout=800))
+        # Baseline: torchrun's default shared store. A hang is the expected
+        # failure, so each run is limited to 120 s; all 5 runs are kept.
+        shared = {**fixed, "TORCH_DISABLE_SHARE_RDZV_TCP_STORE": "0", "CHAOS_A_TIMEOUT_S": "120"}
+        steps.append(_pytest([*chaos, "--count=5"], shared, timeout=700))
+        for s in steps:
+            s["chaos_backend"] = _chaos_backends(s)
+    elif stage == "t4x4_chaos2":
+        import threading
+
+        runs = "/tmp/chaos_runs.jsonl"
+        stop = threading.Event()
+        follower = threading.Thread(target=_follow, args=(runs, stop), daemon=True)
+        follower.start()
+        chaos = ["tests/test_chaos.py", "-k", "scenario_a", "-o", "junit_logging=system-err"]
+        base = {"CHAOS_BACKEND": "nccl", "NCCL_DEBUG": "WARN", "CHAOS_RESULTS_JSONL": runs}
+        fixed = {**base, "CHAOS_A_TIMEOUT_S": "60"}
+        steps.append(_pytest([*chaos, "--count=20"], fixed, timeout=1240))
+        shared = {**base, "CHAOS_A_TIMEOUT_S": "130", "TORCH_DISABLE_SHARE_RDZV_TCP_STORE": "0"}
+        steps.append(_pytest([*chaos, "--count=10"], shared, timeout=1320))
+        stop.set()
+        follower.join(timeout=10)
+        lines = Path(runs).read_text().splitlines() if Path(runs).exists() else []
+        recs = [json.loads(ln) for ln in lines if ln.strip()]
+        steps[0]["runs"] = [r for r in recs if not r["share_store"]]
+        steps[1]["runs"] = [r for r in recs if r["share_store"]]
+        steps[0]["limit_s"], steps[1]["limit_s"] = 60, 130
+        steps[0]["resources_note"] = (
+            "8 cores, 32 GiB requested, as t4x4_chaos at f0eb056; both values are the "
+            "requested function resources (STAGES), not measured inside the container"
+        )
+    elif stage in ("t4x8_ep8", "l4x8_ep8"):
+        # Every case runs and is recorded; -v -v prints one line per test so
+        # the tail keeps each result even if the step is cut off.
+        args = ["-k", "ep8", "--timeout=150", "-v", "-v", "-o", "junit_logging=system-err"]
+        env = {**nccl, "MOE_TEST_MIN_WORLD": "8"}
+        steps.append(_pytest(["tests/test_differential.py", *args], env, timeout=560))
+    elif stage == "h100x4_rerun":
+        # The 4-rank cases of the 4x H100 run at fcd9582 that did not run, and
+        # the one that failed on a store-connect timeout. No --maxfail. A case
+        # whose ranks time out connecting to the store is retried once on a
+        # new port; each attempt is recorded in store_events.
+        deselect = [a for nid in H100X4_PASSED_AT_FCD9582 for a in ("--deselect", nid)]
+        events = "/tmp/store_events.jsonl"
+        env = {
+            **nccl,
+            "MOE_TEST_MIN_WORLD": "4",
+            "MOE_TEST_STORE_RETRY": "1",
+            "MOE_TEST_STORE_TIMEOUT_S": "60",
+            "MOE_TEST_STORE_EVENTS": events,
+        }
+        args = ["--timeout=300", "-v", "-v", "-o", "junit_logging=system-err"]
+        steps.append(
+            _pytest([*DIFFERENTIAL, *deselect, *args], env, timeout=720, stream_events=events)
+        )
+        ev = Path(events)
+        steps[-1]["store_events"] = (
+            [json.loads(ln) for ln in ev.read_text().splitlines() if ln.strip()]
+            if ev.exists()
+            else []
+        )
+        timeouts = [e for e in steps[-1]["store_events"] if e["store_timeout"]]
+        steps[-1]["store_timeouts"] = len(timeouts)
+        steps[-1]["store_retries"] = sum(1 for e in steps[-1]["store_events"] if e["attempt"] == 2)
+    elif stage == "h100_kernels":
+        steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"], timeout=60))
+    elif stage == "t4x4_bundle":
+        # Each step answers its own question, so a failure ends that step
+        # only (--maxfail) and the next step still runs. Step budgets add up
+        # to 2250 s, under the stage's 2400 s hard timeout. Chaos A gets the
+        # most: 3 failures at 240 s plus 17 runs at up to 60 s is 1740 s.
+        args = ["--timeout=150", "-o", "junit_logging=system-err"]
+        dp4_empty = ["tests/test_differential.py", "-k", "dp4 or empty", "--maxfail=1"]
+        steps.append(_pytest([*dp4_empty, *args], nccl, timeout=300))
+        pp = ["tests/test_pipeline_parallel.py", "-k", "grads_match_dense", "--maxfail=1"]
+        steps.append(_pytest([*pp, *args], nccl, timeout=200))
+        # Scenario A x20 (240 s test timeout each); the step stops after 3 failures.
+        chaos = ["tests/test_chaos.py", "-k", "scenario_a", "--count=20", "--maxfail=3"]
+        chaos_env = {"CHAOS_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
+        steps.append(_pytest([*chaos, "-o", "junit_logging=system-err"], chaos_env, timeout=1750))
     elif stage == "h100_router":
         bench = ["python", "benchmarks/run_benchmark.py", "--cuda", "--json", "/tmp/bench.json"]
         steps.append(_sh([*bench, "--baselines"], timeout=240))
@@ -251,7 +506,9 @@ def _run_stage(stage: str) -> dict:
         )
     else:
         raise ValueError(stage)
-    return {"env": _env_info(), "steps": steps}
+    # Time inside the container; wall-clock time on the client also counts
+    # queueing for GPUs, which is not billed.
+    return {"env": _env_info(), "steps": steps, "container_s": round(time.time() - t_container, 1)}
 
 
 def _opts(stage: str) -> dict:
@@ -298,6 +555,46 @@ def h100_router() -> dict:
     return _run_stage("h100_router")
 
 
+@app.function(**_opts("t4x4_bundle"))
+def t4x4_bundle() -> dict:
+    return _run_stage("t4x4_bundle")
+
+
+@app.function(**_opts("h100x4_nccl"))
+def h100x4_nccl() -> dict:
+    return _run_stage("h100x4_nccl")
+
+
+@app.function(**_opts("t4x4_chaos"))
+def t4x4_chaos() -> dict:
+    return _run_stage("t4x4_chaos")
+
+
+@app.function(**_opts("l4x8_ep8"))
+def l4x8_ep8() -> dict:
+    return _run_stage("l4x8_ep8")
+
+
+@app.function(**_opts("t4x4_chaos2"))
+def t4x4_chaos2() -> dict:
+    return _run_stage("t4x4_chaos2")
+
+
+@app.function(**_opts("t4x8_ep8"))
+def t4x8_ep8() -> dict:
+    return _run_stage("t4x8_ep8")
+
+
+@app.function(**_opts("h100x4_rerun"))
+def h100x4_rerun() -> dict:
+    return _run_stage("h100x4_rerun")
+
+
+@app.function(**_opts("h100_kernels"))
+def h100_kernels() -> dict:
+    return _run_stage("h100_kernels")
+
+
 @app.function(**_opts("h100_triton"))
 def h100_triton() -> dict:
     return _run_stage("h100_triton")
@@ -311,6 +608,14 @@ FUNCTIONS = {
     "a100_router": a100_router,
     "h100_triton": h100_triton,
     "h100_router": h100_router,
+    "t4x4_bundle": t4x4_bundle,
+    "h100_kernels": h100_kernels,
+    "h100x4_nccl": h100x4_nccl,
+    "t4x4_chaos": t4x4_chaos,
+    "t4x8_ep8": t4x8_ep8,
+    "t4x4_chaos2": t4x4_chaos2,
+    "l4x8_ep8": l4x8_ep8,
+    "h100x4_rerun": h100x4_rerun,
 }
 
 
@@ -359,14 +664,19 @@ def main(stage: str):
         "elapsed_s": round(elapsed, 1),
         "gpu_spec": gpu,
         "gpu_count": n,
-        "backend": "nccl"
-        if stage.endswith("_nccl")
-        else ("gloo/cpu" if gpu is None else "single-gpu"),
+        "backend": "nccl" if n > 1 else ("gloo/cpu" if gpu is None else "single-gpu"),
         "cpu_cores": cores,
         "memory_gib": mem,
         "timeout_s": timeout,
         "modal_app_id": app.app_id,
-        "cost_estimate_usd": round(cost(stage, elapsed), 4),
+        # Elapsed is wall-clock time and includes queueing. With no result
+        # (e.g. the container never started) it is not a cost: none is given.
+        "cost_estimate_usd": round(cost(stage, payload.get("container_s", elapsed)), 4)
+        if payload
+        else None,
+        "cost_note": None
+        if payload
+        else "no result returned; elapsed may be queue time; billed amount: settled Modal bill",
         "price_date": PRICE_DATE,
         "result": payload,
     }
@@ -390,7 +700,10 @@ def main(stage: str):
             step["full_output_file"] = path.name
     out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"status={status} elapsed={elapsed:.0f}s (wall clock incl. image build and queue)")
-    print(f"cost at that elapsed time: ~${record['cost_estimate_usd']:.2f}")
+    if payload:
+        print(f"cost at that elapsed time: ~${record['cost_estimate_usd']:.2f}")
+    else:
+        print(f"no result returned: {record['cost_note']}")
     if payload:
         for s in payload["steps"]:
             print(f"  rc={s['rc']} {s['seconds']:>6}s  {s['cmd'][:90]}  {s.get('summary', '')}")

@@ -1,0 +1,18 @@
+{
+ "stage": "l4x8_ep8",
+ "status": "error: RemoteError: ",
+ "commit": "c9c551c",
+ "tree_dirty": false,
+ "started_utc": "2026-12-03T05:36:32+00:00",
+ "elapsed_s": 1113.6,
+ "gpu_spec": "L4:8",
+ "gpu_count": 8,
+ "backend": "nccl",
+ "cpu_cores": 8.0,
+ "memory_gib": 32,
+ "timeout_s": 640,
+ "modal_app_id": "ap-p3fITHqak3hZ3fRqV1r4dp",
+ "cost_estimate_usd": 2.0271,
+ "price_date": "2026-12-03",
+ "result": null
+}

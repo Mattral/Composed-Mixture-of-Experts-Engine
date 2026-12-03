@@ -1,0 +1,1057 @@
+{
+ "stage": "h100x4_rerun",
+ "status": "ok",
+ "commit": "50b3236",
+ "tree_dirty": false,
+ "started_utc": "2026-12-03T06:01:50+00:00",
+ "elapsed_s": 583.2,
+ "gpu_spec": "H100:4",
+ "gpu_count": 4,
+ "backend": "nccl",
+ "cpu_cores": 8.0,
+ "memory_gib": 32,
+ "timeout_s": 800,
+ "modal_app_id": "ap-uYc4cfVCgcaDhS1di9wuvZ",
+ "cost_estimate_usd": 2.8827,
+ "cost_note": null,
+ "price_date": "2026-12-03",
+ "result": {
+  "env": {
+   "python": "3.12.10",
+   "torch": "2.14.1+cu126",
+   "cuda_runtime": "12.6",
+   "cuda_available": true,
+   "gpus": [
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 80GB HBM3"
+   ],
+   "capability": [
+    "9.0",
+    "9.0",
+    "9.0",
+    "9.0"
+   ],
+   "triton": "3.8.0",
+   "nccl": "2.29.3",
+   "nvidia_smi": [
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB",
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB",
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB",
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB"
+   ]
+  },
+  "steps": [
+   {
+    "cmd": "python -m pytest tests/test_differential.py tests/test_comm_ops.py tests/test_grad_sync.py tests/test_train_step.py --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-bal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-bal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-imbal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-imbal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-bal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-bal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-imbal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-imbal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-bal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-bal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-bal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-bal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-imbal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-imbal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-bal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-bal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-imbal-nodrop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-imbal-drop] --deselect tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-bal-nodrop] --timeout=300 -v -v -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN",
+     "MOE_TEST_MIN_WORLD": "4",
+     "MOE_TEST_STORE_RETRY": "1",
+     "MOE_TEST_STORE_TIMEOUT_S": "60",
+     "MOE_TEST_STORE_EVENTS": "/tmp/store_events.jsonl"
+    },
+    "rc": 0,
+    "seconds": 576.2,
+    "tail": "st_layout_gradients_match_dense_global_mean[aux-dp2-ep2] PASSED [ 79%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-single] SKIPPED [ 79%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp2] SKIPPED [ 79%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp4] PASSED [ 80%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-ep2] SKIPPED [ 80%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-sp2] SKIPPED [ 80%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp2-ep2] PASSED [ 81%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp2-sp2] PASSED [ 81%]\ntests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-ep2-sp2] PASSED [ 81%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[single] SKIPPED [ 82%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[dp2] SKIPPED [ 82%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[dp4] PASSED [ 83%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[ep2] SKIPPED [ 83%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[sp2] SKIPPED [ 83%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[dp2-ep2] PASSED [ 84%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[dp2-sp2] PASSED [ 84%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[ep2-sp2] PASSED [ 84%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[aux-single] SKIPPED [ 85%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[aux-dp2] SKIPPED [ 85%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[aux-dp4] PASSED [ 85%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[aux-ep2] SKIPPED [ 86%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[aux-sp2] SKIPPED [ 86%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[aux-dp2-ep2] PASSED [ 87%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-single] SKIPPED [ 87%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp2] SKIPPED [ 87%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp4] PASSED [ 88%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-ep2] SKIPPED [ 88%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-sp2] SKIPPED [ 88%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp2-ep2] PASSED [ 89%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp2-sp2] PASSED [ 89%]\ntests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-ep2-sp2] PASSED [ 89%]\ntests/test_comm_ops.py::test_all_to_all_forward_and_vjp[uneven] SKIPPED  [ 90%]\ntests/test_comm_ops.py::test_all_to_all_forward_and_vjp[zero-splits] SKIPPED [ 90%]\ntests/test_comm_ops.py::test_all_to_all_forward_and_vjp[even] SKIPPED    [ 90%]\ntests/test_comm_ops.py::test_conjugate_pair_forward_and_vjp[copy] SKIPPED [ 91%]\ntests/test_comm_ops.py::test_conjugate_pair_forward_and_vjp[reduce] SKIPPED [ 91%]\ntests/test_comm_ops.py::test_conjugate_pair_forward_and_vjp[gather-last] SKIPPED [ 92%]\ntests/test_comm_ops.py::test_conjugate_pair_forward_and_vjp[gather-dim1] SKIPPED [ 92%]\ntests/test_comm_ops.py::test_conjugate_pair_forward_and_vjp[split-last] SKIPPED [ 92%]\ntests/test_comm_ops.py::test_conjugate_pair_forward_and_vjp[split-dim1] SKIPPED [ 93%]\ntests/test_grad_sync.py::test_sync_reduces_over_exactly_the_right_group[dp2-ep2] PASSED [ 93%]\ntests/test_grad_sync.py::test_sync_reduces_over_exactly_the_right_group[ep2] SKIPPED [ 93%]\ntests/test_grad_sync.py::test_sync_reduces_over_exactly_the_right_group[tp2-sp] SKIPPED [ 94%]\ntests/test_grad_sync.py::test_sync_is_noop_at_dp_only SKIPPED (world...) [ 94%]\ntests/test_grad_sync.py::test_broadcast_makes_replicas_identical_and_keeps_shards[dp2-ep2] PASSED [ 94%]\ntests/test_grad_sync.py::test_broadcast_makes_replicas_identical_and_keeps_shards[tp2] SKIPPED [ 95%]\ntests/test_grad_sync.py::test_fsdp2_moe_grads_correct_when_ranks_use_different_experts SKIPPED [ 95%]\ntests/test_grad_sync.py::test_apply_fsdp2_fp32_trains_at_dp2 SKIPPED     [ 96%]\ntests/test_grad_sync.py::test_fsdp2_force_sum_api_present PASSED         [ 96%]\ntests/test_grad_sync.py::test_fsdp2_reduces_dp_grads_as_sum SKIPPED      [ 96%]\ntests/test_grad_sync.py::test_apply_fsdp2_keeps_grad_sync_marks SKIPPED  [ 97%]\ntests/test_grad_sync.py::test_global_token_count_sums_over_data_ranks_only[dp2-ep2] PASSED [ 97%]\ntests/test_grad_sync.py::test_global_token_count_sums_over_data_ranks_only[ep2-tp2] PASSED [ 97%]\ntests/test_grad_sync.py::test_global_token_count_sums_over_data_ranks_only[dp2-tp2] PASSED [ 98%]\ntests/test_grad_sync.py::test_fsdp2_root_wrap_makes_experts_expert_data_parallel PASSED [ 98%]\ntests/test_train_step.py::test_tp_ranks_get_identical_batches[dp2-tp2] PASSED [ 98%]\ntests/test_train_step.py::test_tp_ranks_get_identical_batches[ep2-tp2] PASSED [ 99%]\ntests/test_train_step.py::test_tp2_train_step_matches_dense[clipped] SKIPPED [ 99%]\ntests/test_train_step.py::test_tp2_train_step_matches_dense[unclipped] SKIPPED [100%]\n\n---------------------- generated xml file: /tmp/junit.xml ----------------------\n=========================== short test summary info ============================\nSKIPPED [157] tests/_differential.py:423: world size 2 below MOE_TEST_MIN_WORLD\nSKIPPED [13] tests/_differential.py:420: needs 8 GPUs, 4 visible\nSKIPPED [9] tests/_differential.py:423: world size 1 below MOE_TEST_MIN_WORLD\n========== 98 passed, 179 skipped, 21 deselected in 570.52s (0:09:30) ==========\n",
+    "failure_lines": [],
+    "summary": "========== 98 passed, 179 skipped, 21 deselected in 570.52s (0:09:30) ==========",
+    "store_events": [
+     {
+      "attempt": 1,
+      "port": 65000,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-bal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 47750,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-imbal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 17858,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-imbal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 62703,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-empty2]"
+     },
+     {
+      "attempt": 1,
+      "port": 25476,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-empty3]"
+     },
+     {
+      "attempt": 1,
+      "port": 57187,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E4-k1-allhot-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 46452,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-allhot-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 65005,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-allhot-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 22808,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-allhot-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 60173,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-N2-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 58692,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-N1-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 31739,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-capmin-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 46737,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k1-bal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 48859,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k1-bal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 41616,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k1-imbal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 63131,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k1-imbal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 38869,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k2-bal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 31193,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k2-bal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 55753,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k2-imbal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 40413,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E8-k2-imbal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 60518,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k1-bal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 64693,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k1-bal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 41372,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k1-imbal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 28552,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k1-imbal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 39032,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k2-bal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 28481,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k2-bal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 22754,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k2-imbal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 26354,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E5-k2-imbal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 46884,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E10-k1-bal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 33403,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E10-k1-bal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 62361,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E10-k1-imbal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 20652,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E10-k1-imbal-drop]"
+     },
+     {
+      "attempt": 1,
+      "port": 33522,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_gradients_match_dense[ep4-E10-k2-bal-nodrop]"
+     },
+     {
+      "attempt": 1,
+      "port": 55451,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_ep_dispatch_bad_counts_abort_on_all_ranks[ep4-bad2]"
+     },
+     {
+      "attempt": 1,
+      "port": 47339,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[dp4]"
+     },
+     {
+      "attempt": 1,
+      "port": 39555,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[dp2-ep2]"
+     },
+     {
+      "attempt": 1,
+      "port": 54829,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[dp2-sp2]"
+     },
+     {
+      "attempt": 1,
+      "port": 27876,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[ep2-sp2]"
+     },
+     {
+      "attempt": 1,
+      "port": 38523,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[aux-dp4]"
+     },
+     {
+      "attempt": 1,
+      "port": 21151,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[aux-dp2-ep2]"
+     },
+     {
+      "attempt": 1,
+      "port": 17909,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[clip-dp4]"
+     },
+     {
+      "attempt": 1,
+      "port": 55414,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[clip-dp2-ep2]"
+     },
+     {
+      "attempt": 1,
+      "port": 49056,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[clip-dp2-sp2]"
+     },
+     {
+      "attempt": 1,
+      "port": 47069,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_differential.py::test_layout_forward_matches_dense[clip-ep2-sp2]"
+     },
+     {
+      "attempt": 1,
+      "port": 56261,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_grad_sync.py::test_sync_reduces_over_exactly_the_right_group[dp2-ep2]"
+     },
+     {
+      "attempt": 1,
+      "port": 33669,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_grad_sync.py::test_broadcast_makes_replicas_identical_and_keeps_shards[dp2-ep2]"
+     },
+     {
+      "attempt": 1,
+      "port": 38715,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_grad_sync.py::test_global_token_count_sums_over_data_ranks_only[dp2-ep2]"
+     },
+     {
+      "attempt": 1,
+      "port": 57858,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_grad_sync.py::test_global_token_count_sums_over_data_ranks_only[ep2-tp2]"
+     },
+     {
+      "attempt": 1,
+      "port": 60575,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_grad_sync.py::test_global_token_count_sums_over_data_ranks_only[dp2-tp2]"
+     },
+     {
+      "attempt": 1,
+      "port": 47523,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_grad_sync.py::test_fsdp2_root_wrap_makes_experts_expert_data_parallel"
+     },
+     {
+      "attempt": 1,
+      "port": 16516,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_train_step.py::test_tp_ranks_get_identical_batches[dp2-tp2]"
+     },
+     {
+      "attempt": 1,
+      "port": 46591,
+      "world": 4,
+      "store_timeout": false,
+      "stages": {
+       "0": "done",
+       "1": "done",
+       "2": "done",
+       "3": "done"
+      },
+      "reported": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "test": "tests/test_train_step.py::test_tp_ranks_get_identical_batches[ep2-tp2]"
+     }
+    ],
+    "store_timeouts": 0,
+    "store_retries": 0,
+    "junit_file": "h100x4_rerun-50b3236.step0.junit.xml"
+   }
+  ]
+ }
+}

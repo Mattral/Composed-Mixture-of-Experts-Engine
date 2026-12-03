@@ -1,0 +1,49 @@
+{
+ "stage": "h100_kernels",
+ "status": "ok",
+ "commit": "da503e4",
+ "tree_dirty": false,
+ "started_utc": "2026-12-03T05:56:01+00:00",
+ "elapsed_s": 21.1,
+ "gpu_spec": "H100",
+ "gpu_count": 1,
+ "backend": "single-gpu",
+ "cpu_cores": 2.0,
+ "memory_gib": 16,
+ "timeout_s": 75,
+ "modal_app_id": "ap-HALCPzDPUZAxqKYrSDF8jw",
+ "cost_estimate_usd": 0.0265,
+ "cost_note": null,
+ "price_date": "2026-12-03",
+ "result": {
+  "env": {
+   "python": "3.12.10",
+   "torch": "2.14.1+cu126",
+   "cuda_runtime": "12.6",
+   "cuda_available": true,
+   "gpus": [
+    "NVIDIA H100 80GB HBM3"
+   ],
+   "capability": [
+    "9.0"
+   ],
+   "triton": "3.8.0",
+   "nccl": "2.29.3",
+   "nvidia_smi": [
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB"
+   ]
+  },
+  "steps": [
+   {
+    "cmd": "python -m pytest tests/test_kernels.py tests/test_kernels_numerics.py tests/test_gpu_portability.py -m cpu or gpu -x -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {},
+    "rc": 0,
+    "seconds": 14.9,
+    "tail": ".........................................................s......         [100%]\n=========================== short test summary info ============================\nSKIPPED [1] tests/test_gpu_portability.py:237: Requires 2+ CUDA devices to construct a genuine cross-device call\n63 passed, 1 skipped in 9.40s\n",
+    "failure_lines": [],
+    "summary": "63 passed, 1 skipped in 9.40s",
+    "junit_file": "h100_kernels-da503e4.step0.junit.xml"
+   }
+  ]
+ }
+}

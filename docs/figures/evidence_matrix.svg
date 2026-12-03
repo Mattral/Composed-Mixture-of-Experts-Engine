@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" role="img" aria-labelledby="t d">
 <title id="t">moe-engine evidence matrix</title>
-<desc id="d">What backs each component, as of 2026-12-02. Table version: docs/status.md.</desc>
+<desc id="d">What backs each component, as of 2026-12-03. Table version: docs/status.md.</desc>
 <style>
 .bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e1e0d9}.m-ci{fill:#0ca30c}.m-manual{fill:#c98a00}.m-manual-ring{fill:none;stroke:#c98a00;stroke-width:1.5}.m-none{fill:none;stroke:#8f8e87;stroke-width:1.5}
 @media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#2c2c2a}.m-manual{fill:#fab219}.m-manual-ring{stroke:#fab219}.m-none{stroke:#8f8e87}}
@@ -8,7 +8,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>
 <rect class="bg" width="760" height="460" rx="6"/>
 <text class="t1" x="16" y="26" font-size="16" font-weight="600">What backs each component</text>
-<text class="t2" x="16" y="45" font-size="12">As of 2026-12-02. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
+<text class="t2" x="16" y="45" font-size="12">As of 2026-12-03. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
 <text class="t2" x="182" y="82" font-size="12" font-weight="600">Push CI (CPU, Gloo)</text>
 <text class="t2" x="329" y="82" font-size="12" font-weight="600">Manual run (CPU)</text>
 <text class="t2" x="476" y="82" font-size="12" font-weight="600">Single GPU</text>
@@ -16,37 +16,38 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <line class="grid" x1="16" x2="744" y1="96" y2="96"/>
 <text class="t1" x="16" y="116.0" font-size="13">DP (FSDP2)</text>
 <circle class="m-ci" cx="188" cy="112.0" r="6"/>
-<text class="t1" x="200" y="116.0" font-size="12">dp=2</text>
+<text class="t1" x="200" y="116.0" font-size="12">dp=2, 4</text>
 <circle class="m-manual-ring" cx="629" cy="108.0" r="5.25"/><path class="m-manual" d="M629 102.0A6 6 0 0 0 629 114.0Z"/>
-<text class="t1" x="641" y="112.0" font-size="12">dp=2, 2-4 T4</text>
-<text class="t2" x="641" y="124.0" font-size="10">@ 12e17cd, 2e66221</text>
+<text class="t1" x="641" y="112.0" font-size="12">dp=2, 4; 2-4 T4, 4 H100</text>
+<text class="t2" x="641" y="124.0" font-size="10">@ 12e17cd, 2e66221, fcd9582, 50b3236</text>
 <line class="grid" x1="16" x2="744" y1="128" y2="128"/>
 <text class="t1" x="16" y="148.0" font-size="13">EP all-to-all</text>
 <circle class="m-ci" cx="188" cy="144.0" r="6"/>
 <text class="t1" x="200" y="148.0" font-size="12">ep=2, 4</text>
 <circle class="m-manual-ring" cx="629" cy="140.0" r="5.25"/><path class="m-manual" d="M629 134.0A6 6 0 0 0 629 146.0Z"/>
-<text class="t1" x="641" y="144.0" font-size="12">ep=2, 4</text>
-<text class="t2" x="641" y="156.0" font-size="10">@ 12e17cd, 2e66221</text>
+<text class="t1" x="641" y="144.0" font-size="12">ep=2, 4; T4, 4 H100</text>
+<text class="t2" x="641" y="156.0" font-size="10">@ 12e17cd, 2e66221, fcd9582, 50b3236</text>
 <line class="grid" x1="16" x2="744" y1="160" y2="160"/>
 <text class="t1" x="16" y="180.0" font-size="13">TP</text>
 <circle class="m-ci" cx="188" cy="176.0" r="6"/>
 <text class="t1" x="200" y="180.0" font-size="12">tp=2</text>
 <circle class="m-manual-ring" cx="629" cy="172.0" r="5.25"/><path class="m-manual" d="M629 166.0A6 6 0 0 0 629 178.0Z"/>
-<text class="t1" x="641" y="176.0" font-size="12">tp=2, 2× T4</text>
-<text class="t2" x="641" y="188.0" font-size="10">@ 12e17cd</text>
+<text class="t1" x="641" y="176.0" font-size="12">tp=2; 2× T4, 4× H100</text>
+<text class="t2" x="641" y="188.0" font-size="10">@ 12e17cd, 50b3236</text>
 <line class="grid" x1="16" x2="744" y1="192" y2="192"/>
 <text class="t1" x="16" y="212.0" font-size="13">SP</text>
 <circle class="m-ci" cx="188" cy="208.0" r="6"/>
 <text class="t1" x="200" y="212.0" font-size="12">sp=2</text>
 <circle class="m-manual-ring" cx="629" cy="204.0" r="5.25"/><path class="m-manual" d="M629 198.0A6 6 0 0 0 629 210.0Z"/>
-<text class="t1" x="641" y="208.0" font-size="12">sp=2, 2-4 T4</text>
-<text class="t2" x="641" y="220.0" font-size="10">@ 12e17cd, 2e66221</text>
+<text class="t1" x="641" y="208.0" font-size="12">sp=2; 2-4 T4, 4 H100</text>
+<text class="t2" x="641" y="220.0" font-size="10">@ 12e17cd, 2e66221, 50b3236</text>
 <line class="grid" x1="16" x2="744" y1="224" y2="224"/>
 <text class="t1" x="16" y="244.0" font-size="13">PP (1F1B)</text>
 <circle class="m-ci" cx="188" cy="240.0" r="6"/>
 <text class="t1" x="200" y="244.0" font-size="12">pp=2, 3; dp2×pp2</text>
-<circle class="m-none" cx="629" cy="240.0" r="5.25"/>
-<text class="t2" x="641" y="244.0" font-size="12">not run</text>
+<circle class="m-manual-ring" cx="629" cy="236.0" r="5.25"/><path class="m-manual" d="M629 230.0A6 6 0 0 0 629 242.0Z"/>
+<text class="t1" x="641" y="240.0" font-size="12">pp=2, 3; dp2×pp2, 4 T4/H100</text>
+<text class="t2" x="641" y="252.0" font-size="10">@ fcd9582</text>
 <line class="grid" x1="16" x2="744" y1="256" y2="256"/>
 <text class="t1" x="16" y="276.0" font-size="13">CUDA-stream overlap</text>
 <circle class="m-none" cx="482" cy="272.0" r="5.25"/>
@@ -59,8 +60,8 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <circle class="m-ci" cx="188" cy="304.0" r="6"/>
 <text class="t1" x="200" y="308.0" font-size="12">CPU path</text>
 <circle class="m-manual-ring" cx="482" cy="300.0" r="5.25"/><path class="m-manual" d="M482 294.0A6 6 0 0 0 482 306.0Z"/>
-<text class="t1" x="494" y="304.0" font-size="12">tests: T4, A100</text>
-<text class="t2" x="494" y="316.0" font-size="10">H100: timing only</text>
+<text class="t1" x="494" y="304.0" font-size="12">tests: T4, A100, H100</text>
+<text class="t2" x="494" y="316.0" font-size="10">H100 @ da503e4</text>
 <line class="grid" x1="16" x2="744" y1="320" y2="320"/>
 <text class="t1" x="16" y="340.0" font-size="13">train.py loop</text>
 <circle class="m-none" cx="188" cy="336.0" r="5.25"/>
@@ -83,8 +84,9 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t2" x="200" y="404.0" font-size="12">not run</text>
 <circle class="m-manual-ring" cx="335" cy="400.0" r="5.25"/><path class="m-manual" d="M335 394.0A6 6 0 0 0 335 406.0Z"/>
 <text class="t1" x="347" y="404.0" font-size="12">2/20 → 20/20 fixed</text>
-<circle class="m-none" cx="629" cy="400.0" r="5.25"/>
-<text class="t2" x="641" y="404.0" font-size="12">not run</text>
+<circle class="m-manual-ring" cx="629" cy="396.0" r="5.25"/><path class="m-manual" d="M629 390.0A6 6 0 0 0 629 402.0Z"/>
+<text class="t1" x="641" y="400.0" font-size="12">20/20 ≤60 s, 4× T4, backend recorded</text>
+<text class="t2" x="641" y="412.0" font-size="10">@ c9c551c (earlier: fcd9582, f0eb056)</text>
 <line class="grid" x1="16" x2="744" y1="416" y2="416"/>
 <circle class="m-ci" cx="22" cy="438" r="6"/>
 <text class="t2" x="34" y="442" font-size="12">Push CI</text>

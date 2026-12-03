@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="19" time="71.497" timestamp="2026-12-03T04:09:35.644867+00:00" hostname="modal"><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-empty1]" time="7.984"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=15 port=31324 start t=3.35s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=31324 start t=3.35s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=31324 store_connected t=4.23s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=31324 store_connected t=4.23s cpus=24 affinity=24
+[harness-store] rank=1 pid=16 port=31324 pg_ready t=4.24s cpus=24 affinity=24
+[harness-store] rank=0 pid=15 port=31324 pg_ready t=4.24s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k2-empty0]" time="7.574"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=66 port=40882 start t=3.41s cpus=24 affinity=24
+[harness-store] rank=0 pid=65 port=40882 start t=3.41s cpus=24 affinity=24
+[harness-store] rank=1 pid=66 port=40882 store_connected t=4.36s cpus=24 affinity=24
+[harness-store] rank=0 pid=65 port=40882 store_connected t=4.36s cpus=24 affinity=24
+[harness-store] rank=1 pid=66 port=40882 pg_ready t=4.37s cpus=24 affinity=24
+[harness-store] rank=0 pid=65 port=40882 pg_ready t=4.37s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E8-k2-empty2]" time="9.546"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=115 port=42442 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=1 pid=116 port=42442 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=3 pid=118 port=42442 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=2 pid=117 port=42442 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=0 pid=115 port=42442 store_connected t=5.51s cpus=24 affinity=24
+[harness-store] rank=3 pid=118 port=42442 store_connected t=5.52s cpus=24 affinity=24
+[harness-store] rank=0 pid=115 port=42442 pg_ready t=5.53s cpus=24 affinity=24
+[harness-store] rank=2 pid=117 port=42442 store_connected t=5.53s cpus=24 affinity=24
+[harness-store] rank=3 pid=118 port=42442 pg_ready t=5.53s cpus=24 affinity=24
+[harness-store] rank=2 pid=117 port=42442 pg_ready t=5.54s cpus=24 affinity=24
+[harness-store] rank=1 pid=116 port=42442 store_connected t=5.60s cpus=24 affinity=24
+[harness-store] rank=1 pid=116 port=42442 pg_ready t=5.62s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep4-E5-k1-empty3]" time="9.231"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=0 pid=213 port=38176 start t=3.96s cpus=24 affinity=24
+[harness-store] rank=2 pid=215 port=38176 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=1 pid=214 port=38176 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=3 pid=216 port=38176 start t=3.97s cpus=24 affinity=24
+[harness-store] rank=0 pid=213 port=38176 store_connected t=5.14s cpus=24 affinity=24
+[harness-store] rank=0 pid=213 port=38176 pg_ready t=5.15s cpus=24 affinity=24
+[harness-store] rank=1 pid=214 port=38176 store_connected t=5.49s cpus=24 affinity=24
+[harness-store] rank=1 pid=214 port=38176 pg_ready t=5.50s cpus=24 affinity=24
+[harness-store] rank=3 pid=216 port=38176 store_connected t=5.62s cpus=24 affinity=24
+[harness-store] rank=3 pid=216 port=38176 pg_ready t=5.63s cpus=24 affinity=24
+[harness-store] rank=2 pid=215 port=38176 store_connected t=5.76s cpus=24 affinity=24
+[harness-store] rank=2 pid=215 port=38176 pg_ready t=5.77s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep2-E4-k1-empty1-allhot]" time="7.407"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=312 port=36553 start t=3.39s cpus=24 affinity=24
+[harness-store] rank=0 pid=311 port=36553 start t=3.40s cpus=24 affinity=24
+[harness-store] rank=0 pid=311 port=36553 store_connected t=4.32s cpus=24 affinity=24
+[harness-store] rank=1 pid=312 port=36553 store_connected t=4.32s cpus=24 affinity=24
+[harness-store] rank=0 pid=311 port=36553 pg_ready t=4.33s cpus=24 affinity=24
+[harness-store] rank=1 pid=312 port=36553 pg_ready t=4.33s cpus=24 affinity=24
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-empty1]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k2-empty0]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E8-k2-empty2]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep4-E5-k1-empty3]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep2-E4-k1-empty1-allhot]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[dp4]" time="9.316"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=364 port=18797 start t=4.00s cpus=24 affinity=24[harness-store] rank=0 pid=361 port=18797 start t=4.00s cpus=24 affinity=24
+
+[harness-store] rank=2 pid=363 port=18797 start t=4.00s cpus=24 affinity=24[harness-store] rank=1 pid=362 port=18797 start t=4.00s cpus=24 affinity=24
+
+[harness-store] rank=0 pid=361 port=18797 store_connected t=5.16s cpus=24 affinity=24
+[harness-store] rank=0 pid=361 port=18797 pg_ready t=5.17s cpus=24 affinity=24
+[harness-store] rank=3 pid=364 port=18797 store_connected t=5.53s cpus=24 affinity=24
+[harness-store] rank=3 pid=364 port=18797 pg_ready t=5.54s cpus=24 affinity=24
+[harness-store] rank=2 pid=363 port=18797 store_connected t=5.82s cpus=24 affinity=24
+[harness-store] rank=2 pid=363 port=18797 pg_ready t=5.83s cpus=24 affinity=24
+[harness-store] rank=1 pid=362 port=18797 store_connected t=5.84s cpus=24 affinity=24
+[harness-store] rank=1 pid=362 port=18797 pg_ready t=5.86s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[aux-dp4]" time="9.312"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=3 pid=462 port=42760 start t=4.20s cpus=24 affinity=24
+[harness-store] rank=0 pid=459 port=42760 start t=4.20s cpus=24 affinity=24
+[harness-store] rank=1 pid=460 port=42760 start t=4.20s cpus=24 affinity=24
+[harness-store] rank=2 pid=461 port=42760 start t=4.20s cpus=24 affinity=24
+[harness-store] rank=0 pid=459 port=42760 store_connected t=5.45s cpus=24 affinity=24
+[harness-store] rank=3 pid=462 port=42760 store_connected t=5.45s cpus=24 affinity=24
+[harness-store] rank=0 pid=459 port=42760 pg_ready t=5.46s cpus=24 affinity=24
+[harness-store] rank=3 pid=462 port=42760 pg_ready t=5.46s cpus=24 affinity=24
+[harness-store] rank=1 pid=460 port=42760 store_connected t=5.86s cpus=24 affinity=24
+[harness-store] rank=1 pid=460 port=42760 pg_ready t=5.87s cpus=24 affinity=24
+[harness-store] rank=2 pid=461 port=42760 store_connected t=6.08s cpus=24 affinity=24
+[harness-store] rank=2 pid=461 port=42760 pg_ready t=6.09s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_forward_matches_dense[clip-dp4]" time="9.361"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-store] rank=1 pid=558 port=22492 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=0 pid=557 port=22492 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=2 pid=559 port=22492 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=3 pid=560 port=22492 start t=3.99s cpus=24 affinity=24
+[harness-store] rank=0 pid=557 port=22492 store_connected t=5.47s cpus=24 affinity=24
+[harness-store] rank=0 pid=557 port=22492 pg_ready t=5.48s cpus=24 affinity=24
+[harness-store] rank=2 pid=559 port=22492 store_connected t=5.48s cpus=24 affinity=24
+[harness-store] rank=2 pid=559 port=22492 pg_ready t=5.49s cpus=24 affinity=24
+[harness-store] rank=3 pid=560 port=22492 store_connected t=5.82s cpus=24 affinity=24
+[harness-store] rank=3 pid=560 port=22492 pg_ready t=5.83s cpus=24 affinity=24
+[harness-store] rank=1 pid=558 port=22492 store_connected t=6.10s cpus=24 affinity=24
+[harness-store] rank=1 pid=558 port=22492 pg_ready t=6.12s cpus=24 affinity=24
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDPLinear) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+/usr/local/lib/python3.12/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_state.py:336: UserWarning: FSDP2-wrapped module (FSDP_LayoutModel) returned a view tensor. An in-place op on this view (e.g., `x += y`) will silently drop the pre-backward hook and skip the all-gather, which can cause backward to fail or produce wrong gradients. Use out-of-place ops (`out = out + y`, not `out += y`) or `.clone()` the output before any in-place op.
+  output = self._register_pre_backward_hook(output)
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[dp4]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[aux-dp4]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_gradients_match_dense_global_mean[clip-dp4]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[dp4]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[aux-dp4]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_layout_sgd_step_matches_dense_global_mean[clip-dp4]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
