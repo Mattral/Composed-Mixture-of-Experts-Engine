@@ -235,16 +235,17 @@ def _run_stage(stage: str) -> dict:
     elif stage == "t4x4_bundle":
         # Each step answers its own question, so a failure ends that step
         # only (--maxfail) and the next step still runs. Step budgets add up
-        # to 2200 s, under the stage's 2400 s hard timeout.
+        # to 2250 s, under the stage's 2400 s hard timeout. Chaos A gets the
+        # most: 3 failures at 240 s plus 17 runs at up to 60 s is 1740 s.
         args = ["--timeout=150", "-o", "junit_logging=system-err"]
         dp4_empty = ["tests/test_differential.py", "-k", "dp4 or empty", "--maxfail=1"]
-        steps.append(_pytest([*dp4_empty, *args], nccl, timeout=400))
+        steps.append(_pytest([*dp4_empty, *args], nccl, timeout=300))
         pp = ["tests/test_pipeline_parallel.py", "-k", "grads_match_dense", "--maxfail=1"]
-        steps.append(_pytest([*pp, *args], nccl, timeout=300))
+        steps.append(_pytest([*pp, *args], nccl, timeout=200))
         # Scenario A x20 (240 s test timeout each); the step stops after 3 failures.
         chaos = ["tests/test_chaos.py", "-k", "scenario_a", "--count=20", "--maxfail=3"]
         chaos_env = {"CHAOS_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
-        steps.append(_pytest([*chaos, "-o", "junit_logging=system-err"], chaos_env, timeout=1500))
+        steps.append(_pytest([*chaos, "-o", "junit_logging=system-err"], chaos_env, timeout=1750))
     elif stage == "h100_router":
         bench = ["python", "benchmarks/run_benchmark.py", "--cuda", "--json", "/tmp/bench.json"]
         steps.append(_sh([*bench, "--baselines"], timeout=240))
@@ -391,9 +392,7 @@ def main(stage: str):
         "elapsed_s": round(elapsed, 1),
         "gpu_spec": gpu,
         "gpu_count": n,
-        "backend": "nccl"
-        if stage.endswith("_nccl")
-        else ("gloo/cpu" if gpu is None else "single-gpu"),
+        "backend": "nccl" if n > 1 else ("gloo/cpu" if gpu is None else "single-gpu"),
         "cpu_cores": cores,
         "memory_gib": mem,
         "timeout_s": timeout,
