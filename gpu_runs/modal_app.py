@@ -364,6 +364,7 @@ def _chaos_backends(step: dict) -> list:
 
 
 def _run_stage(stage: str) -> dict:
+    t_container = time.time()
     steps = []
     nccl = {"MOE_TEST_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
     if stage == "cpu_rehearsal":
@@ -505,7 +506,9 @@ def _run_stage(stage: str) -> dict:
         )
     else:
         raise ValueError(stage)
-    return {"env": _env_info(), "steps": steps}
+    # Time inside the container; wall-clock time on the client also counts
+    # queueing for GPUs, which is not billed.
+    return {"env": _env_info(), "steps": steps, "container_s": round(time.time() - t_container, 1)}
 
 
 def _opts(stage: str) -> dict:
@@ -668,7 +671,9 @@ def main(stage: str):
         "modal_app_id": app.app_id,
         # Elapsed is wall-clock time and includes queueing. With no result
         # (e.g. the container never started) it is not a cost: none is given.
-        "cost_estimate_usd": round(cost(stage, elapsed), 4) if payload else None,
+        "cost_estimate_usd": round(cost(stage, payload.get("container_s", elapsed)), 4)
+        if payload
+        else None,
         "cost_note": None
         if payload
         else "no result returned; elapsed may be queue time; billed amount: settled Modal bill",

@@ -27,7 +27,7 @@
       {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "tests: T4, A100, H100", "H100 @ da503e4"], ["na", ""]]},
       {"name": "train.py loop",     "cells": [["none", "not run"], ["manual", "1 rank, smoke"], ["none", "not run"], ["none", "not run"]]},
       {"name": "Chaos B (stall)",   "cells": [["none", "not run"], ["manual", "10/10"], ["na", ""], ["na", ""]]},
-      {"name": "Chaos A (node kill)", "cells": [["none", "not run"], ["manual", "2/20 → 20/20 fixed"], ["na", ""], ["manual", "20/20, 4× T4, backend inferred", "@ fcd9582"]]}
+      {"name": "Chaos A (node kill)", "cells": [["none", "not run"], ["manual", "2/20 → 20/20 fixed"], ["na", ""], ["manual", "20/20 ≤60 s, 4× T4, backend recorded", "@ c9c551c (earlier: fcd9582, f0eb056)"]]}
     ]
   }
 }

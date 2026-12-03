@@ -72,7 +72,7 @@ recorded run.
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0; the pytest summary of that run shows 10 passed |
-| Chaos A (node kill) | ✅ Manual, CPU/Gloo; ⚠️ NCCL | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL on 4× T4: see [GPU runs](#gpu-runs-modal) | Not in CI; not run with `train.py`. NCCL with a fresh store: 20/20 recovered within 240 s at `fcd9582` (backend inferred, not recorded); at `f0eb056`, with a 240 s limit per run, 17 passed, 1 failed, 1 passed, run 20 not completed, failure detail lost. NCCL with torchrun's shared store: 5/5 recovered within 120 s at `f0eb056`, each slower (about 78 s against about 28 s). Whether the fix is needed on NCCL is not established |
+| Chaos A (node kill) | ✅ Manual, CPU/Gloo; ✅ NCCL, recovery-time difference | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL on 4× T4: see [GPU runs](#gpu-runs-modal) | Not in CI; not run with `train.py`. NCCL, all on 4× T4: at `c9c551c` (backend recorded, `nccl` on `cuda` for all 8 workers of every run), fresh store: 20/20 recovered within 60 s (27.6 / 29.2 / 31.0 s min / median / max); shared store: 10/10 recovered within 130 s (27.8 / 88.8 / 90.7 s). Earlier: fresh store 20/20 within 240 s at `fcd9582` (backend inferred, not recorded); at `f0eb056`, 240 s limit, 17 passed, 1 failed, 1 passed, run 20 not completed, failure detail lost; shared store 5/5 within 120 s at `f0eb056`. On NCCL the fresh store shortens recovery; the shared store had no failures in 15 runs. That the default fails is a CPU/Gloo result only |
 | Multi-GPU (NCCL) | ✅ 2 and 4 GPUs, one node | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4 |
 | Multi-node | ❌ | None | |
 
@@ -145,6 +145,7 @@ Result files, JUnit XML and failure output are in
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 4× T4, NCCL, Chaos A | `c9c551c` | ✅ fresh store: 20/20 within 60 s; shared store: 10/10 within 130 s | Time to finish a run with one worker killed: fresh store 27.6 / 29.2 / 31.0 s (min / median / max); shared store 27.8 / 88.8 / 90.7 s (9 runs at 87.5–90.7 s, one at 27.8 s). Every worker of every run recorded `nccl` on a `cuda` device. Each run's record was written as it ended |
 | 4× H100, NCCL | `50b3236` | ✅ 98 passed, 179 skipped (2- and 8-rank) | The 4-rank cases that did not run at `fcd9582`, including the one that hit the store timeout there: TP, SP, the FSDP2 layouts incl. dp=4, ep=4 empty-batch and degenerate routing, gradient checks, grad-sync and train-step. 52 store setups, 0 connect timeouts. `pkg/` is identical to `fcd9582` |
 | 1× H100 | `da503e4` | ✅ 63 passed, 1 skipped | Triton kernel tests on sm_90 (Triton 3.8.0); the skip needs 2+ GPUs, as on T4 |
 | 4× T4, NCCL, Chaos A | `f0eb056` | ⚠️ fresh store, 240 s limit per run: 17 passed, 1 failed, 1 passed, run 20 not completed; shared store: 5/5 recovered within 120 s | The fresh-store step hit its 800 s budget during run 20 and its JUnit was lost, so the failure's detail and that step's backend records are not available. In the shared-store step every worker recorded `nccl` on a `cuda` device; runs took about 78 s each |
@@ -196,13 +197,6 @@ of CPU generators with a CUDA default device.
   rank 0 included, hang past a 5 s store timeout. *Cause not determined.*
 - FSDP2 at dp > 4. *No test case yet* (needs 8 ranks).
 - EP sweep at ep=8 on NCCL. *Not run:* Modal could not schedule 8 GPUs (8× T4 and 8× L4 tried, 2026-12-03); CPU/Gloo only, 13 passed.
-- Chaos A over NCCL with a fresh store per restart, backend recorded.
-  *Inferred, not recorded:* 20/20 recovered within 240 s at `fcd9582` with
-  `CHAOS_BACKEND=nccl` configured but no backend recorded; at `f0eb056`, with
-  a 240 s limit per run, 17 passed, 1 failed, 1 passed and run 20 did not
-  complete (failure detail lost). The shared-store baseline recovered 5/5
-  within 120 s on NCCL at `f0eb056`, slower; a larger sample of both is
-  needed before saying whether the fix matters on NCCL.
 - The Chaos A run 18 failure at `f0eb056` (4× T4, NCCL, fresh store). This
   is a separate item from the harness store timeout above: Chaos A uses
   torchrun's rendezvous, not the differential harness's store. Known: it was

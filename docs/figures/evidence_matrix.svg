@@ -85,8 +85,8 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <circle class="m-manual-ring" cx="335" cy="400.0" r="5.25"/><path class="m-manual" d="M335 394.0A6 6 0 0 0 335 406.0Z"/>
 <text class="t1" x="347" y="404.0" font-size="12">2/20 → 20/20 fixed</text>
 <circle class="m-manual-ring" cx="629" cy="396.0" r="5.25"/><path class="m-manual" d="M629 390.0A6 6 0 0 0 629 402.0Z"/>
-<text class="t1" x="641" y="400.0" font-size="12">20/20, 4× T4, backend inferred</text>
-<text class="t2" x="641" y="412.0" font-size="10">@ fcd9582</text>
+<text class="t1" x="641" y="400.0" font-size="12">20/20 ≤60 s, 4× T4, backend recorded</text>
+<text class="t2" x="641" y="412.0" font-size="10">@ c9c551c (earlier: fcd9582, f0eb056)</text>
 <line class="grid" x1="16" x2="744" y1="416" y2="416"/>
 <circle class="m-ci" cx="22" cy="438" r="6"/>
 <text class="t2" x="34" y="442" font-size="12">Push CI</text>
