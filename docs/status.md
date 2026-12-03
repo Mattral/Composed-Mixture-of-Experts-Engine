@@ -147,6 +147,8 @@ Engine code is the same in every run of 2026-12-03: `moe-engine/pkg` and
 `moe-engine/configs` do not differ between `0466845`, `fcd9582`, `f0eb056`,
 `c9c551c`, `50b3236`, `da503e4` and the PR #10 head (`git diff --stat`, empty).
 Those commits differ only in tests, the test harness and `gpu_runs/`.
+The runs' commits are on PR #10; PR #10 head `30ecff3`, squash-merged as
+`b2f8f78` (same tree as `30ecff3`).
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
