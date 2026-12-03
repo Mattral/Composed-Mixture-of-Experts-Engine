@@ -86,8 +86,14 @@ STAGES = {
     # Chaos A on 4x T4 over NCCL: 20 runs with a fresh store per restart, then
     # 5 with torchrun's shared store (120 s per run). Hard cap 1700 s ($1.41).
     "t4x4_chaos": ("T4:4", "T4", 4, 8.0, 32, 1700, 1220),
-    # Kernel tests only; the 85 s timeout keeps one run under $0.10.
-    "h100_kernels": ("H100", "H100", 1, 2.0, 16, 85, 45),
+    # 8x T4: the ep=8 degenerate-routing sweep, every case recorded (no
+    # --maxfail). Hard cap 640 s ($0.95).
+    "t4x8_ep8": ("T4:8", "T4", 8, 8.0, 32, 640, 200),
+    # 4x H100: the 4-rank cases that did not run at fcd9582, one retry per
+    # store-connect timeout. Hard cap 860 s ($3.93).
+    "h100x4_rerun": ("H100:4", "H100", 4, 8.0, 32, 860, 560),
+    # Kernel tests only; the 75 s timeout plus start-up keeps one run near $0.098.
+    "h100_kernels": ("H100", "H100", 1, 2.0, 16, 75, 45),
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
     "h100_router": ("H100", "H100", 1, 2.0, 16, 300, 120),
 }
@@ -221,6 +227,33 @@ KERNELS = [
 ]
 
 
+# The 21 tests that passed in step 0 of h100x4_nccl at fcd9582
+# (gpu_runs/results/h100x4_nccl-fcd9582.step0.junit.xml); h100x4_rerun skips them.
+H100X4_PASSED_AT_FCD9582 = [
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k1-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E8-k2-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k1-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E5-k2-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-bal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-bal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-imbal-nodrop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k1-imbal-drop]",
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-bal-nodrop]",
+]
+
+
 def _chaos_backends(step: dict) -> list:
     """Per-run ``[chaos-backend]`` records (backend and device of every
     worker's process group) from the step's JUnit XML."""
@@ -285,8 +318,39 @@ def _run_stage(stage: str) -> dict:
         steps.append(_pytest([*chaos, "--count=5"], shared, timeout=700))
         for s in steps:
             s["chaos_backend"] = _chaos_backends(s)
+    elif stage == "t4x8_ep8":
+        # Every case runs and is recorded; -v -v prints one line per test so
+        # the tail keeps each result even if the step is cut off.
+        args = ["-k", "ep8", "--timeout=150", "-v", "-v", "-o", "junit_logging=system-err"]
+        env = {**nccl, "MOE_TEST_MIN_WORLD": "8"}
+        steps.append(_pytest(["tests/test_differential.py", *args], env, timeout=560))
+    elif stage == "h100x4_rerun":
+        # The 4-rank cases of the 4x H100 run at fcd9582 that did not run, and
+        # the one that failed on a store-connect timeout. No --maxfail. A case
+        # whose ranks time out connecting to the store is retried once on a
+        # new port; each attempt is recorded in store_events.
+        deselect = [a for nid in H100X4_PASSED_AT_FCD9582 for a in ("--deselect", nid)]
+        events = "/tmp/store_events.jsonl"
+        env = {
+            **nccl,
+            "MOE_TEST_MIN_WORLD": "4",
+            "MOE_TEST_STORE_RETRY": "1",
+            "MOE_TEST_STORE_TIMEOUT_S": "60",
+            "MOE_TEST_STORE_EVENTS": events,
+        }
+        args = ["--timeout=300", "-v", "-v", "-o", "junit_logging=system-err"]
+        steps.append(_pytest([*DIFFERENTIAL, *deselect, *args], env, timeout=780))
+        ev = Path(events)
+        steps[-1]["store_events"] = (
+            [json.loads(ln) for ln in ev.read_text().splitlines() if ln.strip()]
+            if ev.exists()
+            else []
+        )
+        timeouts = [e for e in steps[-1]["store_events"] if e["store_timeout"]]
+        steps[-1]["store_timeouts"] = len(timeouts)
+        steps[-1]["store_retries"] = sum(1 for e in steps[-1]["store_events"] if e["attempt"] == 2)
     elif stage == "h100_kernels":
-        steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"], timeout=70))
+        steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"], timeout=60))
     elif stage == "t4x4_bundle":
         # Each step answers its own question, so a failure ends that step
         # only (--maxfail) and the next step still runs. Step budgets add up
@@ -389,6 +453,16 @@ def t4x4_chaos() -> dict:
     return _run_stage("t4x4_chaos")
 
 
+@app.function(**_opts("t4x8_ep8"))
+def t4x8_ep8() -> dict:
+    return _run_stage("t4x8_ep8")
+
+
+@app.function(**_opts("h100x4_rerun"))
+def h100x4_rerun() -> dict:
+    return _run_stage("h100x4_rerun")
+
+
 @app.function(**_opts("h100_kernels"))
 def h100_kernels() -> dict:
     return _run_stage("h100_kernels")
@@ -411,6 +485,8 @@ FUNCTIONS = {
     "h100_kernels": h100_kernels,
     "h100x4_nccl": h100x4_nccl,
     "t4x4_chaos": t4x4_chaos,
+    "t4x8_ep8": t4x8_ep8,
+    "h100x4_rerun": h100x4_rerun,
 }
 
 
