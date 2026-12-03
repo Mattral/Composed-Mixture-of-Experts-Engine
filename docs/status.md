@@ -175,13 +175,16 @@ of CPU generators with a CUDA default device.
   (`ep4-E10-k2-imbal-drop`), 0 of 129 at `2e66221` (120 s store timeout,
   per-rank logging: 220 connects, 2.4 s at most). On 2× T4: 0 of 306 tests.
   On 4× H100: 1 of 22 at `fcd9582` (`ep4-E10-k2-bal-drop`), 0 in 52 store
-  setups at `50b3236` (same case passed there); at `fcd9582` all four ranks
+  setups at `50b3236` (same case passed there). The clean run is consistent
+  with the earlier rate (3 in 266 4-rank tests on Modal, about 1%): at that
+  rate, zero in 52 has about a 55–60% chance even if nothing changed, so it is
+  not evidence of a fix. At `fcd9582` all four ranks
   logged `start` at 2.8 s and none, including rank 0, which hosts the store,
   logged `store_connected`, so rank 0 stalled in CUDA device setup or in
   creating the store (a `cuda_ready` log line now separates the two). Not
-  seen on Gloo/CPU, including a 52-minute repro on 2026-12-03: 9 runs of the
-  whole Gloo differential file (2,313 tests, idle and with 12 busy-loop
-  processes), 0 connect failures, 5.0 s longest connect. The store is
+  seen on Gloo/CPU, including a 52-minute repro on 2026-12-03 of the whole
+  Gloo differential file: 9 runs × 257 tests = 2,313 test executions, idle
+  and with 12 busy-loop processes, 0 connect failures, 5.0 s longest connect. The store is
   created by the test harness, not by engine code: `dist.TCPStore(...,
   is_master=rank == 0)` in `_entry`, `moe-engine/tests/_differential.py`
   line 334 at `fcd9582` (line 355 now). Rank 0 hosts it on a port the parent
