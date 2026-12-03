@@ -72,7 +72,7 @@ recorded run.
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0; the pytest summary of that run shows 10 passed |
-| Chaos A (node kill) | ✅ Manual, CPU/Gloo; NCCL 20/20, backend inferred | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL: 20/20 on 4× T4 (`fcd9582`) | Not in CI; not run with `train.py`. On NCCL, `CHAOS_BACKEND=nccl` was configured but the backend each worker used was not recorded: inferred, not recorded |
+| Chaos A (node kill) | ✅ Manual, CPU/Gloo; ⚠️ NCCL | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL on 4× T4: see [GPU runs](#gpu-runs-modal) | Not in CI; not run with `train.py`. NCCL with a fresh store: 20/20 at `fcd9582` (backend inferred, not recorded); at `f0eb056` 17 passed, 1 failed, 1 passed, run 20 not completed, failure detail lost. NCCL with torchrun's shared store: 5/5 recovered at `f0eb056`, each slower (about 78 s against about 28 s). Whether the fix is needed on NCCL is not established |
 | Multi-GPU (NCCL) | ✅ 2 and 4 GPUs, one node | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4 |
 | Multi-node | ❌ | None | |
 
@@ -145,6 +145,7 @@ Result files, JUnit XML and failure output are in
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 4× T4, NCCL, Chaos A | `f0eb056` | ⚠️ fresh store: 17 passed, 1 failed, 1 passed, run 20 not completed; shared store: 5/5 | The fresh-store step hit its 800 s budget during run 20 and its JUnit was lost, so the failure's detail and that step's backend records are not available. In the shared-store step every worker recorded `nccl` on a `cuda` device; runs took about 78 s each |
 | 4× H100, NCCL | `fcd9582` | ❌ 21 passed, 1 failed (stopped at first failure); 2-rank empty batch 6 passed; PP gradients 3 passed | 21 ep=4 forward cases pass. `ep4-E10-k2-bal-drop` failed on a TCPStore connect timeout: no rank, including rank 0, which hosts the store, logged `store_connected`. The other 4-rank cases (layouts incl. dp=4, TP, SP, the ep=4 empty-batch and sweep cases, gradient checks) did not run on H100 |
 | 4× T4, NCCL bundle | `fcd9582` | ✅ 19 + 3 passed; Chaos A 20/20 | FSDP2 dp=4 layouts and the 5 empty-batch cases; the PP gradient tests (pp=2, pp=3, dp2×pp2); Chaos A with a fresh store per restart. `CHAOS_BACKEND=nccl` was configured; the backend each worker used was not recorded |
 | 4× T4, NCCL bundle | `0466845` | ❌ 19 + 3 passed; Chaos A stopped after 3 errors | 3 Chaos A runs passed, then each errored at teardown (`pgrep` missing in the image; fixed in `fcd9582`) |
@@ -175,12 +176,19 @@ of CPU generators with a CUDA default device.
   creating the store (a `cuda_ready` log line now separates the two). Not
   seen on Gloo/CPU, including a 52-minute repro on 2026-12-03: 9 runs of the
   whole Gloo differential file (2,313 tests, idle and with 12 busy-loop
-  processes), 0 connect failures, 5.0 s longest connect. *Cause not
-  determined.*
+  processes), 0 connect failures, 5.0 s longest connect. The store is
+  created by the test harness (`tests/_differential.py`, rank 0 hosts it on a
+  port the parent took from a socket bound to `127.0.0.1:0` and closed), not
+  by engine code. Observation, not a diagnosis: on CPU, a port held by a
+  listener that accepts but never answers made both ranks, rank 0 included,
+  hang past a 5 s store timeout. *Cause not determined.*
 - FSDP2 at dp > 4. *No test case yet* (needs 8 ranks).
-- Chaos A over NCCL with the backend recorded. *Inferred, not recorded:*
-  20/20 on 4× T4 at `fcd9582` with `CHAOS_BACKEND=nccl` configured, but no
-  worker recorded the backend it used. No shared-store baseline on NCCL yet.
+- Chaos A over NCCL with a fresh store per restart, backend recorded.
+  *Inferred, not recorded:* 20/20 at `fcd9582` with `CHAOS_BACKEND=nccl`
+  configured but no backend recorded; at `f0eb056` 17 passed, 1 failed,
+  1 passed and run 20 did not complete (failure detail lost). The shared-store
+  baseline recovered 5/5 on NCCL at `f0eb056`, slower; a larger sample of
+  both is needed before saying whether the fix matters on NCCL.
 - The 4-rank suite on H100 beyond the first 21 ep=4 forward cases. *Not
   run:* the run at `fcd9582` stopped at the store timeout above.
 - Kernel tests on H100. *Not run:* only the router benchmark ran there (it
