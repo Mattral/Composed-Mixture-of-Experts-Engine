@@ -287,6 +287,14 @@ def _ep_cases():
         ("ep4-E8-k2-N1-nodrop", 4, 8, 2, 1, False, 1.0, False, 1.25),
         ("ep2-E4-k2-capmin-drop", 2, 4, 2, 24, True, 1.0, True, 0.01),
         ("ep4-E8-k1-capmin-drop", 4, 8, 1, 24, True, 1.0, True, 0.01),
+        # The same sweep at ep=8: E = ep (one expert per rank), E = 10 (uneven
+        # split) and E = 16; N = 2 and N = 1 leave most ranks with no tokens.
+        ("ep8-E8-k1-allhot-nodrop", 8, 8, 1, 24, True, 10.0, False, 1.25),
+        ("ep8-E10-k1-allhot-nodrop", 8, 10, 1, 24, True, 10.0, False, 1.25),
+        ("ep8-E16-k2-allhot-nodrop", 8, 16, 2, 24, True, 10.0, False, 1.25),
+        ("ep8-E16-k1-N2-nodrop", 8, 16, 1, 2, False, 1.0, False, 1.25),
+        ("ep8-E16-k2-N1-nodrop", 8, 16, 2, 1, False, 1.0, False, 1.25),
+        ("ep8-E16-k1-capmin-drop", 8, 16, 1, 24, True, 1.0, True, 0.01),
     ]
     # Empty batch on one EP rank while its peers have tokens: that rank sends
     # nothing but still receives tokens for its experts and must join every
