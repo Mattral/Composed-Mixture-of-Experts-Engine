@@ -666,7 +666,12 @@ def main(stage: str):
         "memory_gib": mem,
         "timeout_s": timeout,
         "modal_app_id": app.app_id,
-        "cost_estimate_usd": round(cost(stage, elapsed), 4),
+        # Elapsed is wall-clock time and includes queueing. With no result
+        # (e.g. the container never started) it is not a cost: none is given.
+        "cost_estimate_usd": round(cost(stage, elapsed), 4) if payload else None,
+        "cost_note": None
+        if payload
+        else "no result returned; elapsed may be queue time; billed amount: settled Modal bill",
         "price_date": PRICE_DATE,
         "result": payload,
     }
@@ -690,7 +695,10 @@ def main(stage: str):
             step["full_output_file"] = path.name
     out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"status={status} elapsed={elapsed:.0f}s (wall clock incl. image build and queue)")
-    print(f"cost at that elapsed time: ~${record['cost_estimate_usd']:.2f}")
+    if payload:
+        print(f"cost at that elapsed time: ~${record['cost_estimate_usd']:.2f}")
+    else:
+        print(f"no result returned: {record['cost_note']}")
     if payload:
         for s in payload["steps"]:
             print(f"  rc={s['rc']} {s['seconds']:>6}s  {s['cmd'][:90]}  {s.get('summary', '')}")
