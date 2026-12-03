@@ -53,6 +53,7 @@ import shutil
 import signal
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Dict, Iterator, List, Tuple
@@ -357,7 +358,40 @@ def test_chaos_baseline_no_fault(tmp_path: Path) -> None:
 # ==========================================================================
 # Scenario A: sudden node failure (SIGKILL) + TorchElastic recovery.
 # ==========================================================================
-@pytest.mark.timeout(240)
+# Per-run limit for Scenario A; CHAOS_A_TIMEOUT_S shortens it for runs where
+# a hang is the expected failure (a recovered run takes under 30 s).
+_A_TIMEOUT_S = int(os.environ.get("CHAOS_A_TIMEOUT_S", "240"))
+
+
+def _check_backend(tele: Dict[int, Dict[int, List[dict]]]) -> List[str]:
+    """Print the backend and device every worker's process group used (one
+    ``[chaos-backend]`` JSON line on stderr, kept in the JUnit XML) and return
+    the mismatches with CHAOS_BACKEND."""
+    requested = os.environ.get("CHAOS_BACKEND", "gloo")
+    workers = [
+        {"rank": r, "generation": g, "backend": ev.get("backend"), "device": ev.get("device")}
+        for r, gens in sorted(tele.items())
+        for g, events in sorted(gens.items())
+        for ev in events
+        if ev.get("event") == "pg_ready"
+    ]
+    print(
+        "[chaos-backend] " + json.dumps({"requested": requested, "workers": workers}),
+        file=sys.stderr,
+        flush=True,
+    )
+    bad = [
+        w
+        for w in workers
+        if w["backend"] != requested
+        or (requested == "nccl" and not str(w["device"]).startswith("cuda"))
+    ]
+    if not workers:
+        return ["no pg_ready event in any worker's telemetry"]
+    return [f"rank {w['rank']} gen {w['generation']}: {w['backend']} on {w['device']}" for w in bad]
+
+
+@pytest.mark.timeout(_A_TIMEOUT_S)
 def test_chaos_scenario_a_sudden_node_failure(tmp_path: Path) -> None:
     """SIGKILL local rank 2 mid-run. Assert TorchElastic re-rendezvous,
     resume from the last sharded snapshot, and bit-exact checksum identity
@@ -372,18 +406,26 @@ def test_chaos_scenario_a_sudden_node_failure(tmp_path: Path) -> None:
         "CHAOS_KILL_STEP": str(kill_step),
         "CHAOS_KILL_RANK": str(kill_rank),
     }
-    with _torchrun_session(
-        nproc=world,
-        max_restarts=2,
-        env=env,
-        timeout=240,
-    ) as (proc, log):
-        pass
+    session_s = max(_A_TIMEOUT_S - 15, 30)  # leave time to record the backend
+    timed_out = False
+    try:
+        with _torchrun_session(
+            nproc=world,
+            max_restarts=2,
+            env=env,
+            timeout=session_s,
+        ) as (proc, log):
+            pass
+    except subprocess.TimeoutExpired:
+        timed_out = True
+    tele = _load_telemetry(tmp_path)
+    backend_errors = _check_backend(tele)
+    assert not timed_out, f"scenario A did not finish within {session_s} s (hang)"
     assert proc.returncode == 0, (
         f"scenario A torchrun nonzero exit (rc={proc.returncode}):\n{log[-6000:]}"
     )
+    assert not backend_errors, f"process group backend is not CHAOS_BACKEND: {backend_errors}"
 
-    tele = _load_telemetry(tmp_path)
     finals = _load_finals(tmp_path)
 
     assert set(tele.keys()) == set(range(world)), (

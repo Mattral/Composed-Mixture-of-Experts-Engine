@@ -220,7 +220,14 @@ def main() -> int:
                 init_method=init_method,
                 timeout=timeout,
             )
-            emit(event="pg_ready", attempt=attempt)
+            # The backend the process group actually uses, and this rank's
+            # device; the test checks them against CHAOS_BACKEND.
+            emit(
+                event="pg_ready",
+                attempt=attempt,
+                backend=str(dist.get_backend()),
+                device=str(device),
+            )
             break
         except Exception as e:
             base = min(10.0, 0.5 * attempt)

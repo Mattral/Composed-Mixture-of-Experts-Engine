@@ -83,6 +83,9 @@ STAGES = {
     # 4x H100: the 4-rank NCCL correctness suite, the 2-rank empty-batch cases
     # and the PP gradient tests. Hard cap 1400 s (about $6.39, under $6.60).
     "h100x4_nccl": ("H100:4", "H100", 4, 8.0, 32, 1400, 600),
+    # Chaos A on 4x T4 over NCCL: 20 runs with a fresh store per restart, then
+    # 5 with torchrun's shared store (120 s per run). Hard cap 1700 s ($1.41).
+    "t4x4_chaos": ("T4:4", "T4", 4, 8.0, 32, 1700, 1220),
     # Kernel tests only; the 85 s timeout keeps one run under $0.10.
     "h100_kernels": ("H100", "H100", 1, 2.0, 16, 85, 45),
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
@@ -218,6 +221,27 @@ KERNELS = [
 ]
 
 
+def _chaos_backends(step: dict) -> list:
+    """Per-run ``[chaos-backend]`` records (backend and device of every
+    worker's process group) from the step's JUnit XML."""
+    import xml.etree.ElementTree as ET
+
+    out = []
+    if not step.get("junit_xml"):
+        return out
+    for case in ET.fromstring(step["junit_xml"]).iter("testcase"):
+        err = case.find("system-err")
+        text = err.text if err is not None and err.text else ""
+        recs = [
+            json.loads(ln.split("[chaos-backend] ", 1)[1])
+            for ln in text.splitlines()
+            if "[chaos-backend] " in ln
+        ]
+        passed = all(case.find(k) is None for k in ("failure", "error", "skipped"))
+        out.append({"test": case.get("name"), "passed": passed, "records": recs})
+    return out
+
+
 def _run_stage(stage: str) -> dict:
     steps = []
     nccl = {"MOE_TEST_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
@@ -248,6 +272,19 @@ def _run_stage(stage: str) -> dict:
         steps.append(_pytest([*empty2, *args], nccl, timeout=120))
         pp = ["tests/test_pipeline_parallel.py", "-k", "grads_match_dense"]
         steps.append(_pytest([*pp, *args], nccl, timeout=200))
+    elif stage == "t4x4_chaos":
+        # Every run prints the backend and device of each worker's process
+        # group; a run whose backend is not CHAOS_BACKEND fails. Step budgets
+        # add up to 1500 s, under the stage's 1700 s hard timeout.
+        chaos = ["tests/test_chaos.py", "-k", "scenario_a", "-o", "junit_logging=system-err"]
+        fixed = {"CHAOS_BACKEND": "nccl", "NCCL_DEBUG": "WARN"}
+        steps.append(_pytest([*chaos, "--count=20", "--maxfail=3"], fixed, timeout=800))
+        # Baseline: torchrun's default shared store. A hang is the expected
+        # failure, so each run is limited to 120 s; all 5 runs are kept.
+        shared = {**fixed, "TORCH_DISABLE_SHARE_RDZV_TCP_STORE": "0", "CHAOS_A_TIMEOUT_S": "120"}
+        steps.append(_pytest([*chaos, "--count=5"], shared, timeout=700))
+        for s in steps:
+            s["chaos_backend"] = _chaos_backends(s)
     elif stage == "h100_kernels":
         steps.append(_pytest([*KERNELS, "-m", "cpu or gpu", "-x"], timeout=70))
     elif stage == "t4x4_bundle":
@@ -347,6 +384,11 @@ def h100x4_nccl() -> dict:
     return _run_stage("h100x4_nccl")
 
 
+@app.function(**_opts("t4x4_chaos"))
+def t4x4_chaos() -> dict:
+    return _run_stage("t4x4_chaos")
+
+
 @app.function(**_opts("h100_kernels"))
 def h100_kernels() -> dict:
     return _run_stage("h100_kernels")
@@ -368,6 +410,7 @@ FUNCTIONS = {
     "t4x4_bundle": t4x4_bundle,
     "h100_kernels": h100_kernels,
     "h100x4_nccl": h100x4_nccl,
+    "t4x4_chaos": t4x4_chaos,
 }
 
 
