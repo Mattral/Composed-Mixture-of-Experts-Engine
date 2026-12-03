@@ -23,6 +23,7 @@ app, checked on 2026-12-03. Credits only; no charges beyond the monthly credits 
 | 2026-12-02 | t4x2_nccl final (cap $0.48), commit 12e17cd, stopped by the operator before it finished | ap-TQAGbAYV4AriiQxHL97XXz | — | $0.30 / $0.48 | $0.3156 | no result: the client was stopped on request |
 | 2026-12-02 | t4x2_nccl final rerun, commit 12e17cd | ap-ed8u8Jl2558wRKDedkTp6Y | 552 s | $0.30 / $0.48 | $0.2619 | passed: 161 passed, 105 skipped (4-rank); every 2-rank case incl. the degenerate sweep. The last GPU run of this work |
 | 2026-12-02 | t4_smoke on PR #5 (router eager default), commit fe2331c | ap-x5l6iqziskf3sRDYGTekAW | 45 s | $0.03 / $0.09 | $0.0100 | passed: kernels 63 passed 1 skipped (Triton, strict); train smoke on CUDA; benchmark rows record router_path: Triton rows "triton", MoE layer on CUDA "eager" |
+| 2026-12-03 | t4x4_bundle, commit 0466845 (PR #10 head) | ap-bPSnDQkh7kVxQMaqnJQdaR | 204 s | $0.96 / $2.00 | not settled (≈$0.17 at elapsed) | dp4 + empty-batch 19 passed and PP gradients 3 passed on NCCL. Chaos A: 3 runs passed, then each errored at teardown (`pgrep` not in the image), stopping the step at 3 errors; procps added to the image |
 
 Billed / expected on the rehearsals was 1.9× and 1.3×. The per-second
 formula applied to the actual elapsed time was within 5% of the bill; the

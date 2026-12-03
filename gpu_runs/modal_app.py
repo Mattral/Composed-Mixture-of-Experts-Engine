@@ -55,6 +55,8 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(TORCH, index_url=TORCH_INDEX)
     .pip_install(*DEPS)
+    # procps: pgrep, used by test_chaos.py's check for leftover workers.
+    .apt_install("procps")
     .env({"PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
     .add_local_dir(
         REPO / "moe-engine",
