@@ -51,4 +51,6 @@ telemetry:
   tensorboard_dir: /tmp/moe-engine/logs/tb
   json_path: /tmp/moe-engine/logs/step.jsonl
   mfu_target: 0.55
-  hardware_peak_tflops: 989.0
+  # The smoke run is float32 on CPU (CI) or on one T4 (gpu_runs t4_smoke).
+  # 8.1 = T4 FP32 peak (NVIDIA T4 datasheet). On CPU the MFU is not meaningful.
+  hardware_peak_tflops: 8.1

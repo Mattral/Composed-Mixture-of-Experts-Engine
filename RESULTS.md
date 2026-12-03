@@ -356,7 +356,10 @@ test counts are in [`docs/testing.md`](docs/testing.md).
 
 ## Telemetry Sample (real output from `train.py --smoke`)
 
-From `configs/smoke.yaml` on CPU, v0.3.3 (actual captured output):
+From `configs/smoke.yaml` on CPU, v0.3.3 (actual captured output). The
+`mfu` and `sparse_mfu` values were computed against the config's peak at
+the time, 989 TFLOPS (H100 BF16), so they say nothing about this CPU run;
+the smoke config now uses the T4 FP32 peak (8.1 TFLOPS).
 
 ```jsonc
 {
