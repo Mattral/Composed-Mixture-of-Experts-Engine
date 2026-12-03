@@ -18,8 +18,8 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <circle class="m-ci" cx="188" cy="112.0" r="6"/>
 <text class="t1" x="200" y="116.0" font-size="12">dp=2, 4</text>
 <circle class="m-manual-ring" cx="629" cy="108.0" r="5.25"/><path class="m-manual" d="M629 102.0A6 6 0 0 0 629 114.0Z"/>
-<text class="t1" x="641" y="112.0" font-size="12">dp=2, 2-4 T4</text>
-<text class="t2" x="641" y="124.0" font-size="10">@ 12e17cd, 2e66221</text>
+<text class="t1" x="641" y="112.0" font-size="12">dp=2, 4; 2-4 T4</text>
+<text class="t2" x="641" y="124.0" font-size="10">@ 12e17cd, 2e66221, fcd9582</text>
 <line class="grid" x1="16" x2="744" y1="128" y2="128"/>
 <text class="t1" x="16" y="148.0" font-size="13">EP all-to-all</text>
 <circle class="m-ci" cx="188" cy="144.0" r="6"/>
@@ -45,8 +45,9 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t1" x="16" y="244.0" font-size="13">PP (1F1B)</text>
 <circle class="m-ci" cx="188" cy="240.0" r="6"/>
 <text class="t1" x="200" y="244.0" font-size="12">pp=2, 3; dp2×pp2</text>
-<circle class="m-none" cx="629" cy="240.0" r="5.25"/>
-<text class="t2" x="641" y="244.0" font-size="12">not run</text>
+<circle class="m-manual-ring" cx="629" cy="236.0" r="5.25"/><path class="m-manual" d="M629 230.0A6 6 0 0 0 629 242.0Z"/>
+<text class="t1" x="641" y="240.0" font-size="12">pp=2, 3; dp2×pp2, 4 T4/H100</text>
+<text class="t2" x="641" y="252.0" font-size="10">@ fcd9582</text>
 <line class="grid" x1="16" x2="744" y1="256" y2="256"/>
 <text class="t1" x="16" y="276.0" font-size="13">CUDA-stream overlap</text>
 <circle class="m-none" cx="482" cy="272.0" r="5.25"/>
@@ -83,8 +84,9 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t2" x="200" y="404.0" font-size="12">not run</text>
 <circle class="m-manual-ring" cx="335" cy="400.0" r="5.25"/><path class="m-manual" d="M335 394.0A6 6 0 0 0 335 406.0Z"/>
 <text class="t1" x="347" y="404.0" font-size="12">2/20 → 20/20 fixed</text>
-<circle class="m-none" cx="629" cy="400.0" r="5.25"/>
-<text class="t2" x="641" y="404.0" font-size="12">not run</text>
+<circle class="m-manual-ring" cx="629" cy="396.0" r="5.25"/><path class="m-manual" d="M629 390.0A6 6 0 0 0 629 402.0Z"/>
+<text class="t1" x="641" y="400.0" font-size="12">20/20, 4× T4, backend inferred</text>
+<text class="t2" x="641" y="412.0" font-size="10">@ fcd9582</text>
 <line class="grid" x1="16" x2="744" y1="416" y2="416"/>
 <circle class="m-ci" cx="22" cy="438" r="6"/>
 <text class="t2" x="34" y="442" font-size="12">Push CI</text>

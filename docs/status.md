@@ -14,7 +14,7 @@ are out of date.
 
 Each row is a component; each column is a kind of evidence. A filled dot means a push CI job checks it on every push to `main`; a half-filled dot means a run outside CI, recorded in `docs/status.md`; a hollow dot means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran (`dp=2` is two data-parallel ranks; `2-4 T4` is two and four T4 GPUs in one node). A second line `@ ...` names the commit(s) the GPU run verified.
 
-As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 5 manual, 3 not run.
+As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 push CI, 3 not run; Manual run (CPU): 3 manual; Single GPU: 1 manual, 2 not run; Multi-GPU (NCCL): 7 manual, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -54,15 +54,15 @@ recorded run.
 | Router backend on GPU | ✅ | Push CI: `test_router_backend.py`; 1× T4 at `fe2331c` | Eager fp32 PyTorch is the default on CUDA; the Triton kernel is opt-in (`MOE_ROUTER_BACKEND=triton` or `backend="triton"`). `MOE_ROUTER_STRICT=1` raises instead of falling back to the reference path. CPU always uses the fp64 reference path. The router profile and each benchmark row record the path that ran. On 1× T4 the MoE layer ran the eager path, Triton rows ran strict, and the kernel tests passed with Triton selected |
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
-| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, degenerate routing (a rank with no tokens), and an empty batch on one rank (CPU/Gloo only). NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`) |
+| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, degenerate routing (a rank with no tokens), and an empty batch on one rank. NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`); the empty-batch cases pass on 4× T4 (`fcd9582`); on 4× H100 (`fcd9582`) 21 ep=4 forward cases and the 2-rank empty-batch cases pass |
 | CUDA-stream compute/comm overlap | ⚠️ Correctness only | NCCL ep=2 on 2× T4 | The stream ordering was fixed after the first NCCL run hung (fd594c9). Overlap itself has not been measured |
-| DP via FSDP2 | ✅ CPU/Gloo; ✅ NCCL dp=2 | Push CI: `test_differential.py`, `test_grad_sync.py`. NCCL: 2× T4 | dp=2, and dp=4 on CPU/Gloo only (`dp4`, `aux-dp4`, `clip-dp4` layouts); experts sharded over DP (ADR-011); pinned torch 2.14.1. On 4× T4 the dp2×ep2 and dp2×sp2 layouts and the FSDP2 expert-data-parallel test pass |
+| DP via FSDP2 | ✅ CPU/Gloo; ✅ NCCL dp=2, 4 | Push CI: `test_differential.py`, `test_grad_sync.py`. NCCL: 2× T4; 4× T4 (`fcd9582`) | dp=2 and dp=4 (`dp4`, `aux-dp4`, `clip-dp4` layouts; dp=4 on NCCL on 4× T4 at `fcd9582`); experts sharded over DP (ADR-011); pinned torch 2.14.1. On 4× T4 the dp2×ep2 and dp2×sp2 layouts and the FSDP2 expert-data-parallel test pass |
 | TP | ✅ CPU/Gloo; ✅ NCCL tp=2 | Push CI: `test_differential.py`, `test_train_step.py`, `*_2rank` in `test_tensor_parallel.py`. NCCL: 2× T4 | tp=2 (ADR-008, ADR-010) |
 | SP | ✅ CPU/Gloo | Push CI: `test_differential.py`, `*_2rank` in `test_sequence_parallel_v03.py` | sp=2, non-divisible lengths, fused `next_weight` path (ADR-007) |
 | Global-mean objective, grad clipping | ✅ CPU/Gloo | Push CI: `test_layout_*`, `clip-*`, `test_train_step.py` | 7 layouts (ADR-011) |
 | Capacity dropping | ✅ | Push CI: `test_capacity_dropping.py`, EP capacity cases | Per expert across slots, before dispatch (ADR-011) |
 | PP scheduling | ✅ | Push CI: 25 single-process cases in `test_pipeline_parallel.py` | 1F1B warmup, steady state, cooldown |
-| PP across processes | ✅ CPU/Gloo | Push CI: 5 `test_pp_multiprocess_*` tests | 2 and 3 stages, and dp=2 × pp=2; outputs and every stage gradient vs a dense reference. Not combined with EP/TP or `train.py` |
+| PP across processes | ✅ CPU/Gloo; ✅ NCCL | Push CI: 5 `test_pp_multiprocess_*` tests. NCCL: the 3 gradient tests on 4× T4 and on 4× H100 (`fcd9582`) | 2 and 3 stages, and dp=2 × pp=2; outputs and every stage gradient vs a dense reference. Not combined with EP/TP or `train.py` |
 | MFU accounting | ✅ | Push CI: `test_mfu.py`, `test_mfu_v02.py` | MoE-sparse formula |
 | `MoEConfig` | ✅ | Push CI: `test_config.py` | Field-level validation errors |
 | Checkpointing | ✅ CPU | Push CI: `test_elastic*.py`. Manual: `test_smoke_e2e.py` | Local and `file://` tiers in CI; S3 tier only under moto, manual |
@@ -72,7 +72,7 @@ recorded run.
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0; the pytest summary of that run shows 10 passed |
-| Chaos A (node kill) | ✅ Manual, CPU/Gloo | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store | Not in CI; not run on NCCL or with `train.py` |
+| Chaos A (node kill) | ✅ Manual, CPU/Gloo; NCCL 20/20, backend inferred | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL: 20/20 on 4× T4 (`fcd9582`) | Not in CI; not run with `train.py`. On NCCL, `CHAOS_BACKEND=nccl` was configured but the backend each worker used was not recorded: inferred, not recorded |
 | Multi-GPU (NCCL) | ✅ 2 and 4 GPUs, one node | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4 |
 | Multi-node | ❌ | None | |
 
@@ -145,6 +145,9 @@ Result files, JUnit XML and failure output are in
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 4× H100, NCCL | `fcd9582` | ❌ 21 passed, 1 failed (stopped at first failure); 2-rank empty batch 6 passed; PP gradients 3 passed | 21 ep=4 forward cases pass. `ep4-E10-k2-bal-drop` failed on a TCPStore connect timeout: no rank, including rank 0, which hosts the store, logged `store_connected`. The other 4-rank cases (layouts incl. dp=4, TP, SP, the ep=4 empty-batch and sweep cases, gradient checks) did not run on H100 |
+| 4× T4, NCCL bundle | `fcd9582` | ✅ 19 + 3 passed; Chaos A 20/20 | FSDP2 dp=4 layouts and the 5 empty-batch cases; the PP gradient tests (pp=2, pp=3, dp2×pp2); Chaos A with a fresh store per restart. `CHAOS_BACKEND=nccl` was configured; the backend each worker used was not recorded |
+| 4× T4, NCCL bundle | `0466845` | ❌ 19 + 3 passed; Chaos A stopped after 3 errors | 3 Chaos A runs passed, then each errored at teardown (`pgrep` missing in the image; fixed in `fcd9582`) |
 | 1× T4 | `ab6616d` | ✅ 63 passed, 1 skipped | Triton kernel tests on CUDA, `train.py --smoke`, router benchmark with an eager PyTorch GPU baseline |
 | 2× T4, NCCL | `ab6616d` | ❌ hang | An EP all-to-all hung: CUDA-stream ordering bug, fixed in `fd594c9` |
 | 2× T4, NCCL | `865b322` | ❌ 150 passed, 3 failed | Test-harness bugs (CPU generators under a CUDA default device), fixed in `86e0414` |
@@ -166,19 +169,20 @@ of CPU generators with a CUDA default device.
   4× T4: 1 of 91 at `ed2e243` (`dp2-tp2` token count), 1 of 24 at `0bf8eec`
   (`ep4-E10-k2-imbal-drop`), 0 of 129 at `2e66221` (120 s store timeout,
   per-rank logging: 220 connects, 2.4 s at most). On 2× T4: 0 of 306 tests.
-  Not seen on Gloo/CPU. *Cause not determined.*
-- FSDP2 at dp=4 on NCCL. *Not run:* dp=4 passes on CPU/Gloo in push CI
-  (`dp4`, `aux-dp4`, `clip-dp4`). dp > 4: *no test case yet* (needs 8 ranks).
-- An empty batch on one EP rank while its peers have tokens, on NCCL. *Not
-  run:* 5 cases pass on CPU/Gloo in push CI (`*-empty*`). Four of them also
-  pass before `a629aba`, because the empty rank still receives tokens for its
-  experts; `ep2-E4-k1-empty1-allhot`, where it receives none, fails there.
-- Chaos A over NCCL. *Not run:* `_chaos_worker.py` takes
-  `CHAOS_BACKEND=nccl` (one GPU per local rank); it has not run on a GPU.
-- Pipeline parallelism on NCCL. *Not run:* the three
-  `test_pp_multiprocess_*_grads_match_dense` tests take
-  `MOE_TEST_BACKEND=nccl`, and the stage headers and micro-batch count are
-  now created on the stage's device (NCCL sends only CUDA tensors).
+  On 4× H100: 1 of 22 at `fcd9582` (`ep4-E10-k2-bal-drop`); all four ranks
+  logged `start` at 2.8 s and none, including rank 0, which hosts the store,
+  logged `store_connected`, so rank 0 stalled in CUDA device setup or in
+  creating the store (a `cuda_ready` log line now separates the two). Not
+  seen on Gloo/CPU, including a 52-minute repro on 2026-12-03: 9 runs of the
+  whole Gloo differential file (2,313 tests, idle and with 12 busy-loop
+  processes), 0 connect failures, 5.0 s longest connect. *Cause not
+  determined.*
+- FSDP2 at dp > 4. *No test case yet* (needs 8 ranks).
+- Chaos A over NCCL with the backend recorded. *Inferred, not recorded:*
+  20/20 on 4× T4 at `fcd9582` with `CHAOS_BACKEND=nccl` configured, but no
+  worker recorded the backend it used. No shared-store baseline on NCCL yet.
+- The 4-rank suite on H100 beyond the first 21 ep=4 forward cases. *Not
+  run:* the run at `fcd9582` stopped at the store timeout above.
 - Kernel tests on H100. *Not run:* only the router benchmark ran there (it
   compiles and runs on sm_90). Stage `h100_kernels` (85 s timeout) is ready.
 - Multi-node. *Needs hardware:* more than one node.

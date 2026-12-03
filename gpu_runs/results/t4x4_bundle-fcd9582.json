@@ -1,0 +1,86 @@
+{
+ "stage": "t4x4_bundle",
+ "status": "ok",
+ "commit": "fcd9582",
+ "tree_dirty": false,
+ "started_utc": "2026-12-03T04:21:24+00:00",
+ "elapsed_s": 909.7,
+ "gpu_spec": "T4:4",
+ "gpu_count": 4,
+ "backend": "nccl",
+ "cpu_cores": 8.0,
+ "memory_gib": 32,
+ "timeout_s": 2400,
+ "modal_app_id": "ap-vFi7iln5bSkUYGDrSfgGlZ",
+ "cost_estimate_usd": 0.7567,
+ "price_date": "2026-12-01",
+ "result": {
+  "env": {
+   "python": "3.12.10",
+   "torch": "2.14.1+cu126",
+   "cuda_runtime": "12.6",
+   "cuda_available": true,
+   "gpus": [
+    "Tesla T4",
+    "Tesla T4",
+    "Tesla T4",
+    "Tesla T4"
+   ],
+   "capability": [
+    "7.5",
+    "7.5",
+    "7.5",
+    "7.5"
+   ],
+   "triton": "3.8.0",
+   "nccl": "2.29.3",
+   "nvidia_smi": [
+    "Tesla T4, 620.70.06, 15360 MiB",
+    "Tesla T4, 620.70.06, 15360 MiB",
+    "Tesla T4, 620.70.06, 15360 MiB",
+    "Tesla T4, 620.70.06, 15360 MiB"
+   ]
+  },
+  "steps": [
+   {
+    "cmd": "python -m pytest tests/test_differential.py -k dp4 or empty --maxfail=1 --timeout=150 -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN"
+    },
+    "rc": 0,
+    "seconds": 76.5,
+    "tail": "...................                                                      [100%]\n19 passed, 238 deselected in 72.33s (0:01:12)\n",
+    "failure_lines": [],
+    "summary": "19 passed, 238 deselected in 72.33s (0:01:12)",
+    "junit_file": "t4x4_bundle-fcd9582.step0.junit.xml"
+   },
+   {
+    "cmd": "python -m pytest tests/test_pipeline_parallel.py -k grads_match_dense --maxfail=1 --timeout=150 -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN"
+    },
+    "rc": 0,
+    "seconds": 29.2,
+    "tail": "...                                                                      [100%]\n3 passed, 27 deselected in 26.25s\n",
+    "failure_lines": [],
+    "summary": "3 passed, 27 deselected in 26.25s",
+    "junit_file": "t4x4_bundle-fcd9582.step1.junit.xml"
+   },
+   {
+    "cmd": "python -m pytest tests/test_chaos.py -k scenario_a --count=20 --maxfail=3 -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "CHAOS_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN"
+    },
+    "rc": 0,
+    "seconds": 556.4,
+    "tail": "....................                                                     [100%]\n20 passed, 40 deselected in 553.77s (0:09:13)\n",
+    "failure_lines": [],
+    "summary": "20 passed, 40 deselected in 553.77s (0:09:13)",
+    "junit_file": "t4x4_bundle-fcd9582.step2.junit.xml"
+   }
+  ]
+ }
+}

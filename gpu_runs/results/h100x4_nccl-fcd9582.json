@@ -1,0 +1,90 @@
+{
+ "stage": "h100x4_nccl",
+ "status": "ok",
+ "commit": "fcd9582",
+ "tree_dirty": false,
+ "started_utc": "2026-12-03T04:37:10+00:00",
+ "elapsed_s": 461.2,
+ "gpu_spec": "H100:4",
+ "gpu_count": 4,
+ "backend": "nccl",
+ "cpu_cores": 8.0,
+ "memory_gib": 32,
+ "timeout_s": 1400,
+ "modal_app_id": "ap-acEEUtyd5bkA9MwYz662O5",
+ "cost_estimate_usd": 2.1048,
+ "price_date": "2026-12-01",
+ "result": {
+  "env": {
+   "python": "3.12.10",
+   "torch": "2.14.1+cu126",
+   "cuda_runtime": "12.6",
+   "cuda_available": true,
+   "gpus": [
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 80GB HBM3"
+   ],
+   "capability": [
+    "9.0",
+    "9.0",
+    "9.0",
+    "9.0"
+   ],
+   "triton": "3.8.0",
+   "nccl": "2.29.3",
+   "nvidia_smi": [
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB",
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB",
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB",
+    "NVIDIA H100 80GB HBM3, 620.70.06, 81559 MiB"
+   ]
+  },
+  "steps": [
+   {
+    "cmd": "python -m pytest tests/test_differential.py tests/test_comm_ops.py tests/test_grad_sync.py tests/test_train_step.py --maxfail=1 --timeout=150 -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN",
+     "MOE_TEST_MIN_WORLD": "4"
+    },
+    "rc": 1,
+    "seconds": 401.4,
+    "tail": "5 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:16692 - retrying (try=0, timeout=120000ms, delay=86782ms): The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).\nException raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):\nframe #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b9618aaf60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)\nframe #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b9618ab05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)\nframe #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b9618ab0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)\nframe #3: <unknown function> + 0x15ea028 (0x2b96c29b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #4: <unknown function> + 0x69d9b5d (0x2b96c7da4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #5: <unknown function> + 0x69d9d9f (0x2b96c7da4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #6: <unknown function> + 0x69da28b (0x2b96c7da528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #7: <unknown function> + 0x69359d3 (0x2b96c7d009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2b96c7d0975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #9: <unknown function> + 0xf628c7 (0x2b96c0b6c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\nframe #10: <unknown function> + 0xf77f8e (0x2b96c0b81f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\nframe #11: <unknown function> + 0x406542 (0x2b96c0010542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\n<omitting python frames>\nframe #17: <unknown function> + 0x4049fb (0x2b96c000e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\nframe #27: <unknown function> + 0x2724a (0x2b96175eb24a in /usr/lib/x86_64-linux-gnu/libc.so.6)\nframe #28: __libc_start_main + 0x85 (0x2b96175eb305 in /usr/lib/x86_64-linux-gnu/libc.so.6)\nframe #29: _start + 0x21 (0x5637c8f6d071 in /usr/local/bin/python)\n\n[E1203 04:42:53.059557010 socket.cpp:1028] [c10d] The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).\n[W1203 04:42:53.059840468 TCPStore.cpp:340] [c10d] TCP client failed to connect/validate to host 127.0.0.1:16692 - retrying (try=0, timeout=120000ms, delay=64365ms): The client socket has timed out after 120000ms while trying to connect to (127.0.0.1, 16692).\nException raised from throwTimeoutError at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/socket.cpp:1030 (most recent call first):\nframe #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2afecf6af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)\nframe #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2afecf6b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)\nframe #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2afecf6b0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)\nframe #3: <unknown function> + 0x15ea028 (0x2aff795b5028 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #4: <unknown function> + 0x69d9b5d (0x2aff7e9a4b5d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #5: <unknown function> + 0x69d9d9f (0x2aff7e9a4d9f in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #6: <unknown function> + 0x69da28b (0x2aff7e9a528b in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #7: <unknown function> + 0x69359d3 (0x2aff7e9009d3 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #8: c10d::TCPStore::TCPStore(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10d::TCPStoreOptions const&) + 0x41d (0x2aff7e90975d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)\nframe #9: <unknown function> + 0xf628c7 (0x2aff7776c8c7 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\nframe #10: <unknown function> + 0xf77f8e (0x2aff77781f8e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\nframe #11: <unknown function> + 0x406542 (0x2aff76c10542 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\n<omitting python frames>\nframe #17: <unknown function> + 0x4049fb (0x2aff76c0e9fb in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)\nframe #27: <unknown function> + 0x2724a (0x2afece24824a in /usr/lib/x86_64-linux-gnu/libc.so.6)\nframe #28: __libc_start_main + 0x85 (0x2afece248305 in /usr/lib/x86_64-linux-gnu/libc.so.6)\nframe #29: _start + 0x21 (0x5651aed1e071 in /usr/local/bin/python)\n\n=========================== short test summary info ============================\nFAILED tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-bal-drop]\nSKIPPED [24] tests/_differential.py:374: world size 2 below MOE_TEST_MIN_WORLD\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 21 passed, 24 skipped in 397.88s (0:06:37)\n",
+    "failure_lines": [
+     "FAILED tests/test_differential.py::test_ep_forward_matches_dense[ep4-E10-k2-bal-drop]"
+    ],
+    "summary": "1 failed, 21 passed, 24 skipped in 397.88s (0:06:37)",
+    "junit_file": "h100x4_nccl-fcd9582.step0.junit.xml",
+    "full_output_file": "h100x4_nccl-fcd9582.step0.failed.log"
+   },
+   {
+    "cmd": "python -m pytest tests/test_differential.py -k empty and ep2 --maxfail=1 --timeout=150 -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN"
+    },
+    "rc": 0,
+    "seconds": 24.9,
+    "tail": "......                                                                   [100%]\n6 passed, 251 deselected in 22.26s\n",
+    "failure_lines": [],
+    "summary": "6 passed, 251 deselected in 22.26s",
+    "junit_file": "h100x4_nccl-fcd9582.step1.junit.xml"
+   },
+   {
+    "cmd": "python -m pytest tests/test_pipeline_parallel.py -k grads_match_dense --maxfail=1 --timeout=150 -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN"
+    },
+    "rc": 0,
+    "seconds": 28.8,
+    "tail": "...                                                                      [100%]\n3 passed, 27 deselected in 26.83s\n",
+    "failure_lines": [],
+    "summary": "3 passed, 27 deselected in 26.83s",
+    "junit_file": "h100x4_nccl-fcd9582.step2.junit.xml"
+   }
+  ]
+ }
+}
