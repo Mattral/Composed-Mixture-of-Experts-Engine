@@ -133,7 +133,7 @@ torchrun --standalone --nproc_per_node=4 \
   --max-steps 20 --smoke --profile
 ```
 
-This tests EP all-to-all overlap, TP bandwidth, PP scheduling, and FSDP2 at
+This tests the EP all-to-alls, TP bandwidth, PP scheduling, and FSDP2 at
 `world_size=4`. Not required for most development.
 
 ---

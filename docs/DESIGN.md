@@ -133,12 +133,11 @@ target rank; the combine phase returns computed expert outputs to the originatin
 rank. Both phases use `all_to_all_single` with pre-computed send/recv count
 tensors derived from `dispatch_cnt` per rank.
 
-**Compute-comm overlap:** Expert FFN compute runs on the default CUDA stream.
-Dispatch runs on `_CommStream` (high priority). A `torch.cuda.Event` records
-the dispatch completion. Combine waits on that event before using expert outputs.
-This allows expert compute for locally-owned tokens and the dispatch collective
-to execute concurrently. An observed ~40% reduction in net collective overhead
-at EP=8 on NVLink-connected H100 nodes is not yet validated.
+**Communication stream:** EP dispatch and combine run on `_CommStream` (high
+priority); expert FFN compute runs on the default CUDA stream. The current
+stream waits for each collective and the host waits on its completion event,
+so communication and compute are serialized: a profiler trace (2× L4, ep=2,
+one run) shows no overlap. Chunked comm/compute pipelining is not implemented.
 
 **Token Conservation invariant:** `sum(dispatch_cnt) == N × K` is asserted
 every forward pass. This catches any routing bug immediately rather than letting
@@ -224,9 +223,9 @@ context (e.g., from a SIGTERM handler).
 
 **v0.3 collective telemetry fields:**
 - `expert_compute_ms` — wall-clock time of all local expert FFN compute.
-- `comm_compute_overlap_ratio` — `dispatch_ms / expert_compute_ms`. Values
-  near 1.0 indicate near-complete overlap. Values > 1.0 mean communication
-  is the bottleneck. Target 0.3–0.6 at EP=8 on NVLink-connected H100s.
+- `comm_compute_overlap_ratio` — `dispatch_ms / expert_compute_ms`, a ratio of
+  two latencies; it does not measure overlap. Values > 1.0 mean the dispatch
+  takes longer than the expert compute.
 
 ---
 

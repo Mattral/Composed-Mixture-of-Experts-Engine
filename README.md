@@ -77,7 +77,7 @@ Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, 
   dense-reference tests on NCCL: all 2-rank cases pass on 2× T4, and all
   4-rank cases on 4× T4 and on 4× H100. These runs found two EP bugs that CPU CI had
   missed; both are fixed.
-- **Not run**: timing of the CUDA-stream overlap, multi-node.
+- **Not run**: multi-node.
 
 Test counts, the CI job behind each row, and the commands to rerun each job
 are in **[`docs/status.md`](docs/status.md)**.
@@ -149,8 +149,9 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 
 - Pipeline parallelism is tested with DP (dp=2 × pp=2), not with EP or TP,
   and `train.py` does not use it.
-- The CUDA-stream overlap in `expert_parallel.py` has run at ep=2 on NCCL for
-  correctness only; its timing has not been measured.
+- EP all-to-alls run on a dedicated communication stream but are serialized with
+  compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap
+  (`6428f1a`). Chunked comm/compute pipelining is not implemented.
 - Chaos A (node kill) has not been run with `train.py`; the results below are
   per backend, each with its time limit. Detail:
   [`docs/status.md`](docs/status.md#chaos-scenario-a).

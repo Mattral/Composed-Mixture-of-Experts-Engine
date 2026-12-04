@@ -219,15 +219,14 @@ stabilises with z-loss penalty: `0.5–1.5`.
 
 ---
 
-### Collective latency and overlap
+### Collective latency
 
 **`all_to_all_dispatch_ms`** and **`all_to_all_combine_ms`**
 
 Measured with real CUDA events on the dedicated EP CUDA stream
 (`_CommStream`, a high-priority singleton per device). The start event is
 recorded immediately before `dist.all_to_all_single` and the stop event
-immediately after. Values reflect only the collective duration, not any
-compute that overlaps with it.
+immediately after. Values reflect only the collective duration.
 
 On a real multi-GPU node at `ep_size=8` with NVLink:
 - Typical dispatch: 0.3–0.8 ms (highly configuration-dependent)
@@ -242,45 +241,16 @@ combine begins. At `ep_size=1`, this is the dominant cost in the MoE layer.
 
 **`comm_compute_overlap_ratio = dispatch_ms / expert_compute_ms`** (v0.3)
 
-The fraction of expert compute time that is covered by the dispatch all-to-all
-running concurrently on the dedicated CUDA stream. A value of 0.5 means the
-dispatch collective is hidden inside 50% of the expert compute time.
+A ratio of two latencies. Despite its name it does not measure overlap: the
+dispatch finishes before expert compute starts, and a profiler trace (2× L4,
+ep=2, one run) shows no comm/compute overlap. A value above 1.0 means the
+dispatch takes longer than the expert compute.
 
-```
-overlap_ratio interpretation:
-
-  0.0       → no overlap (ep_size=1, or very fast compute + slow comm)
-  0.3–0.6   → good overlap (target at EP=8 with NVLink)
-  > 1.0     → dispatch longer than compute (communication-bound)
-```
-
-When `overlap_ratio > 1.0`, the training run is communication-bound. Possible
-causes: NVLink not available (using PCIe), `ep_size` too large for the batch
-size, or NCCL algorithm selection (`NCCL_ALGO=RING` vs `TREE`).
-
-**How the overlap is implemented:**
-
-```python
-# expert_parallel.py — _CommStream sends dispatch on a dedicated stream
-stream = _CommStream.get(device)          # high-priority CUDA stream
-with torch.cuda.stream(stream):
-    dist.all_to_all_single(received, tokens_sorted, ...)
-    dispatch_event.record(stream)
-
-# moe_layer.py — expert FFN runs on default stream concurrently
-t0 = time.perf_counter()
-expert_out = expert_ffn(received)         # default CUDA stream
-expert_compute_ms = (time.perf_counter() - t0) * 1000
-
-# Combine waits for dispatch_event before sending
-stream.wait_event(dispatch_event)
-dist.all_to_all_single(combined, expert_out, ...)
-```
-
-The two streams run in parallel. The GPU scheduler executes both until
-either the dispatch collective needs the `received` buffer (already filled)
-or the expert FFN needs to read `received` (also already filled — dispatch
-completed before expert FFN started in the steady state).
+**How the stream is used:** the all-to-alls run on `_CommStream`, a dedicated
+high-priority stream. The current stream waits for each collective, and the
+host waits on its completion event, before expert compute or the combine
+uses the result. Communication and compute are therefore serialized. Chunked
+comm/compute pipelining is not implemented.
 
 **Target values on H100 SXM5, EP=8, NVLink:**
 
@@ -288,7 +258,6 @@ completed before expert FFN started in the steady state).
 |--------|--------|
 | dispatch_ms | < 0.6 ms |
 | combine_ms | < 0.6 ms |
-| overlap_ratio | 0.3–0.6 |
 | expert_compute_ms | 1.0–3.0 ms (depends on E, F, batch) |
 
 If `dispatch_ms > 2 ms` at EP=8, investigate:
@@ -437,7 +406,6 @@ Target configuration: `H=4096, E=64, K=2, F=14336, B=8, S=4096, EP=8, TP=1, DP=1
 | tokens_per_sec | 60K–100K | Batch or sequence length too short |
 | dispatch_ms | < 0.8 ms | PCIe instead of NVLink |
 | combine_ms | < 0.8 ms | PCIe instead of NVLink |
-| overlap_ratio | 0.3–0.6 | ep_size too small, or batch too large |
 | expert_load_imbalance | < 1.3 | Routing collapse; add z-loss |
 | peak_allocated_gb | < 70 GB | OOM → reduce B or S |
 | async_ckpt_commit_ms | < 100 ms | NVMe saturation; reduce async_workers |
@@ -466,7 +434,7 @@ Matching the four-tier test model from `docs/testing.md`:
 |------|----------|-------------------|-----------------|
 | **0 CPU** | Any machine | `python benchmarks/run_benchmark.py` | Router correctness + CPU throughput baseline |
 | **1 GPU** | T4 / RTX 4090 | `python benchmarks/run_benchmark.py --cuda` | Triton kernel correctness + GPU throughput |
-| **2 Multi-GPU** | 4–8 × H100 | `torchrun ... train.py --profile` | EP overlap, TP bandwidth, PP scheduling |
+| **2 Multi-GPU** | 4–8 × H100 | `torchrun ... train.py --profile` | EP collective latency, TP bandwidth, PP scheduling |
 | **3 Cluster** | 64+ × H100 | Full training run with telemetry | MFU at scale, chaos resilience, ckpt throughput |
 
 **Most development happens at Tier 0 and Tier 1.** The token conservation

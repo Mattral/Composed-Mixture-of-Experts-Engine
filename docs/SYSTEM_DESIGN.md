@@ -147,8 +147,9 @@ suite runs through this path). At `world_size>1` creates a `DeviceMesh` via
 `init_device_mesh` (PyTorch 2.5+).
 
 **`_CommStream`** — singleton high-priority CUDA stream per device, used by
-`expert_parallel.py` to overlap EP dispatch/combine with expert FFN compute
-on the default stream.
+`expert_parallel.py` for EP dispatch and combine. The collectives are serialized
+with expert FFN compute on the default stream (no overlap in a profiler trace,
+2× L4, ep=2).
 
 ---
 
