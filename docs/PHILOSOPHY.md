@@ -1,12 +1,14 @@
 # Philosophy
 
 **Version:** v0.3.4  
-**Last updated:** July 2026
+**Last updated:** December 2026
 
 moe-engine is built around a single constraint: **at 10K+ GPUs, nodes die
 continuously**. Every design decision is derived from that premise.
-Validation is currently single-GPU (T4, A100) and 2-rank CPU. Multi-node and
-8+ GPU runs remain open.
+Validation: CPU/Gloo in push CI; NCCL on one node with up to 4 GPUs (T4, H100)
+for every parallel mode and 8 GPUs (L4) for expert parallelism; single-GPU
+kernel tests on T4, A100 and H100 (see [status.md](status.md)). Multi-node runs
+remain open.
 
 ---
 
@@ -100,8 +102,10 @@ Specifically:
 - Pipeline parallelism `run_1f1b_distributed` was explicitly deferred from v0.2
   to v0.3 and delivered in v0.3 with full dist.send/recv and mp.spawn verification.
   The deferral was documented, not hidden — which is why the delivery was straightforward.
-- Documented single-GPU router numbers are versus the CPU reference path.
-  There is no GPU baseline comparison yet. Multi-node and 8+ GPU runs remain open.
+- The earlier router speedups were measured against the CPU reference path.
+  Against eager PyTorch on the same GPU the Triton kernel is slower
+  (0.20–0.86× on T4, A100 and H100), so eager PyTorch is the default; see
+  [RESULTS.md](../RESULTS.md). Multi-node runs remain open.
 
 ### 7. Observability is a first-class feature
 
