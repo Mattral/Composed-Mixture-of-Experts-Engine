@@ -27,8 +27,30 @@ clusters. What has been measured:
   eager PyTorch on the same GPU (0.20–0.86× of its throughput), so eager
   PyTorch is now the default router on GPU and the kernel is opt-in.
 - **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
-  store per restart (CPU), against 1–2/20 with torchrun's default.
+  store per restart, on CPU/Gloo and on 4× T4 with NCCL. torchrun's default
+  store recovers in 1–2/20 on CPU/Gloo; on NCCL it recovers 10/10, slower (median
+  88.8 s against 29.2 s). An earlier NCCL run failed once in 19, cause not captured.
 - **Not yet:** more than 8 GPUs, more than 4 GPUs for modes other than EP, multi-node.
+
+### Where it has run
+
+<!-- BEGIN GENERATED: where-run (docs/figures/make_figures.py) -->
+
+| Hardware | What ran | Result | Commit |
+|---|---|---|---|
+| T4 ×1 | Router kernel tests (Triton); router benchmark with an eager PyTorch baseline | 63 passed | `fe2331c` |
+| T4 ×2 | 2-rank NCCL correctness suite | 161 passed | `12e17cd` |
+| T4 ×4 | 4-rank NCCL correctness suite; FSDP2 dp=4, empty-batch EP and PP gradient tests | 151 passed | `2e66221`, `fcd9582` |
+| T4 ×4 | Chaos A over NCCL: kill one of four workers | fresh store 20/20 within 60 s; torchrun default 10/10 within 130 s | `c9c551c` |
+| A100 ×1 | Router kernel tests; router benchmark, two runs (single GPU only) | 63 passed in each of 2 runs | `c42acd7`, `2e66221` |
+| H100 ×1 | Router kernel tests; router benchmark | 63 passed | `da503e4`, `9eb9d14` |
+| H100 ×4 | 4-rank NCCL correctness suite, two runs (the failure is a test-harness store-connect timeout; that case passed in the second run) | 128 passed, 1 failed | `fcd9582`, `50b3236` |
+| L4 ×8 | EP degenerate-routing sweep at ep=8 (a broken-code control failed as required) | 13 passed | `9351b62` |
+| L4 ×2 | Profiler trace of one EP layer step, comm stream on and off | controls valid; layer comm/compute overlap 0 µs | `961d5e3` |
+
+All GPU runs are on one node (Modal). Results are read from `gpu_runs/results/`; costs are in `gpu_runs/ledger.md`.
+
+<!-- END GENERATED: where-run -->
 
 ## Quick start
 
@@ -72,11 +94,9 @@ Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, 
   processes on CPU/Gloo, each compared with a dense reference for outputs
   and every gradient; router numerics vs an fp64 reference; config, telemetry,
   checkpointing and capacity-dropping tests.
-- **Manual runs**: the router kernel on one T4, one A100 and one H100, the
-  single-rank `train.py` loop, chaos scenarios A and B, and the
-  dense-reference tests on NCCL: all 2-rank cases pass on 2× T4, and all
-  4-rank cases on 4× T4 and on 4× H100. These runs found two EP bugs that CPU CI had
-  missed; both are fixed.
+- **Manual runs**: GPU runs are listed under "Where it has run" above; on CPU,
+  the single-rank `train.py` loop and chaos scenarios A and B. The GPU runs found
+  two EP bugs that CPU CI had missed; both are fixed.
 - **Not run**: multi-node.
 
 Test counts, the CI job behind each row, and the commands to rerun each job
@@ -102,15 +122,9 @@ Single-device benchmark, one 20-iteration run per dot; multi-GPU runs test corre
 </details>
 <!-- END GENERATED: explain-router-eager -->
 
-Per-shape throughput with the CPU path and the earlier June and July runs: [five-panel figure in `RESULTS.md`](RESULTS.md#router-throughput-figure).
-
-Measured in December 2026, eager PyTorch fp32 on the same GPU is faster than
-the Triton forward kernel at all four shapes: Triton reaches 0.58–0.86× of
-its throughput on a T4, 0.20–0.59× on an A100 across two runs and
-0.44–0.61× on an H100 (also slower at fp16 and bf16). The 80.1× (T4) and 56.0× (A100) figures compare Triton with the CPU
-reference path, which slows down as the shape grows; they are not kernel
-speedups. Absolute
-times, hardware and reproduction: [`RESULTS.md`](RESULTS.md),
+The 80.1× (T4) and 56.0× (A100) figures in older results compare Triton with
+the CPU reference path, which slows down as the shape grows; they are not
+kernel speedups. Absolute times and reproduction: [`RESULTS.md`](RESULTS.md),
 [ADR-005](docs/adr/ADR-005-gpu-architecture-portability.md).
 
 ## Architecture
@@ -184,8 +198,7 @@ Per-run outcomes: `docs/evidence/chaos_a.json` and `gpu_runs/results/`.
 - `configs/default.yaml` (H=4096, E=64, dp=8, ep=8) and `large_scale.yaml`
   (E=256) are validated as configs and have not been run at that size.
 - Claims marked not yet validated: about 2.7× lower memory traffic for the
-  single-pass router, about 40% lower collective cost at EP=8, and zero cost
-  for disabled telemetry sinks.
+  single-pass router and zero cost for disabled telemetry sinks.
 - Tested on Linux only. Docker and Kubernetes manifests have not been run.
 
 Planned work and priorities: [`roadmap.md`](roadmap.md).

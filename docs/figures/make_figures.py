@@ -931,6 +931,90 @@ def render_explained(path: Path, text: str, ev: dict, chaos: dict) -> str:
     return text
 
 
+# ---------------------------------------------------------------------------
+# "Where it has run" table (README): one row per hardware configuration, read
+# from the committed result files listed in evidence.json "runs". The GPU model,
+# count, commit and pass/fail counts come from those files; a row whose declared
+# hardware does not match its files makes the generator fail.
+# ---------------------------------------------------------------------------
+WHERE_BEGIN = "<!-- BEGIN GENERATED: where-run (docs/figures/make_figures.py) -->"
+WHERE_END = "<!-- END GENERATED: where-run -->"
+
+
+def _run_result(kind: str, files: list) -> str:
+    if kind == "per_file":
+        each = [_run_result("pytest", [f]) for f in files if f[1]]
+        if len(set(each)) == 1:
+            return f"{each[0]} in each of {len(each)} runs"
+        return "; ".join(each)
+    passed = failed = 0
+    parts = []
+    for name, steps in files:
+        d = json.loads((GPU_RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+        r = d["result"]
+        if kind == "trace":
+            s = r["summary"]
+            ov = max(x["overlap_us"] for m in ("on", "off") for x in s[m])
+            parts.append(
+                ("controls valid" if s["controls_valid"] else "controls invalid")
+                + f"; layer comm/compute overlap {ov:g} µs"
+            )
+            continue
+        if kind == "chaos":
+            names = {0: "fresh store", 1: "torchrun default"}
+            for i in steps:
+                st = r["steps"][i]
+                ok = sum(1 for x in st["runs"] if x["outcome"] == "pass")
+                parts.append(f"{names[i]} {ok}/{len(st['runs'])} within {st['limit_s']} s")
+            continue
+        for i in steps:
+            summ = r["steps"][i].get("summary", "")
+            per = r["steps"][i].get("per_test")
+            if per is not None:
+                passed += sum(1 for x in per if x["outcome"] == "passed")
+                failed += sum(1 for x in per if x["outcome"] == "failed")
+                continue
+            m = re.search(r"(\d+) passed", summ)
+            f = re.search(r"(\d+) failed", summ)
+            passed += int(m.group(1)) if m else 0
+            failed += int(f.group(1)) if f else 0
+    if kind in ("trace", "chaos"):
+        return "; ".join(parts)
+    return f"{passed} passed" + (f", {failed} failed" if failed else "")
+
+
+def render_where_run(ev: dict) -> str:
+    rows = ["| Hardware | What ran | Result | Commit |", "|---|---|---|---|"]
+    for run in ev["runs"]:
+        model, count = run["hardware"].split(" ×")
+        commits = []
+        for name, _ in run["files"]:
+            d = json.loads((GPU_RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+            gpus = d["result"]["env"]["gpus"]
+            if len(gpus) != int(count) or not all(model in g for g in gpus):
+                raise SystemExit(
+                    f"evidence.json runs: {run['hardware']} does not match {name}: {gpus}"
+                )
+            commits.append(f"`{d['commit']}`")
+        rows.append(
+            f"| {run['hardware']} | {run['ran']} | {_run_result(run.get('kind', 'pytest'), run['files'])} "
+            f"| {', '.join(commits)} |"
+        )
+    note = (
+        "All GPU runs are on one node (Modal). Results are read from `gpu_runs/results/`; "
+        "costs are in `gpu_runs/ledger.md`."
+    )
+    return "\n".join([WHERE_BEGIN, "", *rows, "", note, "", WHERE_END])
+
+
+def render_where_block(text: str, ev: dict) -> str:
+    if WHERE_BEGIN not in text or WHERE_END not in text:
+        raise SystemExit("README.md: where-run block markers not found")
+    head, rest = text.split(WHERE_BEGIN, 1)
+    _, tail = rest.split(WHERE_END, 1)
+    return head + render_where_run(ev) + tail
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -942,6 +1026,7 @@ def main() -> int:
     status = render_status(ev, STATUS_MD.read_text(encoding="utf-8"))
     status = render_explained(STATUS_MD, status, ev, chaos)
     readme = render_explained(README_MD, README_MD.read_text(encoding="utf-8"), ev, chaos)
+    readme = render_where_block(readme, ev)
     results = render_explained(RESULTS_MD, RESULTS_MD.read_text(encoding="utf-8"), ev, chaos)
     targets = {
         SVG_OUT: render_svg(ev),
