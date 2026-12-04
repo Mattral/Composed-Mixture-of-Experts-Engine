@@ -29,6 +29,7 @@ print()
 
 # ── Build a StepRecord ────────────────────────────────────────────
 print("1. Constructing a StepRecord (v0.3.2)")
+# Illustrative values; they are not measurements.
 rec = StepRecord(
     step=42,
     loss=4.217,

@@ -272,13 +272,13 @@ at 10/10. The Chaos job is `workflow_dispatch` only and does not run on push CI.
 | Area | v0.1 | v0.2 | v0.3 | v0.3.2 |
 |---|---|---|---|---|
 | Triton router (fwd + bwd) | ✅ | ✅ (unchanged) | ✅ (unchanged) | ✅ +`K: tl.constexpr` fix |
-| EP all-to-all + overlap | ✅ | ✅ (unchanged) | ✅ +expert_compute_ms, +overlap_ratio | ✅ (unchanged) |
+| EP all-to-all + overlap¹ | ✅ | ✅ (unchanged) | ✅ +expert_compute_ms, +overlap_ratio | ✅ (unchanged) |
 | DP via FSDP2 | ✅ | ✅ (unchanged) | ✅ (unchanged) | ✅ (unchanged) |
 | TP ColumnParallel + RowParallel | ⚠️ (tp=1 only) | ✅ v0.2 (2-rank verified) | ✅ v0.3 (unchanged) | ✅ (unchanged) |
 | PP 1F1B single-process | ❌ | ✅ v0.2 | ✅ v0.3 (unchanged) | ✅ (unchanged) |
 | PP multi-process dist.send/recv | ❌ | ❌ | ✅ v0.3 (run_1f1b_distributed) | ✅ (unchanged) |
 | SP scatter/gather | ✅ | ✅ (unchanged) | ✅ v0.3 +fused all-gather path | ✅ extracted to own module |
-| MFU + routing metrics | ✅ | ✅ v0.2 | ✅ v0.3 +overlap_ratio, +expert_compute_ms | ✅ +sparse_mfu, +dead_expert_count, +routing_efficiency |
+| MFU + routing metrics | ✅ | ✅ v0.2 | ✅ v0.3 +overlap_ratio¹, +expert_compute_ms | ✅ +sparse_mfu, +dead_expert_count, +routing_efficiency |
 | WandB integration | ❌ | ❌ | ✅ v0.3 (WandBSink) | ✅ (unchanged) |
 | Prometheus endpoint | ❌ | ✅ v0.2 (8 gauges) | ✅ v0.3 (10 gauges) | ✅ v0.3.2 (14 gauges) |
 | Docker + Kubernetes | ❌ | ✅ v0.2 | ✅ v0.3 (unchanged) | ✅ (unchanged) |
@@ -289,6 +289,8 @@ at 10/10. The Chaos job is `workflow_dispatch` only and does not run on push CI.
 | Checkpoint versioning | unversioned | unversioned | unversioned | ✅ v0.3.2 `CHECKPOINT_SCHEMA_VERSION` |
 | Property-based testing | ❌ | ❌ | ❌ | ✅ v0.3.2 Hypothesis, 9 tests |
 | Mocked collective backend | ❌ | ❌ | ❌ | ✅ v0.3.2 `MockDistEnv` |
+
+¹ "Overlap" in these rows means the dedicated EP communication stream and the `dispatch_ms / expert_compute_ms` ratio. Communication and compute are serialized; current status: [`status.md`](status.md).
 
 ---
 

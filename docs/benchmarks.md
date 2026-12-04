@@ -351,6 +351,8 @@ duplicated. Run this check any time you modify `pkg/kernels/moe_router.py` or
 
 ### Step record structure (v0.3 full envelope)
 
+Illustrative values; they are not measurements.
+
 ```jsonc
 {
   "step": 42,

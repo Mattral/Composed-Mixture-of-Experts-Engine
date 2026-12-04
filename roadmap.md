@@ -187,8 +187,7 @@ gradients were wrong whenever any parallel dimension was > 1. Details are in
 | F27 — remove the unparsable `signal-correctness.yml` | ✅ | Workflow removed |
 | F16 — multi-process pipeline parallelism | ✅ Fixed in v0.3.4 (2026-11-23) | `test_pp_multiprocess_*` tests, in the `test-multiprocess` push job since 2026-12-01 |
 
-Not verified by any of the above: GPU, NCCL, the CUDA-stream overlap path,
-dp > 2, multi-node.
+Current verification status, per component: [`docs/status.md`](docs/status.md).
 
 ---
 
@@ -213,7 +212,7 @@ and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 | Pipeline parallelism in `train.py` | P1 | ❌ Not done |
 | Chaos Scenario A recovery | P0 | ✅ CPU/Gloo: 20/20 with a fresh rendezvous store per restart, 2/20 without (2026-12-01; `docs/status.md`). The cause was stale keys in torchrun's shared store, not Gloo. NCCL ❌ not run |
 | Real 8-GPU+ benchmark data + MFU validation | P0 | ⚠️ Two single-GPU architectures validated (T4 June 2026, A100 July 2026 — see ADR-005); multi-GPU and multi-node data ❌, needs 2+ GPUs in one job |
-| GPU/NCCL run of the EP/TP/SP/FSDP2 paths and the CUDA-stream overlap | P0 | ❌ Needs GPU |
+| GPU/NCCL runs of the EP/TP/SP/FSDP2/PP paths | P0 | See [`docs/status.md`](docs/status.md) |
 | Nsight/CUPTI roofline integration | P1 | ❌ Needs GPU |
 | Expert capacity overflow **re-routing** (vs. dropping) | P1 | ❌ Dropping done (v0.3.3); re-routing to next-best expert needs real EP bandwidth data to tune |
 | Non-divisible sequence length in SP | P1 | ✅ ADR-007 |
@@ -354,8 +353,7 @@ Test counts per job: [`docs/status.md`](docs/status.md).
 
 **Not yet verified:**
 - Pipeline parallelism combined with EP or TP, or inside `train.py`
-- Anything on NCCL or with more than one GPU, including the CUDA-stream
-  compute/communication overlap
+- NCCL and multi-GPU status: see [`docs/status.md`](docs/status.md)
 - End-to-end MFU at 8+ GPUs. The single-GPU notebooks (T4 and A100) exercise
   one GPU each, whatever topology a config requests
 - Scenario A on NCCL
