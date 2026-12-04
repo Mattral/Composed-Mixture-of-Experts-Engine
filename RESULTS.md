@@ -354,8 +354,9 @@ CHAOS_FAULT_TOLERANT=1 GLOO_SOCKET_IFNAME=lo \
 Failures were attributed to a Gloo `connectFullMesh` race in containers, and
 a switch to NCCL was planned as the fix. The torch version and exact count
 were not recorded. The December 2026 runs show the same `connectFullMesh`
-error comes from stale keys in the shared rendezvous store, which NCCL would
-read in the same way.
+error comes from stale keys in the shared rendezvous store. On NCCL (4× T4,
+`c9c551c` and `f0eb056`) the default store recovered in 15 of 15 runs, more
+slowly than with a fresh store; see `docs/status.md`.
 
 ---
 
