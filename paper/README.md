@@ -16,7 +16,16 @@ Both drafts describe the codebase at v0.3.3 or earlier. On these points they no 
 | Capacity dropping | Applied per top-k slot; over-capacity slots get zero combine weight | Per expert across slots, slot-major, dropped before dispatch (ADR-011, F12) |
 | Test counts | Counts at the time of writing | See `README.md`, "Test Suite" |
 
-The router-kernel results (T4 and A100 speedups versus the CPU reference path) are unchanged.
+The router-kernel speedups in the drafts are versus the CPU reference path; see the corrections below.
+
+## Corrections since these drafts (2026-12-04)
+
+The `.tex` sources and PDFs are not edited. Where they differ, these hold:
+
+- **80.1× router speedup.** It compares the Triton kernel with the CPU reference path. Against eager PyTorch on the same GPU the kernel is 0.20–0.86× as fast on T4, A100 and H100 (`RESULTS.md`; `gpu_runs/results/t4_smoke-ab6616d.json`, `*_router-*.json`).
+- **~85% node-kill recovery (Scenario A).** The failures came from torchrun's shared rendezvous store, not a Gloo race. A fresh store per restart gives 20/20 on CPU/Gloo (`docs/evidence/chaos_a.json`), and on NCCL (4× T4) the default store recovered in 15/15 runs (`gpu_runs/results/t4x4_chaos2-c9c551c.json`, `t4x4_chaos-f0eb056.json`).
+- **Dedicated-stream overlap.** A profiler trace on 2× L4 measured 0 µs of comm/compute overlap; the EP all-to-alls are serialized with compute (`gpu_runs/results/trace_l4x2-961d5e3.json`).
+- **Hyperscale, 10K+ GPUs.** A design premise, not a tested scale. Runs cover at most 8 GPUs on one node (above 4 GPUs, expert parallelism only) and nothing multi-node (`docs/status.md`).
 
 ## `preprint_v3/` — Version 3 draft
 
