@@ -137,25 +137,53 @@ _RESULT_WORDS = (" PASSED", " FAILED", " ERROR", " SKIPPED", " XFAIL", " XPASS")
 
 def _stream_results(path: str, events: str | None, stop) -> None:
     """Print each test's result line from the pytest output file, and each
-    store event, to this function's stdout (the local log) as it appears."""
+    store event, to this function's stdout (the local log) as it appears,
+    with the container's UTC time. Only complete lines are consumed: pytest
+    writes a test's name first and its result when the test ends, so a
+    partial line is kept for the next pass instead of being skipped."""
     import os
 
     pos = {path: 0, events: 0}
     while True:
         done = stop.is_set()
-        for f, tag in ((path, "[case]"), (events, "[store-event]")):
-            if f and os.path.exists(f):
-                with open(f, errors="replace") as fh:
-                    fh.seek(pos[f])
-                    for ln in fh:
-                        if tag == "[store-event]" or (
-                            "::" in ln and any(w in ln for w in _RESULT_WORDS)
-                        ):
-                            print(f"{tag} {ln.rstrip()}", flush=True)
-                    pos[f] = fh.tell()
+        for f, tag in ((path, "case"), (events, "store-event")):
+            if not f or not os.path.exists(f):
+                continue
+            with open(f, "rb") as fh:
+                fh.seek(pos[f])
+                data = fh.read()
+            end = data.rfind(b"\n") + 1  # consume only complete lines
+            pos[f] += end
+            for raw in data[:end].splitlines():
+                ln = raw.decode(errors="replace")
+                if tag == "store-event" or ("::" in ln and any(w in ln for w in _RESULT_WORDS)):
+                    stamp = time.strftime("%H:%M:%S", time.gmtime())
+                    print(f"[{tag} live {stamp}Z] {ln.rstrip()}", flush=True)
         if done:
             return
-        time.sleep(2)
+        time.sleep(1)
+
+
+def replay_results(step: dict) -> list:
+    """Every per-test result in a step's JUnit XML, as "[case replay] ..."
+    lines: printed by the local side after the run, so the local log holds
+    all of them even if some live lines were not delivered."""
+    import xml.etree.ElementTree as ET
+
+    out = []
+    if step.get("junit_xml"):
+        for c in ET.fromstring(step["junit_xml"]).iter("testcase"):
+            o = (
+                "FAILED"
+                if c.find("failure") is not None or c.find("error") is not None
+                else "SKIPPED"
+                if c.find("skipped") is not None
+                else "PASSED"
+            )
+            out.append(
+                f"[case replay] {c.get('classname')}::{c.get('name')} {o} ({c.get('time')} s)"
+            )
+    return out
 
 
 def _sh(
@@ -173,6 +201,8 @@ def _sh(
 
     t0 = time.time()
     full_env = {**os.environ, **(env or {})}
+    if stream_events is not None:
+        full_env["PYTHONUNBUFFERED"] = "1"  # result lines reach the file as they happen
     try:
         if stream_events is None:
             p = subprocess.run(
@@ -860,6 +890,9 @@ def main(stage: str):
     out = RESULTS / f"{base}.json"
     # JUnit XML and the full output of failed steps go to their own files, so
     # no failure is ever cut to the tail kept in the JSON.
+    for step in (payload or {}).get("steps", []):
+        for ln in replay_results(step):
+            print(ln)
     for i, step in enumerate((payload or {}).get("steps", [])):
         if "junit_xml" in step:
             path = RESULTS / f"{base}.step{i}.junit.xml"
