@@ -1,0 +1,63 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.1.1, pluggy-1.7.0 -- /usr/local/bin/python
+hypothesis profile 'default'
+rootdir: /tmp/broken/moe-engine
+configfile: pyproject.toml
+plugins: repeat-0.9.4, timeout-2.4.0, hypothesis-6.170.5, mock-3.17.0
+timeout: 90.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 1 item
+
+tests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop] FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop] ____________
+rank 0 output: max_abs=2.406e-01 rel=1.000e-02
+rank 1 output: max_abs=2.738e-01 rel=1.000e-02
+rank 2 output: max_abs=2.846e-01 rel=1.000e-02
+rank 3 output: max_abs=2.659e-01 rel=1.000e-02
+rank 4 output: max_abs=2.837e-01 rel=1.000e-02
+rank 5 output: max_abs=2.203e-01 rel=1.000e-02
+rank 6 output: max_abs=2.698e-01 rel=1.000e-02
+rank 7 output: max_abs=3.048e-01 rel=1.000e-02
+----------------------------- Captured stdout call -----------------------------
+NCCL version 2.29.3+cuda12.9
+----------------------------- Captured stderr call -----------------------------
+[harness-port] port=57627 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s
+[harness-store] rank=4 pid=30 port=57627 start t=5.63s cpus=43 affinity=43
+[harness-store] rank=1 pid=27 port=57627 start t=5.63s cpus=43 affinity=43
+[harness-store] rank=3 pid=29 port=57627 start t=5.63s cpus=43 affinity=43
+[harness-store] rank=7 pid=33 port=57627 start t=5.63s cpus=43 affinity=43
+[harness-store] rank=0 pid=26 port=57627 start t=5.63s cpus=43 affinity=43
+[harness-store] rank=5 pid=31 port=57627 start t=5.64s cpus=43 affinity=43
+[harness-store] rank=2 pid=28 port=57627 start t=5.64s cpus=43 affinity=43
+[harness-store] rank=6 pid=32 port=57627 start t=5.64s cpus=43 affinity=43
+[harness-store] rank=1 pid=27 port=57627 cuda_ready t=8.11s cpus=43 affinity=43
+[harness-store] rank=7 pid=33 port=57627 cuda_ready t=8.13s cpus=43 affinity=43
+[harness-store] rank=5 pid=31 port=57627 cuda_ready t=8.17s cpus=43 affinity=43
+[harness-store] rank=4 pid=30 port=57627 cuda_ready t=8.18s cpus=43 affinity=43
+[harness-store] rank=6 pid=32 port=57627 cuda_ready t=8.28s cpus=43 affinity=43
+[harness-store] rank=0 pid=26 port=57627 cuda_ready t=8.28s cpus=43 affinity=43
+[harness-store] rank=0 pid=26 port=57627 store_connected t=8.28s cpus=43 affinity=43
+[harness-store] rank=0 pid=26 port=57627 pg_ready backend=nccl t=8.30s cpus=43 affinity=43
+[harness-store] rank=3 pid=29 port=57627 cuda_ready t=8.32s cpus=43 affinity=43
+[harness-store] rank=3 pid=29 port=57627 store_connected t=8.33s cpus=43 affinity=43
+[harness-store] rank=2 pid=28 port=57627 cuda_ready t=8.33s cpus=43 affinity=43
+[harness-store] rank=2 pid=28 port=57627 store_connected t=8.33s cpus=43 affinity=43
+[harness-store] rank=3 pid=29 port=57627 pg_ready backend=nccl t=8.34s cpus=43 affinity=43
+[harness-store] rank=2 pid=28 port=57627 pg_ready backend=nccl t=8.34s cpus=43 affinity=43
+[harness-store] rank=5 pid=31 port=57627 store_connected t=8.47s cpus=43 affinity=43
+[harness-store] rank=5 pid=31 port=57627 pg_ready backend=nccl t=8.48s cpus=43 affinity=43
+[harness-store] rank=6 pid=32 port=57627 store_connected t=8.56s cpus=43 affinity=43
+[harness-store] rank=6 pid=32 port=57627 pg_ready backend=nccl t=8.57s cpus=43 affinity=43
+[harness-store] rank=7 pid=33 port=57627 store_connected t=8.72s cpus=43 affinity=43
+[harness-store] rank=7 pid=33 port=57627 pg_ready backend=nccl t=8.73s cpus=43 affinity=43
+[harness-store] rank=4 pid=30 port=57627 store_connected t=8.73s cpus=43 affinity=43
+[harness-store] rank=4 pid=30 port=57627 pg_ready backend=nccl t=8.75s cpus=43 affinity=43
+[harness-store] rank=1 pid=27 port=57627 store_connected t=8.84s cpus=43 affinity=43
+[harness-store] rank=1 pid=27 port=57627 pg_ready backend=nccl t=8.86s cpus=43 affinity=43
+---------------------- generated xml file: /tmp/junit.xml ----------------------
+=========================== short test summary info ============================
+FAILED tests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop]
+============================== 1 failed in 17.70s ==============================

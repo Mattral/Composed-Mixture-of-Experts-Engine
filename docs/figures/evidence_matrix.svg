@@ -1,98 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 516" width="880" height="516" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 546" width="890" height="546" role="img" aria-labelledby="t d">
 <title id="t">moe-engine evidence matrix</title>
-<desc id="d">What backs each component, as of 2026-12-03. Table version: docs/status.md.</desc>
+<desc id="d">What backs each component, as of 2026-12-04. Table version: docs/status.md.</desc>
 <style>
 .bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.m-ci{fill:#0ca30c}.m-manual{fill:#2a78d6}.m-none{fill:none;stroke:#8f8e87;stroke-width:1.5}
 @media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.m-manual{fill:#3987e5}.m-none{stroke:#8f8e87}}
 text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>
-<rect class="bg" width="880" height="516" rx="6"/>
+<rect class="bg" width="890" height="546" rx="6"/>
 <text class="t1" x="16" y="26" font-size="16" font-weight="600">What backs each component</text>
-<text class="t2" x="16" y="45" font-size="12">As of 2026-12-03. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
-<text class="t2" x="166" y="82" font-size="12" font-weight="600">Push CI (CPU, Gloo)</text>
-<text class="t2" x="314" y="82" font-size="12" font-weight="600">Manual run (CPU)</text>
-<text class="t2" x="450" y="82" font-size="12" font-weight="600">Single GPU</text>
-<text class="t2" x="620" y="82" font-size="12" font-weight="600">Multi-GPU (NCCL)</text>
-<line class="grid" x1="16" x2="864" y1="96" y2="96"/>
+<text class="t2" x="16" y="45" font-size="12">As of 2026-12-04. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
+<text class="t2" x="176" y="82" font-size="12" font-weight="600">Push CI (CPU, Gloo)</text>
+<text class="t2" x="324" y="82" font-size="12" font-weight="600">Manual run (CPU)</text>
+<text class="t2" x="460" y="82" font-size="12" font-weight="600">Single GPU</text>
+<text class="t2" x="630" y="82" font-size="12" font-weight="600">Multi-GPU (NCCL)</text>
+<line class="grid" x1="16" x2="874" y1="96" y2="96"/>
 <text class="t1" x="16" y="114" font-size="13">DP (FSDP2)</text>
-<circle class="m-ci" cx="172" cy="110" r="6"/>
-<text class="t1" x="184" y="114" font-size="12">dp=2, 4</text>
-<path class="m-manual" d="M626 103L633 110L626 117L619 110Z"/>
-<text class="t1" x="638" y="114" font-size="12">dp=2, 4 · T4 ×2–4, H100 ×4</text>
-<text class="t2" x="638" y="126" font-size="10">@ 12e17cd, 2e66221, fcd9582, 50b3236</text>
-<line class="grid" x1="16" x2="864" y1="135" y2="135"/>
+<circle class="m-ci" cx="182" cy="110" r="6"/>
+<text class="t1" x="194" y="114" font-size="12">dp=2, 4</text>
+<path class="m-manual" d="M636 103L643 110L636 117L629 110Z"/>
+<text class="t1" x="648" y="114" font-size="12">dp=2, 4 · T4 ×2–4, H100 ×4</text>
+<text class="t2" x="648" y="126" font-size="10">@ 12e17cd, 2e66221, fcd9582, 50b3236</text>
+<line class="grid" x1="16" x2="874" y1="135" y2="135"/>
 <text class="t1" x="16" y="153" font-size="13">EP all-to-all</text>
-<circle class="m-ci" cx="172" cy="149" r="6"/>
-<text class="t1" x="184" y="153" font-size="12">ep=2, 4</text>
-<path class="m-manual" d="M626 142L633 149L626 156L619 149Z"/>
-<text class="t1" x="638" y="153" font-size="12">ep=2, 4 · T4 ×2–4, H100 ×4</text>
-<text class="t2" x="638" y="165" font-size="10">@ 12e17cd, 2e66221, fcd9582, 50b3236</text>
-<line class="grid" x1="16" x2="864" y1="174" y2="174"/>
-<text class="t1" x="16" y="192" font-size="13">TP</text>
-<circle class="m-ci" cx="172" cy="188" r="6"/>
-<text class="t1" x="184" y="192" font-size="12">tp=2</text>
-<path class="m-manual" d="M626 181L633 188L626 195L619 188Z"/>
-<text class="t1" x="638" y="192" font-size="12">tp=2 · T4 ×2, H100 ×4</text>
-<text class="t2" x="638" y="204" font-size="10">@ 12e17cd, 50b3236</text>
-<line class="grid" x1="16" x2="864" y1="213" y2="213"/>
-<text class="t1" x="16" y="231" font-size="13">SP</text>
-<circle class="m-ci" cx="172" cy="227" r="6"/>
-<text class="t1" x="184" y="231" font-size="12">sp=2</text>
-<path class="m-manual" d="M626 220L633 227L626 234L619 227Z"/>
-<text class="t1" x="638" y="231" font-size="12">sp=2 · T4 ×2–4, H100 ×4</text>
-<text class="t2" x="638" y="243" font-size="10">@ 12e17cd, 2e66221, 50b3236</text>
-<line class="grid" x1="16" x2="864" y1="252" y2="252"/>
-<text class="t1" x="16" y="270" font-size="13">PP (1F1B)</text>
-<circle class="m-ci" cx="172" cy="266" r="6"/>
-<text class="t1" x="184" y="270" font-size="12">pp=2, 3; dp2×pp2</text>
-<path class="m-manual" d="M626 259L633 266L626 273L619 266Z"/>
-<text class="t1" x="638" y="270" font-size="12">pp=2, 3; dp2×pp2 · T4 ×4, H100 ×4</text>
-<text class="t2" x="638" y="282" font-size="10">@ fcd9582</text>
-<line class="grid" x1="16" x2="864" y1="291" y2="291"/>
-<text class="t1" x="16" y="309" font-size="13">CUDA-stream overlap</text>
-<circle class="m-none" cx="456" cy="305" r="5.25"/>
-<text class="t2" x="468" y="309" font-size="12">not run</text>
-<path class="m-manual" d="M626 298L633 305L626 312L619 305Z"/>
-<text class="t1" x="638" y="309" font-size="12">ep=2, no timing</text>
-<text class="t2" x="638" y="321" font-size="10">@ 12e17cd, 2e66221</text>
-<line class="grid" x1="16" x2="864" y1="330" y2="330"/>
-<text class="t1" x="16" y="348" font-size="13">Router kernel</text>
-<circle class="m-ci" cx="172" cy="344" r="6"/>
-<text class="t1" x="184" y="348" font-size="12">CPU path</text>
-<path class="m-manual" d="M456 337L463 344L456 351L449 344Z"/>
-<text class="t1" x="468" y="348" font-size="12">tests: T4, A100, H100</text>
-<text class="t2" x="468" y="360" font-size="10">H100 @ da503e4</text>
-<line class="grid" x1="16" x2="864" y1="369" y2="369"/>
-<text class="t1" x="16" y="387" font-size="13">train.py loop</text>
-<circle class="m-none" cx="172" cy="383" r="5.25"/>
-<text class="t2" x="184" y="387" font-size="12">not run</text>
-<path class="m-manual" d="M320 376L327 383L320 390L313 383Z"/>
-<text class="t1" x="332" y="387" font-size="12">1 rank, smoke</text>
-<circle class="m-none" cx="456" cy="383" r="5.25"/>
-<text class="t2" x="468" y="387" font-size="12">not run</text>
-<circle class="m-none" cx="626" cy="383" r="5.25"/>
-<text class="t2" x="638" y="387" font-size="12">not run</text>
-<line class="grid" x1="16" x2="864" y1="401" y2="401"/>
-<text class="t1" x="16" y="419" font-size="13">Chaos B (stall)</text>
-<circle class="m-none" cx="172" cy="415" r="5.25"/>
-<text class="t2" x="184" y="419" font-size="12">not run</text>
-<path class="m-manual" d="M320 408L327 415L320 422L313 415Z"/>
-<text class="t1" x="332" y="419" font-size="12">10/10</text>
-<line class="grid" x1="16" x2="864" y1="433" y2="433"/>
-<text class="t1" x="16" y="451" font-size="13">Chaos A (node kill)</text>
-<circle class="m-none" cx="172" cy="447" r="5.25"/>
-<text class="t2" x="184" y="451" font-size="12">not run</text>
-<path class="m-manual" d="M320 440L327 447L320 454L313 447Z"/>
-<text class="t1" x="332" y="451" font-size="12">2/20 → 20/20 fixed</text>
-<path class="m-manual" d="M626 440L633 447L626 454L619 447Z"/>
-<text class="t1" x="638" y="451" font-size="12">20/20 ≤60 s · T4 ×4, NCCL</text>
-<text class="t2" x="638" y="463" font-size="10">@ c9c551c (earlier: fcd9582, f0eb056)</text>
-<line class="grid" x1="16" x2="864" y1="472" y2="472"/>
-<circle class="m-ci" cx="22.0" cy="494" r="6"/>
-<text class="t2" x="34.0" y="498" font-size="12">Re-checked on every push</text>
-<path class="m-manual" d="M219.92000000000007 487L226.92000000000007 494L219.92000000000007 501L212.92000000000007 494Z"/>
-<text class="t2" x="231.9" y="498" font-size="12">Run once, at the commit shown</text>
-<circle class="m-none" cx="450.96000000000015" cy="494" r="5.25"/>
-<text class="t2" x="463.0" y="498" font-size="12">Not run</text>
-<text class="t2" x="533.0" y="498" font-size="12">Blank: not applicable</text>
+<circle class="m-ci" cx="182" cy="149" r="6"/>
+<text class="t1" x="194" y="153" font-size="12">ep=2, 4, 8</text>
+<path class="m-manual" d="M636 142L643 149L636 156L629 149Z"/>
+<text class="t1" x="648" y="153" font-size="12">ep=2, 4, 8 · T4 ×2–4, H100 ×4,</text>
+<text class="t1" x="648" y="168" font-size="12">L4 ×8</text>
+<text class="t2" x="648" y="180" font-size="10">@ 12e17cd, 2e66221, fcd9582, 50b3236,</text>
+<text class="t2" x="648" y="192" font-size="10">9351b62</text>
+<line class="grid" x1="16" x2="874" y1="201" y2="201"/>
+<text class="t1" x="16" y="219" font-size="13">TP</text>
+<circle class="m-ci" cx="182" cy="215" r="6"/>
+<text class="t1" x="194" y="219" font-size="12">tp=2</text>
+<path class="m-manual" d="M636 208L643 215L636 222L629 215Z"/>
+<text class="t1" x="648" y="219" font-size="12">tp=2 · T4 ×2, H100 ×4</text>
+<text class="t2" x="648" y="231" font-size="10">@ 12e17cd, 50b3236</text>
+<line class="grid" x1="16" x2="874" y1="240" y2="240"/>
+<text class="t1" x="16" y="258" font-size="13">SP</text>
+<circle class="m-ci" cx="182" cy="254" r="6"/>
+<text class="t1" x="194" y="258" font-size="12">sp=2</text>
+<path class="m-manual" d="M636 247L643 254L636 261L629 254Z"/>
+<text class="t1" x="648" y="258" font-size="12">sp=2 · T4 ×2–4, H100 ×4</text>
+<text class="t2" x="648" y="270" font-size="10">@ 12e17cd, 2e66221, 50b3236</text>
+<line class="grid" x1="16" x2="874" y1="279" y2="279"/>
+<text class="t1" x="16" y="297" font-size="13">PP (1F1B)</text>
+<circle class="m-ci" cx="182" cy="293" r="6"/>
+<text class="t1" x="194" y="297" font-size="12">pp=2, 3; dp2×pp2</text>
+<path class="m-manual" d="M636 286L643 293L636 300L629 293Z"/>
+<text class="t1" x="648" y="297" font-size="12">pp=2, 3; dp2×pp2 · T4 ×4, H100 ×4</text>
+<text class="t2" x="648" y="309" font-size="10">@ fcd9582</text>
+<line class="grid" x1="16" x2="874" y1="318" y2="318"/>
+<text class="t1" x="16" y="336" font-size="13">CUDA-stream overlap</text>
+<circle class="m-none" cx="466" cy="332" r="5.25"/>
+<text class="t2" x="478" y="336" font-size="12">not run</text>
+<path class="m-manual" d="M636 325L643 332L636 339L629 332Z"/>
+<text class="t1" x="648" y="336" font-size="12">ep=2, no timing</text>
+<text class="t2" x="648" y="348" font-size="10">@ 12e17cd, 2e66221</text>
+<line class="grid" x1="16" x2="874" y1="357" y2="357"/>
+<text class="t1" x="16" y="375" font-size="13">Router kernel</text>
+<circle class="m-ci" cx="182" cy="371" r="6"/>
+<text class="t1" x="194" y="375" font-size="12">CPU path</text>
+<path class="m-manual" d="M466 364L473 371L466 378L459 371Z"/>
+<text class="t1" x="478" y="375" font-size="12">tests: T4, A100, H100</text>
+<text class="t2" x="478" y="387" font-size="10">H100 @ da503e4</text>
+<line class="grid" x1="16" x2="874" y1="396" y2="396"/>
+<text class="t1" x="16" y="414" font-size="13">train.py loop</text>
+<circle class="m-none" cx="182" cy="410" r="5.25"/>
+<text class="t2" x="194" y="414" font-size="12">not run</text>
+<path class="m-manual" d="M330 403L337 410L330 417L323 410Z"/>
+<text class="t1" x="342" y="414" font-size="12">1 rank, smoke</text>
+<circle class="m-none" cx="466" cy="410" r="5.25"/>
+<text class="t2" x="478" y="414" font-size="12">not run</text>
+<circle class="m-none" cx="636" cy="410" r="5.25"/>
+<text class="t2" x="648" y="414" font-size="12">not run</text>
+<line class="grid" x1="16" x2="874" y1="428" y2="428"/>
+<text class="t1" x="16" y="446" font-size="13">Chaos B (stall)</text>
+<circle class="m-none" cx="182" cy="442" r="5.25"/>
+<text class="t2" x="194" y="446" font-size="12">not run</text>
+<path class="m-manual" d="M330 435L337 442L330 449L323 442Z"/>
+<text class="t1" x="342" y="446" font-size="12">10/10</text>
+<line class="grid" x1="16" x2="874" y1="460" y2="460"/>
+<text class="t1" x="16" y="478" font-size="13">Chaos A (node kill)</text>
+<circle class="m-none" cx="182" cy="474" r="5.25"/>
+<text class="t2" x="194" y="478" font-size="12">not run</text>
+<path class="m-manual" d="M330 467L337 474L330 481L323 474Z"/>
+<text class="t1" x="342" y="478" font-size="12">2/20 → 20/20</text>
+<text class="t1" x="342" y="493" font-size="12">fixed</text>
+<path class="m-manual" d="M636 467L643 474L636 481L629 474Z"/>
+<text class="t1" x="648" y="478" font-size="12">20/20 ≤60 s · T4 ×4, NCCL</text>
+<text class="t2" x="648" y="490" font-size="10">@ c9c551c (earlier: fcd9582, f0eb056)</text>
+<line class="grid" x1="16" x2="874" y1="502" y2="502"/>
+<circle class="m-ci" cx="22.0" cy="524" r="6"/>
+<text class="t2" x="34.0" y="528" font-size="12">Re-checked on every push</text>
+<path class="m-manual" d="M227.51600000000008 517L234.51600000000008 524L227.51600000000008 531L220.51600000000008 524Z"/>
+<text class="t2" x="239.5" y="528" font-size="12">Run once, at the commit shown</text>
+<circle class="m-none" cx="467.80800000000016" cy="524" r="5.25"/>
+<text class="t2" x="479.8" y="528" font-size="12">Not run</text>
+<text class="t2" x="551.9" y="528" font-size="12">Blank: not applicable</text>
 </svg>

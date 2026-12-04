@@ -1,0 +1,192 @@
+{
+ "stage": "ep8_l4",
+ "status": "ok",
+ "commit": "9351b62",
+ "tree_dirty": false,
+ "started_utc": "2026-12-04T03:51:30+00:00",
+ "elapsed_s": 123.4,
+ "gpu_spec": "L4:8",
+ "gpu_count": 8,
+ "backend": "nccl",
+ "cpu_cores": 8.0,
+ "memory_gib": 32,
+ "timeout_s": 690,
+ "modal_app_id": "ap-QhHN9Rc96qUddULyKCllsm",
+ "cost_estimate_usd": 0.2011,
+ "cost_note": null,
+ "price_date": "2026-12-03",
+ "queue_s": 12.5,
+ "result": {
+  "env": {
+   "python": "3.12.10",
+   "torch": "2.14.1+cu126",
+   "cuda_runtime": "12.6",
+   "cuda_available": true,
+   "gpus": [
+    "NVIDIA L4",
+    "NVIDIA L4",
+    "NVIDIA L4",
+    "NVIDIA L4",
+    "NVIDIA L4",
+    "NVIDIA L4",
+    "NVIDIA L4",
+    "NVIDIA L4"
+   ],
+   "capability": [
+    "8.9",
+    "8.9",
+    "8.9",
+    "8.9",
+    "8.9",
+    "8.9",
+    "8.9",
+    "8.9"
+   ],
+   "triton": "3.8.0",
+   "nccl": "2.29.3",
+   "nvidia_smi": [
+    "NVIDIA L4, 620.70.06, 23034 MiB",
+    "NVIDIA L4, 620.70.06, 23034 MiB",
+    "NVIDIA L4, 620.70.06, 23034 MiB",
+    "NVIDIA L4, 620.70.06, 23034 MiB",
+    "NVIDIA L4, 620.70.06, 23034 MiB",
+    "NVIDIA L4, 620.70.06, 23034 MiB",
+    "NVIDIA L4, 620.70.06, 23034 MiB",
+    "NVIDIA L4, 620.70.06, 23034 MiB"
+   ]
+  },
+  "checks": {
+   "world_size": 8,
+   "world_size_is_8": true,
+   "gpu_type_requested": "L4",
+   "gpus_match_type": true,
+   "control_failed": true,
+   "control_failed_on_mismatch": true,
+   "clean_sha256": "b805e3da593b30a24b523d567e0eff0676e2799a69e4a82d1bc83053796aa049",
+   "expected_sha256": "b805e3da593b30a24b523d567e0eff0676e2799a69e4a82d1bc83053796aa049",
+   "clean_matches_commit": true,
+   "tests_collected": 13,
+   "tests_passed": 13,
+   "tests_skipped": 0,
+   "incomplete": false,
+   "every_rank_nccl": true,
+   "pass": true
+  },
+  "steps": [
+   {
+    "cmd": "python -m pytest tests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop] --timeout=90 -v -v -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN",
+     "MOE_TEST_MIN_WORLD": "8"
+    },
+    "rc": 1,
+    "seconds": 21.5,
+    "tail": "============================= test session starts ==============================\nplatform linux -- Python 3.12.10, pytest-9.1.1, pluggy-1.7.0 -- /usr/local/bin/python\nhypothesis profile 'default'\nrootdir: /tmp/broken/moe-engine\nconfigfile: pyproject.toml\nplugins: repeat-0.9.4, timeout-2.4.0, hypothesis-6.170.5, mock-3.17.0\ntimeout: 90.0s\ntimeout method: signal\ntimeout func_only: False\ncollecting ... collected 1 item\n\ntests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop] FAILED [100%]\n\n=================================== FAILURES ===================================\n____________ test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop] ____________\nrank 0 output: max_abs=2.406e-01 rel=1.000e-02\nrank 1 output: max_abs=2.738e-01 rel=1.000e-02\nrank 2 output: max_abs=2.846e-01 rel=1.000e-02\nrank 3 output: max_abs=2.659e-01 rel=1.000e-02\nrank 4 output: max_abs=2.837e-01 rel=1.000e-02\nrank 5 output: max_abs=2.203e-01 rel=1.000e-02\nrank 6 output: max_abs=2.698e-01 rel=1.000e-02\nrank 7 output: max_abs=3.048e-01 rel=1.000e-02\n----------------------------- Captured stdout call -----------------------------\nNCCL version 2.29.3+cuda12.9\n----------------------------- Captured stderr call -----------------------------\n[harness-port] port=57627 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s\n[harness-store] rank=4 pid=30 port=57627 start t=5.63s cpus=43 affinity=43\n[harness-store] rank=1 pid=27 port=57627 start t=5.63s cpus=43 affinity=43\n[harness-store] rank=3 pid=29 port=57627 start t=5.63s cpus=43 affinity=43\n[harness-store] rank=7 pid=33 port=57627 start t=5.63s cpus=43 affinity=43\n[harness-store] rank=0 pid=26 port=57627 start t=5.63s cpus=43 affinity=43\n[harness-store] rank=5 pid=31 port=57627 start t=5.64s cpus=43 affinity=43\n[harness-store] rank=2 pid=28 port=57627 start t=5.64s cpus=43 affinity=43\n[harness-store] rank=6 pid=32 port=57627 start t=5.64s cpus=43 affinity=43\n[harness-store] rank=1 pid=27 port=57627 cuda_ready t=8.11s cpus=43 affinity=43\n[harness-store] rank=7 pid=33 port=57627 cuda_ready t=8.13s cpus=43 affinity=43\n[harness-store] rank=5 pid=31 port=57627 cuda_ready t=8.17s cpus=43 affinity=43\n[harness-store] rank=4 pid=30 port=57627 cuda_ready t=8.18s cpus=43 affinity=43\n[harness-store] rank=6 pid=32 port=57627 cuda_ready t=8.28s cpus=43 affinity=43\n[harness-store] rank=0 pid=26 port=57627 cuda_ready t=8.28s cpus=43 affinity=43\n[harness-store] rank=0 pid=26 port=57627 store_connected t=8.28s cpus=43 affinity=43\n[harness-store] rank=0 pid=26 port=57627 pg_ready backend=nccl t=8.30s cpus=43 affinity=43\n[harness-store] rank=3 pid=29 port=57627 cuda_ready t=8.32s cpus=43 affinity=43\n[harness-store] rank=3 pid=29 port=57627 store_connected t=8.33s cpus=43 affinity=43\n[harness-store] rank=2 pid=28 port=57627 cuda_ready t=8.33s cpus=43 affinity=43\n[harness-store] rank=2 pid=28 port=57627 store_connected t=8.33s cpus=43 affinity=43\n[harness-store] rank=3 pid=29 port=57627 pg_ready backend=nccl t=8.34s cpus=43 affinity=43\n[harness-store] rank=2 pid=28 port=57627 pg_ready backend=nccl t=8.34s cpus=43 affinity=43\n[harness-store] rank=5 pid=31 port=57627 store_connected t=8.47s cpus=43 affinity=43\n[harness-store] rank=5 pid=31 port=57627 pg_ready backend=nccl t=8.48s cpus=43 affinity=43\n[harness-store] rank=6 pid=32 port=57627 store_connected t=8.56s cpus=43 affinity=43\n[harness-store] rank=6 pid=32 port=57627 pg_ready backend=nccl t=8.57s cpus=43 affinity=43\n[harness-store] rank=7 pid=33 port=57627 store_connected t=8.72s cpus=43 affinity=43\n[harness-store] rank=7 pid=33 port=57627 pg_ready backend=nccl t=8.73s cpus=43 affinity=43\n[harness-store] rank=4 pid=30 port=57627 store_connected t=8.73s cpus=43 affinity=43\n[harness-store] rank=4 pid=30 port=57627 pg_ready backend=nccl t=8.75s cpus=43 affinity=43\n[harness-store] rank=1 pid=27 port=57627 store_connected t=8.84s cpus=43 affinity=43\n[harness-store] rank=1 pid=27 port=57627 pg_ready backend=nccl t=8.86s cpus=43 affinity=43\n---------------------- generated xml file: /tmp/junit.xml ----------------------\n=========================== short test summary info ============================\nFAILED tests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop]\n============================== 1 failed in 17.70s ==============================\n",
+    "failure_lines": [
+     "FAILED tests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop]"
+    ],
+    "summary": "============================== 1 failed in 17.70s ==============================",
+    "mismatch_lines": [
+     "rank 0 output: max_abs=2.406e-01 rel=1.000e-02",
+     "rank 1 output: max_abs=2.738e-01 rel=1.000e-02",
+     "rank 2 output: max_abs=2.846e-01 rel=1.000e-02",
+     "rank 3 output: max_abs=2.659e-01 rel=1.000e-02",
+     "rank 4 output: max_abs=2.837e-01 rel=1.000e-02",
+     "rank 5 output: max_abs=2.203e-01 rel=1.000e-02",
+     "rank 6 output: max_abs=2.698e-01 rel=1.000e-02",
+     "rank 7 output: max_abs=3.048e-01 rel=1.000e-02"
+    ],
+    "junit_file": "ep8_l4-9351b62.step0.junit.xml",
+    "full_output_file": "ep8_l4-9351b62.step0.failed.log"
+   },
+   {
+    "cmd": "python -m pytest tests/test_differential.py -k ep8 --timeout=90 -v -v -o junit_logging=system-err -p no:cacheprovider -o addopts= -q -rfEsxX --tb=short --junitxml=/tmp/junit.xml",
+    "env": {
+     "MOE_TEST_BACKEND": "nccl",
+     "NCCL_DEBUG": "WARN",
+     "MOE_TEST_MIN_WORLD": "8"
+    },
+    "rc": 0,
+    "seconds": 88.0,
+    "tail": "============================= test session starts ==============================\nplatform linux -- Python 3.12.10, pytest-9.1.1, pluggy-1.7.0 -- /usr/local/bin/python\nhypothesis profile 'default'\nrootdir: /root/moe-engine\nconfigfile: pyproject.toml\nplugins: repeat-0.9.4, timeout-2.4.0, hypothesis-6.170.5, mock-3.17.0\ntimeout: 90.0s\ntimeout method: signal\ntimeout func_only: False\ncollecting ... collected 270 items / 257 deselected / 13 selected\n\ntests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop] PASSED [  7%]\ntests/test_differential.py::test_ep_forward_matches_dense[ep8-E10-k1-allhot-nodrop] PASSED [ 15%]\ntests/test_differential.py::test_ep_forward_matches_dense[ep8-E16-k2-allhot-nodrop] PASSED [ 23%]\ntests/test_differential.py::test_ep_forward_matches_dense[ep8-E16-k1-N2-nodrop] PASSED [ 30%]\ntests/test_differential.py::test_ep_forward_matches_dense[ep8-E16-k2-N1-nodrop] PASSED [ 38%]\ntests/test_differential.py::test_ep_forward_matches_dense[ep8-E16-k1-capmin-drop] PASSED [ 46%]\ntests/test_differential.py::test_ep_gradients_match_dense[ep8-E8-k1-allhot-nodrop] PASSED [ 53%]\ntests/test_differential.py::test_ep_gradients_match_dense[ep8-E10-k1-allhot-nodrop] PASSED [ 61%]\ntests/test_differential.py::test_ep_gradients_match_dense[ep8-E16-k2-allhot-nodrop] PASSED [ 69%]\ntests/test_differential.py::test_ep_gradients_match_dense[ep8-E16-k1-N2-nodrop] PASSED [ 76%]\ntests/test_differential.py::test_ep_gradients_match_dense[ep8-E16-k2-N1-nodrop] PASSED [ 84%]\ntests/test_differential.py::test_ep_gradients_match_dense[ep8-E16-k1-capmin-drop] PASSED [ 92%]\ntests/test_differential.py::test_ep_capacity_dropping_bounds_expert_rows[ep8-E16-k1-capmin-drop] PASSED [100%]\n\n---------------------- generated xml file: /tmp/junit.xml ----------------------\n================ 13 passed, 257 deselected in 83.02s (0:01:23) =================\n",
+    "failure_lines": [],
+    "summary": "================ 13 passed, 257 deselected in 83.02s (0:01:23) =================",
+    "per_test": [
+     {
+      "test": "test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop]",
+      "outcome": "passed",
+      "seconds": "13.458"
+     },
+     {
+      "test": "test_ep_forward_matches_dense[ep8-E10-k1-allhot-nodrop]",
+      "outcome": "passed",
+      "seconds": "13.583"
+     },
+     {
+      "test": "test_ep_forward_matches_dense[ep8-E16-k2-allhot-nodrop]",
+      "outcome": "passed",
+      "seconds": "13.604"
+     },
+     {
+      "test": "test_ep_forward_matches_dense[ep8-E16-k1-N2-nodrop]",
+      "outcome": "passed",
+      "seconds": "13.256"
+     },
+     {
+      "test": "test_ep_forward_matches_dense[ep8-E16-k2-N1-nodrop]",
+      "outcome": "passed",
+      "seconds": "13.633"
+     },
+     {
+      "test": "test_ep_forward_matches_dense[ep8-E16-k1-capmin-drop]",
+      "outcome": "passed",
+      "seconds": "13.663"
+     },
+     {
+      "test": "test_ep_gradients_match_dense[ep8-E8-k1-allhot-nodrop]",
+      "outcome": "passed",
+      "seconds": "0.001"
+     },
+     {
+      "test": "test_ep_gradients_match_dense[ep8-E10-k1-allhot-nodrop]",
+      "outcome": "passed",
+      "seconds": "0.001"
+     },
+     {
+      "test": "test_ep_gradients_match_dense[ep8-E16-k2-allhot-nodrop]",
+      "outcome": "passed",
+      "seconds": "0.001"
+     },
+     {
+      "test": "test_ep_gradients_match_dense[ep8-E16-k1-N2-nodrop]",
+      "outcome": "passed",
+      "seconds": "0.001"
+     },
+     {
+      "test": "test_ep_gradients_match_dense[ep8-E16-k2-N1-nodrop]",
+      "outcome": "passed",
+      "seconds": "0.001"
+     },
+     {
+      "test": "test_ep_gradients_match_dense[ep8-E16-k1-capmin-drop]",
+      "outcome": "passed",
+      "seconds": "0.001"
+     },
+     {
+      "test": "test_ep_capacity_dropping_bounds_expert_rows[ep8-E16-k1-capmin-drop]",
+      "outcome": "passed",
+      "seconds": "0.001"
+     }
+    ],
+    "rank_backends": [
+     "nccl"
+    ],
+    "rank_backend_lines": 48,
+    "junit_file": "ep8_l4-9351b62.step1.junit.xml"
+   }
+  ],
+  "container_start_epoch": 1796356303.3474405,
+  "container_s": 110.5
+ }
+}

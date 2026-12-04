@@ -1,6 +1,6 @@
 {
   "_comment": "Single source for the test counts and the evidence matrix. Edit this file, then run: python docs/figures/make_figures.py. CI fails if the generated files are out of date.",
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-04",
   "counts": {
     "commit": "b2f8f78",
     "ci_run": "47053707361",
@@ -19,7 +19,7 @@
     "columns": ["Push CI (CPU, Gloo)", "Manual run (CPU)", "Single GPU", "Multi-GPU (NCCL)"],
     "rows": [
       {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2, 4"], ["na", ""], ["na", ""], ["manual", "dp=2, 4 · T4 ×2–4, H100 ×4", "@ 12e17cd, 2e66221, fcd9582, 50b3236"]]},
-      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4"], ["na", ""], ["na", ""], ["manual", "ep=2, 4 · T4 ×2–4, H100 ×4", "@ 12e17cd, 2e66221, fcd9582, 50b3236"]]},
+      {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4, 8"], ["na", ""], ["na", ""], ["manual", "ep=2, 4, 8 · T4 ×2–4, H100 ×4, L4 ×8", "@ 12e17cd, 2e66221, fcd9582, 50b3236, 9351b62"]]},
       {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2 · T4 ×2, H100 ×4", "@ 12e17cd, 50b3236"]]},
       {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2 · T4 ×2–4, H100 ×4", "@ 12e17cd, 2e66221, 50b3236"]]},
       {"name": "PP (1F1B)",         "cells": [["ci", "pp=2, 3; dp2×pp2"], ["na", ""], ["na", ""], ["manual", "pp=2, 3; dp2×pp2 · T4 ×4, H100 ×4", "@ fcd9582"]]},

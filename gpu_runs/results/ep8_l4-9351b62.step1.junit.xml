@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="13" time="83.019" timestamp="2026-12-04T03:52:08.528752+00:00" hostname="modal"><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop]" time="13.458"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-port] port=45177 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s
+[harness-store] rank=4 pid=268 port=45177 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=1 pid=265 port=45177 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=3 pid=267 port=45177 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=7 pid=271 port=45177 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=2 pid=266 port=45177 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=5 pid=269 port=45177 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=0 pid=264 port=45177 start t=5.73s cpus=43 affinity=43
+[harness-store] rank=6 pid=270 port=45177 start t=5.73s cpus=43 affinity=43
+[harness-store] rank=5 pid=269 port=45177 cuda_ready t=7.76s cpus=43 affinity=43
+[harness-store] rank=4 pid=268 port=45177 cuda_ready t=7.78s cpus=43 affinity=43
+[harness-store] rank=6 pid=270 port=45177 cuda_ready t=7.81s cpus=43 affinity=43
+[harness-store] rank=1 pid=265 port=45177 cuda_ready t=7.84s cpus=43 affinity=43
+[harness-store] rank=7 pid=271 port=45177 cuda_ready t=7.87s cpus=43 affinity=43
+[harness-store] rank=3 pid=267 port=45177 cuda_ready t=7.89s cpus=43 affinity=43
+[harness-store] rank=0 pid=264 port=45177 cuda_ready t=7.90s cpus=43 affinity=43
+[harness-store] rank=0 pid=264 port=45177 store_connected t=7.90s cpus=43 affinity=43
+[harness-store] rank=0 pid=264 port=45177 pg_ready backend=nccl t=7.92s cpus=43 affinity=43
+[harness-store] rank=2 pid=266 port=45177 cuda_ready t=7.92s cpus=43 affinity=43
+[harness-store] rank=2 pid=266 port=45177 store_connected t=7.92s cpus=43 affinity=43
+[harness-store] rank=2 pid=266 port=45177 pg_ready backend=nccl t=7.93s cpus=43 affinity=43
+[harness-store] rank=5 pid=269 port=45177 store_connected t=8.15s cpus=43 affinity=43
+[harness-store] rank=6 pid=270 port=45177 store_connected t=8.16s cpus=43 affinity=43
+[harness-store] rank=5 pid=269 port=45177 pg_ready backend=nccl t=8.17s cpus=43 affinity=43
+[harness-store] rank=6 pid=270 port=45177 pg_ready backend=nccl t=8.18s cpus=43 affinity=43
+[harness-store] rank=1 pid=265 port=45177 store_connected t=8.18s cpus=43 affinity=43
+[harness-store] rank=1 pid=265 port=45177 pg_ready backend=nccl t=8.19s cpus=43 affinity=43
+[harness-store] rank=4 pid=268 port=45177 store_connected t=8.35s cpus=43 affinity=43
+[harness-store] rank=4 pid=268 port=45177 pg_ready backend=nccl t=8.36s cpus=43 affinity=43
+[harness-store] rank=3 pid=267 port=45177 store_connected t=8.38s cpus=43 affinity=43
+[harness-store] rank=3 pid=267 port=45177 pg_ready backend=nccl t=8.39s cpus=43 affinity=43
+[harness-store] rank=7 pid=271 port=45177 store_connected t=8.49s cpus=43 affinity=43
+[harness-store] rank=7 pid=271 port=45177 pg_ready backend=nccl t=8.50s cpus=43 affinity=43
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep8-E10-k1-allhot-nodrop]" time="13.583"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-port] port=38819 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s
+[harness-store] rank=7 pid=497 port=38819 start t=5.65s cpus=43 affinity=43
+[harness-store] rank=6 pid=496 port=38819 start t=5.65s cpus=43 affinity=43
+[harness-store] rank=1 pid=491 port=38819 start t=5.65s cpus=43 affinity=43
+[harness-store] rank=2 pid=492 port=38819 start t=5.66s cpus=43 affinity=43
+[harness-store] rank=4 pid=494 port=38819 start t=5.69s cpus=43 affinity=43
+[harness-store] rank=0 pid=490 port=38819 start t=5.69s cpus=43 affinity=43
+[harness-store] rank=3 pid=493 port=38819 start t=5.70s cpus=43 affinity=43
+[harness-store] rank=5 pid=495 port=38819 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=7 pid=497 port=38819 cuda_ready t=7.41s cpus=43 affinity=43
+[harness-store] rank=1 pid=491 port=38819 cuda_ready t=7.86s cpus=43 affinity=43
+[harness-store] rank=2 pid=492 port=38819 cuda_ready t=7.90s cpus=43 affinity=43
+[harness-store] rank=3 pid=493 port=38819 cuda_ready t=7.96s cpus=43 affinity=43
+[harness-store] rank=5 pid=495 port=38819 cuda_ready t=8.00s cpus=43 affinity=43
+[harness-store] rank=4 pid=494 port=38819 cuda_ready t=8.00s cpus=43 affinity=43
+[harness-store] rank=0 pid=490 port=38819 cuda_ready t=8.00s cpus=43 affinity=43
+[harness-store] rank=0 pid=490 port=38819 store_connected t=8.00s cpus=43 affinity=43
+[harness-store] rank=6 pid=496 port=38819 cuda_ready t=8.01s cpus=43 affinity=43
+[harness-store] rank=6 pid=496 port=38819 store_connected t=8.01s cpus=43 affinity=43
+[harness-store] rank=0 pid=490 port=38819 pg_ready backend=nccl t=8.02s cpus=43 affinity=43
+[harness-store] rank=6 pid=496 port=38819 pg_ready backend=nccl t=8.02s cpus=43 affinity=43
+[harness-store] rank=3 pid=493 port=38819 store_connected t=8.26s cpus=43 affinity=43
+[harness-store] rank=3 pid=493 port=38819 pg_ready backend=nccl t=8.28s cpus=43 affinity=43
+[harness-store] rank=7 pid=497 port=38819 store_connected t=8.37s cpus=43 affinity=43
+[harness-store] rank=7 pid=497 port=38819 pg_ready backend=nccl t=8.38s cpus=43 affinity=43
+[harness-store] rank=1 pid=491 port=38819 store_connected t=8.46s cpus=43 affinity=43
+[harness-store] rank=1 pid=491 port=38819 pg_ready backend=nccl t=8.47s cpus=43 affinity=43
+[harness-store] rank=4 pid=494 port=38819 store_connected t=8.49s cpus=43 affinity=43
+[harness-store] rank=4 pid=494 port=38819 pg_ready backend=nccl t=8.51s cpus=43 affinity=43
+[harness-store] rank=2 pid=492 port=38819 store_connected t=8.60s cpus=43 affinity=43
+[harness-store] rank=2 pid=492 port=38819 pg_ready backend=nccl t=8.61s cpus=43 affinity=43
+[harness-store] rank=5 pid=495 port=38819 store_connected t=8.70s cpus=43 affinity=43
+[harness-store] rank=5 pid=495 port=38819 pg_ready backend=nccl t=8.71s cpus=43 affinity=43
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep8-E16-k2-allhot-nodrop]" time="13.604"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-port] port=53780 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s
+[harness-store] rank=1 pid=717 port=53780 start t=5.64s cpus=43 affinity=43
+[harness-store] rank=3 pid=719 port=53780 start t=5.64s cpus=43 affinity=43
+[harness-store] rank=7 pid=723 port=53780 start t=5.65s cpus=43 affinity=43
+[harness-store] rank=2 pid=718 port=53780 start t=5.66s cpus=43 affinity=43
+[harness-store] rank=5 pid=721 port=53780 start t=5.66s cpus=43 affinity=43
+[harness-store] rank=4 pid=720 port=53780 start t=5.67s cpus=43 affinity=43
+[harness-store] rank=0 pid=716 port=53780 start t=5.67s cpus=43 affinity=43
+[harness-store] rank=6 pid=722 port=53780 start t=5.67s cpus=43 affinity=43
+[harness-store] rank=3 pid=719 port=53780 cuda_ready t=7.83s cpus=43 affinity=43
+[harness-store] rank=1 pid=717 port=53780 cuda_ready t=8.20s cpus=43 affinity=43
+[harness-store] rank=0 pid=716 port=53780 cuda_ready t=8.24s cpus=43 affinity=43
+[harness-store] rank=0 pid=716 port=53780 store_connected t=8.24s cpus=43 affinity=43
+[harness-store] rank=2 pid=718 port=53780 cuda_ready t=8.24s cpus=43 affinity=43
+[harness-store] rank=2 pid=718 port=53780 store_connected t=8.25s cpus=43 affinity=43
+[harness-store] rank=0 pid=716 port=53780 pg_ready backend=nccl t=8.25s cpus=43 affinity=43
+[harness-store] rank=6 pid=722 port=53780 cuda_ready t=8.25s cpus=43 affinity=43
+[harness-store] rank=6 pid=722 port=53780 store_connected t=8.25s cpus=43 affinity=43
+[harness-store] rank=4 pid=720 port=53780 cuda_ready t=8.25s cpus=43 affinity=43
+[harness-store] rank=4 pid=720 port=53780 store_connected t=8.26s cpus=43 affinity=43
+[harness-store] rank=2 pid=718 port=53780 pg_ready backend=nccl t=8.26s cpus=43 affinity=43
+[harness-store] rank=6 pid=722 port=53780 pg_ready backend=nccl t=8.27s cpus=43 affinity=43
+[harness-store] rank=5 pid=721 port=53780 cuda_ready t=8.27s cpus=43 affinity=43
+[harness-store] rank=4 pid=720 port=53780 pg_ready backend=nccl t=8.27s cpus=43 affinity=43
+[harness-store] rank=5 pid=721 port=53780 store_connected t=8.27s cpus=43 affinity=43
+[harness-store] rank=7 pid=723 port=53780 cuda_ready t=8.28s cpus=43 affinity=43
+[harness-store] rank=7 pid=723 port=53780 store_connected t=8.28s cpus=43 affinity=43
+[harness-store] rank=5 pid=721 port=53780 pg_ready backend=nccl t=8.29s cpus=43 affinity=43
+[harness-store] rank=7 pid=723 port=53780 pg_ready backend=nccl t=8.30s cpus=43 affinity=43
+[harness-store] rank=3 pid=719 port=53780 store_connected t=8.53s cpus=43 affinity=43
+[harness-store] rank=3 pid=719 port=53780 pg_ready backend=nccl t=8.54s cpus=43 affinity=43
+[harness-store] rank=1 pid=717 port=53780 store_connected t=8.66s cpus=43 affinity=43
+[harness-store] rank=1 pid=717 port=53780 pg_ready backend=nccl t=8.67s cpus=43 affinity=43
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep8-E16-k1-N2-nodrop]" time="13.256"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-port] port=48524 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s
+[harness-store] rank=7 pid=949 port=48524 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=0 pid=942 port=48524 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=3 pid=945 port=48524 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=1 pid=943 port=48524 start t=5.75s cpus=43 affinity=43
+[harness-store] rank=2 pid=944 port=48524 start t=5.75s cpus=43 affinity=43
+[harness-store] rank=6 pid=948 port=48524 start t=5.75s cpus=43 affinity=43
+[harness-store] rank=5 pid=947 port=48524 start t=5.75s cpus=43 affinity=43
+[harness-store] rank=4 pid=946 port=48524 start t=5.75s cpus=43 affinity=43
+[harness-store] rank=7 pid=949 port=48524 cuda_ready t=7.87s cpus=43 affinity=43
+[harness-store] rank=0 pid=942 port=48524 cuda_ready t=8.05s cpus=43 affinity=43
+[harness-store] rank=0 pid=942 port=48524 store_connected t=8.05s cpus=43 affinity=43
+[harness-store] rank=0 pid=942 port=48524 pg_ready backend=nccl t=8.06s cpus=43 affinity=43
+[harness-store] rank=1 pid=943 port=48524 cuda_ready t=8.21s cpus=43 affinity=43
+[harness-store] rank=1 pid=943 port=48524 store_connected t=8.21s cpus=43 affinity=43
+[harness-store] rank=7 pid=949 port=48524 store_connected t=8.22s cpus=43 affinity=43
+[harness-store] rank=1 pid=943 port=48524 pg_ready backend=nccl t=8.22s cpus=43 affinity=43
+[harness-store] rank=3 pid=945 port=48524 cuda_ready t=8.23s cpus=43 affinity=43
+[harness-store] rank=3 pid=945 port=48524 store_connected t=8.23s cpus=43 affinity=43
+[harness-store] rank=7 pid=949 port=48524 pg_ready backend=nccl t=8.24s cpus=43 affinity=43
+[harness-store] rank=5 pid=947 port=48524 cuda_ready t=8.24s cpus=43 affinity=43
+[harness-store] rank=3 pid=945 port=48524 pg_ready backend=nccl t=8.24s cpus=43 affinity=43
+[harness-store] rank=5 pid=947 port=48524 store_connected t=8.24s cpus=43 affinity=43
+[harness-store] rank=2 pid=944 port=48524 cuda_ready t=8.24s cpus=43 affinity=43
+[harness-store] rank=2 pid=944 port=48524 store_connected t=8.24s cpus=43 affinity=43
+[harness-store] rank=4 pid=946 port=48524 cuda_ready t=8.25s cpus=43 affinity=43
+[harness-store] rank=4 pid=946 port=48524 store_connected t=8.25s cpus=43 affinity=43
+[harness-store] rank=5 pid=947 port=48524 pg_ready backend=nccl t=8.26s cpus=43 affinity=43
+[harness-store] rank=6 pid=948 port=48524 cuda_ready t=8.26s cpus=43 affinity=43
+[harness-store] rank=6 pid=948 port=48524 store_connected t=8.26s cpus=43 affinity=43
+[harness-store] rank=2 pid=944 port=48524 pg_ready backend=nccl t=8.26s cpus=43 affinity=43
+[harness-store] rank=4 pid=946 port=48524 pg_ready backend=nccl t=8.27s cpus=43 affinity=43
+[harness-store] rank=6 pid=948 port=48524 pg_ready backend=nccl t=8.27s cpus=43 affinity=43
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep8-E16-k2-N1-nodrop]" time="13.633"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-port] port=31795 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s
+[harness-store] rank=4 pid=1172 port=31795 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=7 pid=1175 port=31795 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=5 pid=1173 port=31795 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=0 pid=1168 port=31795 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=6 pid=1174 port=31795 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=1 pid=1169 port=31795 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=3 pid=1171 port=31795 start t=5.71s cpus=43 affinity=43
+[harness-store] rank=2 pid=1170 port=31795 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=4 pid=1172 port=31795 cuda_ready t=8.04s cpus=43 affinity=43
+[harness-store] rank=1 pid=1169 port=31795 cuda_ready t=8.09s cpus=43 affinity=43
+[harness-store] rank=2 pid=1170 port=31795 cuda_ready t=8.10s cpus=43 affinity=43
+[harness-store] rank=7 pid=1175 port=31795 cuda_ready t=8.18s cpus=43 affinity=43
+[harness-store] rank=0 pid=1168 port=31795 cuda_ready t=8.23s cpus=43 affinity=43
+[harness-store] rank=6 pid=1174 port=31795 cuda_ready t=8.23s cpus=43 affinity=43
+[harness-store] rank=6 pid=1174 port=31795 store_connected t=8.23s cpus=43 affinity=43
+[harness-store] rank=0 pid=1168 port=31795 store_connected t=8.23s cpus=43 affinity=43
+[harness-store] rank=0 pid=1168 port=31795 pg_ready backend=nccl t=8.25s cpus=43 affinity=43
+[harness-store] rank=6 pid=1174 port=31795 pg_ready backend=nccl t=8.25s cpus=43 affinity=43
+[harness-store] rank=3 pid=1171 port=31795 cuda_ready t=8.27s cpus=43 affinity=43
+[harness-store] rank=3 pid=1171 port=31795 store_connected t=8.28s cpus=43 affinity=43
+[harness-store] rank=5 pid=1173 port=31795 cuda_ready t=8.28s cpus=43 affinity=43
+[harness-store] rank=5 pid=1173 port=31795 store_connected t=8.28s cpus=43 affinity=43
+[harness-store] rank=3 pid=1171 port=31795 pg_ready backend=nccl t=8.29s cpus=43 affinity=43
+[harness-store] rank=5 pid=1173 port=31795 pg_ready backend=nccl t=8.29s cpus=43 affinity=43
+[harness-store] rank=2 pid=1170 port=31795 store_connected t=8.45s cpus=43 affinity=43
+[harness-store] rank=2 pid=1170 port=31795 pg_ready backend=nccl t=8.46s cpus=43 affinity=43
+[harness-store] rank=7 pid=1175 port=31795 store_connected t=8.62s cpus=43 affinity=43
+[harness-store] rank=7 pid=1175 port=31795 pg_ready backend=nccl t=8.63s cpus=43 affinity=43
+[harness-store] rank=4 pid=1172 port=31795 store_connected t=8.75s cpus=43 affinity=43
+[harness-store] rank=4 pid=1172 port=31795 pg_ready backend=nccl t=8.77s cpus=43 affinity=43
+[harness-store] rank=1 pid=1169 port=31795 store_connected t=8.77s cpus=43 affinity=43
+[harness-store] rank=1 pid=1169 port=31795 pg_ready backend=nccl t=8.78s cpus=43 affinity=43
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_forward_matches_dense[ep8-E16-k1-capmin-drop]" time="13.663"><system-err>--------------------------------- Captured Err ---------------------------------
+[harness-port] port=40482 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=8 store_timeout=120s
+[harness-store] rank=4 pid=1398 port=40482 start t=5.70s cpus=43 affinity=43
+[harness-store] rank=0 pid=1394 port=40482 start t=5.70s cpus=43 affinity=43
+[harness-store] rank=1 pid=1395 port=40482 start t=5.70s cpus=43 affinity=43
+[harness-store] rank=2 pid=1396 port=40482 start t=5.70s cpus=43 affinity=43
+[harness-store] rank=6 pid=1400 port=40482 start t=5.72s cpus=43 affinity=43
+[harness-store] rank=7 pid=1401 port=40482 start t=5.73s cpus=43 affinity=43
+[harness-store] rank=3 pid=1397 port=40482 start t=5.73s cpus=43 affinity=43
+[harness-store] rank=5 pid=1399 port=40482 start t=5.73s cpus=43 affinity=43
+[harness-store] rank=4 pid=1398 port=40482 cuda_ready t=7.83s cpus=43 affinity=43
+[harness-store] rank=0 pid=1394 port=40482 cuda_ready t=8.26s cpus=43 affinity=43
+[harness-store] rank=0 pid=1394 port=40482 store_connected t=8.27s cpus=43 affinity=43
+[harness-store] rank=0 pid=1394 port=40482 pg_ready backend=nccl t=8.28s cpus=43 affinity=43
+[harness-store] rank=2 pid=1396 port=40482 cuda_ready t=8.34s cpus=43 affinity=43
+[harness-store] rank=2 pid=1396 port=40482 store_connected t=8.35s cpus=43 affinity=43
+[harness-store] rank=2 pid=1396 port=40482 pg_ready backend=nccl t=8.36s cpus=43 affinity=43
+[harness-store] rank=1 pid=1395 port=40482 cuda_ready t=8.37s cpus=43 affinity=43
+[harness-store] rank=1 pid=1395 port=40482 store_connected t=8.37s cpus=43 affinity=43
+[harness-store] rank=7 pid=1401 port=40482 cuda_ready t=8.38s cpus=43 affinity=43
+[harness-store] rank=7 pid=1401 port=40482 store_connected t=8.38s cpus=43 affinity=43
+[harness-store] rank=1 pid=1395 port=40482 pg_ready backend=nccl t=8.39s cpus=43 affinity=43
+[harness-store] rank=7 pid=1401 port=40482 pg_ready backend=nccl t=8.40s cpus=43 affinity=43
+[harness-store] rank=5 pid=1399 port=40482 cuda_ready t=8.42s cpus=43 affinity=43
+[harness-store] rank=6 pid=1400 port=40482 cuda_ready t=8.42s cpus=43 affinity=43
+[harness-store] rank=5 pid=1399 port=40482 store_connected t=8.42s cpus=43 affinity=43
+[harness-store] rank=6 pid=1400 port=40482 store_connected t=8.42s cpus=43 affinity=43
+[harness-store] rank=3 pid=1397 port=40482 cuda_ready t=8.43s cpus=43 affinity=43
+[harness-store] rank=3 pid=1397 port=40482 store_connected t=8.43s cpus=43 affinity=43
+[harness-store] rank=5 pid=1399 port=40482 pg_ready backend=nccl t=8.43s cpus=43 affinity=43
+[harness-store] rank=6 pid=1400 port=40482 pg_ready backend=nccl t=8.44s cpus=43 affinity=43
+[harness-store] rank=3 pid=1397 port=40482 pg_ready backend=nccl t=8.44s cpus=43 affinity=43
+[harness-store] rank=4 pid=1398 port=40482 store_connected t=8.70s cpus=43 affinity=43
+[harness-store] rank=4 pid=1398 port=40482 pg_ready backend=nccl t=8.71s cpus=43 affinity=43
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep8-E8-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep8-E10-k1-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep8-E16-k2-allhot-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep8-E16-k1-N2-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep8-E16-k2-N1-nodrop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_gradients_match_dense[ep8-E16-k1-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_differential" name="test_ep_capacity_dropping_bounds_expert_rows[ep8-E16-k1-capmin-drop]" time="0.001"><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

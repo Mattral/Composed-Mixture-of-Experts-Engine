@@ -61,7 +61,8 @@ def text_w(s: str, size: float, bold: bool = False) -> float:
                 break
         else:
             w += 0.56
-    return w * size * (1.07 if bold else 1.0)
+    # x1.05: calibrated so DejaVu Sans, wider than most UI fonts, also fits.
+    return w * size * (1.07 if bold else 1.0) * 1.05
 
 
 OVERFLOWS: list = []
@@ -122,6 +123,8 @@ class Canvas:
 def wrap(s: str, width: float, size: float) -> list:
     """Greedy word wrap of ``s`` into lines no wider than ``width``."""
     lines, cur = [], ""
+    # Keep a count with its "×" ("L4 ×8"): join them with a no-break space.
+    s = s.replace(" ×", "\u00a0×")
     for word in s.split(" "):
         cand = f"{cur} {word}" if cur else word
         if cur and text_w(cand, size) > width:
@@ -135,8 +138,8 @@ def wrap(s: str, width: float, size: float) -> list:
 # ---------------------------------------------------------------------------
 # Evidence matrix
 # ---------------------------------------------------------------------------
-EV_W = 880
-EV_LABEL_W = 156
+EV_W = 890
+EV_LABEL_W = 166
 EV_COLS = [148, 136, 170, 254]  # column widths; label + columns + 16 margin = EV_W
 EV_TOP, EV_HEAD_H, EV_LEGEND_H = 56, 40, 44
 

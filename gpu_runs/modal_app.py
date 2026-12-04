@@ -13,6 +13,7 @@ dependency of the ``moe-engine`` package.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import time
@@ -30,6 +31,7 @@ PRICE_DATE = "2026-12-03"
 GPU_PER_S = {
     "T4": 0.54 / 3600,
     "L4": 0.74 / 3600,
+    "L40S": 1.99 / 3600,
     "A100-80GB": 2.69 / 3600,
     "H100": 4.29 / 3600,
 }
@@ -103,6 +105,11 @@ STAGES = {
     # 4x H100: the 4-rank cases that did not run at fcd9582, one retry per
     # store-connect timeout. Hard cap 800 s ($3.95 at the 2026-12-03 rate).
     "h100x4_rerun": ("H100:4", "H100", 4, 8.0, 32, 800, 560),
+    # ep=8 on NCCL, one node (2026-12-04 plan): control, SHA check, the 13 ep8
+    # tests. Tried in this order, one at a time: T4, L4, L40S. Hard cap 690 s.
+    "ep8_t4": ("T4:8", "T4", 8, 8.0, 32, 690, 150),
+    "ep8_l4": ("L4:8", "L4", 8, 8.0, 32, 690, 150),
+    "ep8_l40s": ("L40S:8", "L40S", 8, 8.0, 32, 690, 150),
     # The ep=8 sweep on 8x L4, if 8x T4 cannot be scheduled. Hard cap 640 s.
     "l4x8_ep8": ("L4:8", "L4", 8, 8.0, 32, 640, 200),
     # Kernel tests only; the 75 s timeout plus start-up keeps one run near $0.098.
@@ -152,7 +159,11 @@ def _stream_results(path: str, events: str | None, stop) -> None:
 
 
 def _sh(
-    cmd: list, env: dict | None = None, timeout: int = 1500, stream_events: str | None = None
+    cmd: list,
+    env: dict | None = None,
+    timeout: int = 1500,
+    stream_events: str | None = None,
+    cwd: str | None = None,
 ) -> dict:
     """Run ``cmd``. With ``stream_events`` set (a path, or ""), the output goes
     to a file that a thread follows, printing each test result (and each line
@@ -165,7 +176,7 @@ def _sh(
     try:
         if stream_events is None:
             p = subprocess.run(
-                cmd, cwd=WD, env=full_env, capture_output=True, text=True, timeout=timeout
+                cmd, cwd=cwd or WD, env=full_env, capture_output=True, text=True, timeout=timeout
             )
             rc, raw = p.returncode, (p.stdout or "") + (p.stderr or "")
         else:
@@ -176,7 +187,12 @@ def _sh(
             )
             with open(out_path, "w") as out:
                 proc = subprocess.Popen(
-                    cmd, cwd=WD, env=full_env, stdout=out, stderr=subprocess.STDOUT, text=True
+                    cmd,
+                    cwd=cwd or WD,
+                    env=full_env,
+                    stdout=out,
+                    stderr=subprocess.STDOUT,
+                    text=True,
                 )
                 th.start()
                 try:
@@ -250,7 +266,11 @@ def _env_info() -> dict:
 
 
 def _pytest(
-    args: list, env: dict | None = None, timeout: int = 1500, stream_events: str | None = None
+    args: list,
+    env: dict | None = None,
+    timeout: int = 1500,
+    stream_events: str | None = None,
+    cwd: str | None = None,
 ) -> dict:
     r = _sh(
         [
@@ -270,6 +290,7 @@ def _pytest(
         env=env,
         timeout=timeout,
         stream_events=stream_events,
+        cwd=cwd,
     )
     junit = Path("/tmp/junit.xml")
     if junit.exists():
@@ -600,6 +621,137 @@ def h100_triton() -> dict:
     return _run_stage("h100_triton")
 
 
+# --------------------------------------------------------------------------
+# ep=8 on NCCL: deliberately broken control, clean-tree SHA check, the 13 tests
+# --------------------------------------------------------------------------
+EP8_STAGES = ("ep8_t4", "ep8_l4", "ep8_l40s")
+EP8_LAYER = "pkg/distributed/moe_layer.py"
+EP8_BREAK_LINE = 269  # SwiGLU expert output; the control multiplies it by 1.01
+EP8_CONTROL_TEST = (
+    "tests/test_differential.py::test_ep_forward_matches_dense[ep8-E8-k1-allhot-nodrop]"
+)
+
+
+def _sha256(path: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _run_ep8(stage: str, expected_sha: str) -> dict:
+    import shutil
+    import xml.etree.ElementTree as ET
+
+    import torch
+
+    t_container = time.time()
+    steps: list = []
+    env = _env_info()
+    world = torch.cuda.device_count()
+    want = STAGES[stage][1]
+    names = env.get("nvidia_smi", [])
+    checks = {
+        "world_size": world,
+        "world_size_is_8": world == 8,
+        "gpu_type_requested": want,
+        "gpus_match_type": len(names) == 8 and all(want in n for n in names),
+    }
+    nccl = {"MOE_TEST_BACKEND": "nccl", "NCCL_DEBUG": "WARN", "MOE_TEST_MIN_WORLD": "8"}
+    args = ["--timeout=90", "-v", "-v", "-o", "junit_logging=system-err"]
+    # 1. Control: a separate copy with the expert output x1.01; must fail on a
+    #    numerical mismatch (not a timeout or a skip).
+    broken = "/tmp/broken/moe-engine"
+    shutil.copytree(WD, broken, ignore=shutil.ignore_patterns("__pycache__"))
+    lines = Path(broken, EP8_LAYER).read_text().splitlines(keepends=True)
+    old = lines[EP8_BREAK_LINE - 1]
+    assert old.strip().startswith("return self.w_down("), old
+    lines[EP8_BREAK_LINE - 1] = old.replace("return self.w_down(", "return 1.01 * self.w_down(", 1)
+    Path(broken, EP8_LAYER).write_text("".join(lines))
+    print(f"[ep8] control: {broken}/{EP8_LAYER}:{EP8_BREAK_LINE} -> x1.01", flush=True)
+    ctl = _pytest([EP8_CONTROL_TEST, *args], nccl, timeout=150, cwd=broken)
+    out = ctl.get("full_output", ctl["tail"])
+    ctl_lines = [ln for ln in out.splitlines() if "output: max_abs" in ln]
+    checks["control_failed"] = ctl["rc"] not in (0, -9)
+    checks["control_failed_on_mismatch"] = bool(ctl_lines) and "Timeout" not in out
+    ctl["mismatch_lines"] = ctl_lines[:16]
+    steps.append(ctl)
+    print(f"[ep8] control rc={ctl['rc']} mismatch_lines={len(ctl_lines)}", flush=True)
+    # 2. Clean tree: moe_layer.py must match the pushed commit.
+    sha = _sha256(f"{WD}/{EP8_LAYER}")
+    checks["clean_sha256"] = sha
+    checks["expected_sha256"] = expected_sha
+    checks["clean_matches_commit"] = sha == expected_sha
+    print(f"[ep8] clean {EP8_LAYER} sha256={sha} expected={expected_sha}", flush=True)
+    if not (checks["control_failed_on_mismatch"] and checks["clean_matches_commit"]):
+        print("[ep8] control or SHA check did not hold; real run skipped", flush=True)
+        return {
+            "env": env,
+            "checks": checks,
+            "steps": steps,
+            "container_start_epoch": t_container,
+            "container_s": round(time.time() - t_container, 1),
+        }
+    # 3. The 13 ep=8 tests on the clean tree; each result is streamed.
+    run = _pytest(
+        ["tests/test_differential.py", "-k", "ep8", *args], nccl, timeout=420, stream_events=""
+    )
+    per_test, backends = [], []
+    if run.get("junit_xml"):
+        for c in ET.fromstring(run["junit_xml"]).iter("testcase"):
+            o = (
+                "failed"
+                if c.find("failure") is not None or c.find("error") is not None
+                else "skipped"
+                if c.find("skipped") is not None
+                else "passed"
+            )
+            per_test.append({"test": c.get("name"), "outcome": o, "seconds": c.get("time")})
+            err = c.find("system-err")
+            for ln in (err.text or "").splitlines() if err is not None else []:
+                if "[harness-store]" in ln and "pg_ready backend=" in ln:
+                    backends.append(ln.split("pg_ready backend=")[1].split()[0])
+    run["per_test"] = per_test
+    run["rank_backends"] = sorted(set(backends))
+    run["rank_backend_lines"] = len(backends)
+    steps.append(run)
+    checks["tests_collected"] = len(per_test)
+    checks["tests_passed"] = sum(1 for p in per_test if p["outcome"] == "passed")
+    checks["tests_skipped"] = sum(1 for p in per_test if p["outcome"] == "skipped")
+    checks["incomplete"] = run["rc"] == -9
+    checks["every_rank_nccl"] = bool(backends) and set(backends) == {"nccl"}
+    checks["pass"] = (
+        checks["world_size_is_8"]
+        and checks["gpus_match_type"]
+        and not checks["incomplete"]
+        and checks["tests_collected"] == 13
+        and checks["tests_passed"] == 13
+        and checks["tests_skipped"] == 0
+        and checks["every_rank_nccl"]
+    )
+    return {
+        "env": env,
+        "checks": checks,
+        "steps": steps,
+        "container_start_epoch": t_container,
+        "container_s": round(time.time() - t_container, 1),
+    }
+
+
+@app.function(**_opts("ep8_t4"))
+def ep8_t4(expected_sha: str) -> dict:
+    return _run_ep8("ep8_t4", expected_sha)
+
+
+@app.function(**_opts("ep8_l4"))
+def ep8_l4(expected_sha: str) -> dict:
+    return _run_ep8("ep8_l4", expected_sha)
+
+
+@app.function(**_opts("ep8_l40s"))
+def ep8_l40s(expected_sha: str) -> dict:
+    return _run_ep8("ep8_l40s", expected_sha)
+
+
 FUNCTIONS = {
     "cpu_rehearsal": cpu_rehearsal,
     "t4_smoke": t4_smoke,
@@ -615,6 +767,9 @@ FUNCTIONS = {
     "t4x8_ep8": t4x8_ep8,
     "t4x4_chaos2": t4x4_chaos2,
     "l4x8_ep8": l4x8_ep8,
+    "ep8_t4": ep8_t4,
+    "ep8_l4": ep8_l4,
+    "ep8_l40s": ep8_l40s,
     "h100x4_rerun": h100x4_rerun,
 }
 
@@ -651,7 +806,19 @@ def main(stage: str):
     t0 = time.time()
     status, payload = "ok", None
     try:
-        payload = FUNCTIONS[stage].remote()
+        if stage in EP8_STAGES:
+            expected_sha = hashlib.sha256(
+                subprocess.run(
+                    ["git", "show", f"HEAD:moe-engine/{EP8_LAYER}"],
+                    cwd=REPO,
+                    capture_output=True,
+                    check=True,
+                ).stdout
+            ).hexdigest()
+            print(f"expected {EP8_LAYER} sha256 at {commit}: {expected_sha}")
+            payload = FUNCTIONS[stage].remote(expected_sha)
+        else:
+            payload = FUNCTIONS[stage].remote()
     except Exception as exc:  # noqa: BLE001 - recorded, not retried
         status, payload = f"error: {type(exc).__name__}: {exc}", None
     elapsed = time.time() - t0
@@ -678,6 +845,10 @@ def main(stage: str):
         if payload
         else "no result returned; elapsed may be queue time; billed amount: settled Modal bill",
         "price_date": PRICE_DATE,
+        # Seconds from launch until the container started (queueing), when known.
+        "queue_s": round(payload["container_start_epoch"] - t0, 1)
+        if payload and "container_start_epoch" in payload
+        else None,
         "result": payload,
     }
     RESULTS.mkdir(parents=True, exist_ok=True)

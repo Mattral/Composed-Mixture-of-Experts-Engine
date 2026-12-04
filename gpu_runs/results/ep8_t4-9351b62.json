@@ -1,0 +1,20 @@
+{
+ "stage": "ep8_t4",
+ "status": "error: RemoteError: ",
+ "commit": "9351b62",
+ "tree_dirty": false,
+ "started_utc": "2026-12-04T03:40:56+00:00",
+ "elapsed_s": 615.3,
+ "gpu_spec": "T4:8",
+ "gpu_count": 8,
+ "backend": "nccl",
+ "cpu_cores": 8.0,
+ "memory_gib": 32,
+ "timeout_s": 690,
+ "modal_app_id": "ap-wR65ohQkQltk4YohHNIEoq",
+ "cost_estimate_usd": null,
+ "cost_note": "no result returned; elapsed may be queue time; billed amount: settled Modal bill",
+ "price_date": "2026-12-03",
+ "queue_s": null,
+ "result": null
+}
