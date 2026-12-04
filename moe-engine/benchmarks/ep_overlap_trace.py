@@ -125,7 +125,7 @@ def analyse(trace: dict) -> dict:
     }
 
 
-def stream_controls(out: str, cycles: int = 50_000_000) -> dict:
+def stream_controls(out: str, cycles: int = 400_000_000) -> dict:
     """Two controls on one GPU, measured with the same profiler and overlap code.
     Positive: torch.cuda._sleep on stream 1 and a large matmul loop on stream 2,
     launched together; overlap must be > 0. Negative: the same two kernels back
@@ -136,6 +136,13 @@ def stream_controls(out: str, cycles: int = 50_000_000) -> dict:
     res = {}
     for name in ("positive", "negative"):
         s1, s2 = torch.cuda.Stream(device=dev), torch.cuda.Stream(device=dev)
+        # Warm-up outside the profiled window, on the streams used below: the
+        # first matmul on a stream pays a one-time set-up on the host (seen at
+        # 6e699ec as a ~100 ms launch delay, after the other kernel had ended).
+        for st in (s1, s2):
+            with torch.cuda.stream(st):
+                torch.cuda._sleep(1000)
+                _ = a @ a / 4096
         torch.cuda.synchronize()
         with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CUDA]) as prof:
             if name == "positive":
@@ -198,6 +205,7 @@ def _nccl_control_worker(rank: int, ws: int, port: int, out: str) -> None:
     buf_out = torch.empty_like(buf_in)
     a = torch.randn(4096, 4096, device=dev)
     dist.all_to_all_single(buf_out, buf_in)  # warm-up: NCCL communicator set-up
+    _ = a @ a / 4096  # warm-up: first matmul on this stream (host-side set-up)
     torch.cuda.synchronize()
     res = {}
     for name in ("positive", "negative"):
