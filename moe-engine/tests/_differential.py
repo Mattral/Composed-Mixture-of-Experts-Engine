@@ -370,7 +370,7 @@ def _entry(
             timeout=datetime.timedelta(seconds=PG_TIMEOUT_S),
         )
         stage = "pg_ready"
-        _store_log(rank, port, t_spawn, "pg_ready")
+        _store_log(rank, port, t_spawn, f"pg_ready backend={dist.get_backend()}")
         result = {"rank": rank, "error": None, "checks": worker(rank, world_size, cfg)}
     except Exception:
         err = traceback.format_exc()[-2500:]
