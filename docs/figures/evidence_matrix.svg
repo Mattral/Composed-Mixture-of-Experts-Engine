@@ -51,12 +51,12 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t1" x="648" y="297" font-size="12">pp=2, 3; dp2×pp2 · T4 ×4, H100 ×4</text>
 <text class="t2" x="648" y="309" font-size="10">@ fcd9582</text>
 <line class="grid" x1="16" x2="874" y1="318" y2="318"/>
-<text class="t1" x="16" y="336" font-size="13">CUDA-stream overlap</text>
+<text class="t1" x="16" y="336" font-size="13">EP comm stream</text>
 <circle class="m-none" cx="466" cy="332" r="5.25"/>
 <text class="t2" x="478" y="336" font-size="12">not run</text>
 <path class="m-manual" d="M636 325L643 332L636 339L629 332Z"/>
-<text class="t1" x="648" y="336" font-size="12">ep=2, no timing</text>
-<text class="t2" x="648" y="348" font-size="10">@ 12e17cd, 2e66221</text>
+<text class="t1" x="648" y="336" font-size="12">ep=2 · serialized, no overlap</text>
+<text class="t2" x="648" y="348" font-size="10">@ 12e17cd, 2e66221, 961d5e3</text>
 <line class="grid" x1="16" x2="874" y1="357" y2="357"/>
 <text class="t1" x="16" y="375" font-size="13">Router kernel</text>
 <circle class="m-ci" cx="182" cy="371" r="6"/>

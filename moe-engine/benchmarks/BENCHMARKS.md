@@ -120,8 +120,8 @@ Single-process, `ep_size=1`. Routing overhead = full MoE / single expert FFN.
 
 **Interpretation:** The overhead ratios at small batch sizes on T4 are
 dominated by kernel launch cost — the 21–26× figure at B=2, S=16 is not
-characteristic of production throughput at large N. At B=32, S=512 with
-EP all-to-all overlap, the effective overhead is substantially lower.
+characteristic of production throughput at large N. Larger batches have not
+been measured.
 See roadmap for v0.4 large-batch GPU sweep.
 
 ---

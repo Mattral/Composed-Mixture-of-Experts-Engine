@@ -31,8 +31,8 @@ decision flows from that premise. That scale has not been run.
 | **Router auxiliary losses** | ✅ push CI | Tensor-valued z-loss and Switch load-balancing loss from every MoE layer (ADR-011, F5); before M2 the z-loss was a detached float that did not train the router. `test_router_losses.py`, differential `aux-*` layouts |
 | **DP+EP device mesh** | ✅ CI-verified (CPU suite) | `init_device_mesh` (PyTorch 2.5+); degenerate 1-rank fallback |
 | **EP all-to-all (dispatch + combine)** | ✅ CPU differential job; NCCL on 2 and 4 T4 | `all_to_all_single` on Gloo in push CI, including a rank that receives no tokens. On NCCL the dedicated CUDA stream runs (ordering fixed in `fd594c9`); its overlap has not been timed. Counts and GPU runs: `docs/status.md`. |
-| **Compute-comm overlap** | ❌ Not verified | Design: expert FFN on the default stream while the a2a runs on a dedicated CUDA stream. No test or GPU run with ep > 1 exercises it (ADR-010) |
-| **Comm/compute overlap ratio** | ✅ v0.3 | `dispatch_ms / expert_compute_ms`; emitted in `collective` telemetry block |
+| **Comm/compute overlap** | ❌ None | EP all-to-alls run on a dedicated stream but are serialized with compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap. Chunked pipelining is not implemented |
+| **Comm/compute overlap ratio** | ✅ v0.3 | `dispatch_ms / expert_compute_ms`, a ratio of two latencies (it does not measure overlap); emitted in `collective` telemetry block |
 | **FSDP2 sharding** | ✅ CPU/Gloo, dp=2 (differential job) | `fully_shard` along DP axis; per-param DTensor; MixedPrecision. Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
 | **Tensor Parallelism** | ✅ v0.2 | `ColumnParallelLinear` + `RowParallelLinear`; both `w_gate` and `w_up` ColumnParallel; `all_reduce` in RowParallel. tp=2 in the push differential job; `*_2rank` tests in the `test-multiprocess` push job (ADR-008) |
 | **Sequence Parallelism** | ✅ CPU/Gloo, sp=2 (differential job) | `scatter/gather_sequence_parallel`; active when `tp_size > 1`; non-divisible sequence lengths (ADR-007) |
@@ -98,7 +98,7 @@ train.py
 │   ├── expert_parallel.py      all_to_all_dispatch(tokens_sorted, send_counts, topo)
 │   │                           all_to_all_combine(expert_out, recv_cnts, send_cnts, topo)
 │   │                           _CommStream — singleton high-priority CUDA stream per device
-│   │                           (returns dispatch_event for overlap with expert FFN compute)
+│   │                           (returns dispatch_event, recorded when the dispatch ends)
 │   │
 │   ├── pipeline_parallel.py    PipelineStage(stage_id, num_stages, module, topology)
 │   │                           ├── forward_step(mb) — recv → compute → send
@@ -211,12 +211,13 @@ Each EP rank owns `E // ep_size` experts; remainder experts are assigned
 round-robin to the lowest-indexed EP ranks so resharding after a node drop
 never leaves any expert unowned. Token dispatch uses `all_to_all_single` on
 a dedicated high-priority CUDA stream (`_CommStream`, singleton per device
-index), overlapping with expert FFN compute on the default stream. A CUDA event
+index). The current stream waits for the dispatch before expert FFN compute starts,
+so the two are serialized: a profiler trace (2× L4, ep=2) shows no overlap. A CUDA event
 (`dispatch_event`) records the moment the dispatch collective completes; the
 combine collective calls `stream.wait_event(dispatch_event)` before sending,
-ensuring correct ordering without over-synchronising. The overlap ratio
-`dispatch_ms / expert_compute_ms` is measured every forward pass and emitted
-as `collective.comm_compute_overlap_ratio` in the telemetry record.
+ensuring correct ordering. The ratio `dispatch_ms / expert_compute_ms` is
+measured every forward pass and emitted as `collective.comm_compute_overlap_ratio`
+in the telemetry record; it is a ratio of two latencies, not a measure of overlap.
 
 ---
 
@@ -273,7 +274,7 @@ tokens [B, S, H]  →  reshape  →  flat [N, H]   (N = B×S)
         │
         ▼  all_to_all_dispatch ─── dedicated CUDA stream ──►  ┐
                                                                │
- expert FFN on this rank ◄── received [total_recv, H]         │  (overlap)
+ expert FFN on this rank ◄── received [total_recv, H]         │  (serialized)
    _SwiGLUExpert: silu(gate(x)) × up(x) → down(·)            │
         │  ◄── expert_compute_ms measured here                 │
         │                                                      │
@@ -540,7 +541,7 @@ sequenceDiagram
 
     ML->>ML: sort tokens by expert → tokens_sorted [N*K, H]
     ML->>EP: all_to_all_dispatch(tokens_sorted, send_counts)
-    Note over EP,EX: CUDA streams overlap: dispatch ∥ expert FFN
+    Note over EP,EX: dispatch completes, then expert FFN (serialized)
     EP-->>ML: received [total_recv, H]  (dedicated stream)
 
     ML->>EX: expert_ffn(received)       (default stream)

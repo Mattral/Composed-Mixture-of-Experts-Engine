@@ -23,7 +23,7 @@ Token lifecycle (per forward pass)
         |
         v
     all_to_all_dispatch  ->  received [total_recv, H]    (EP collective)
-        |                              (overlap with expert compute)
+        |                              (dedicated stream; serialized with compute)
         v
     expert FFN  (local experts, default CUDA stream)
         |
@@ -445,7 +445,7 @@ class DistributedMoELayer(nn.Module):
         )
         received_expert_ids = received_expert_ids.squeeze(-1)
 
-        # ---- Expert FFN compute (default stream, overlaps with dispatch)
+        # ---- Expert FFN compute (default stream, after the dispatch completes)
         #      Selects each row by its actual received expert id (boolean
         #      mask), not an equal-division chunk assumption -- routing is
         #      essentially never perfectly balanced in practice, and the

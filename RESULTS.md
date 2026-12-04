@@ -266,8 +266,7 @@ router call, no token sort, no all-to-all) at the same `(B, S, H, F)`.
 
 **Reading this table correctly:** this is the overhead of routing + dispatch
 at `ep_size=1` on a T4, at small batch sizes where kernel launch overhead
-dominates. At production batch sizes (N=2048+) and with EP all-to-all
-overlapping expert compute, the effective overhead is substantially lower.
+dominates. Larger batch sizes (N=2048+) have not been measured here.
 The dense baseline also holds 8–32× fewer parameters than the MoE config
 it is compared against, so these two models are not equivalent in capacity.
 

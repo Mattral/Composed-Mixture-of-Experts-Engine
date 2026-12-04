@@ -55,7 +55,7 @@ recorded run.
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
 | EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2, ep=4 and ep=8, `E % ep_size != 0`, degenerate routing (a rank with no tokens), and an empty batch on one rank. NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`); the empty-batch cases pass on 4× T4 (`fcd9582`); on 4× H100 every 4-rank case passes across two runs, 21 at `fcd9582` and the other 98 at `50b3236` (no engine-code change between them), and the 2-rank empty-batch cases pass at `fcd9582`; the ep=8 degenerate-routing sweep passes on 8× L4 (`9351b62`) |
-| CUDA-stream compute/comm overlap | ⚠️ Correctness only | NCCL ep=2 on 2× T4 | The stream ordering was fixed after the first NCCL run hung (fd594c9). Overlap itself has not been measured |
+| Dedicated EP communication stream | ⚠️ Serialized with compute | NCCL ep=2 on 2× T4; profiler trace on 2× L4 (`961d5e3`, merged in `6428f1a`) | EP all-to-alls run on a dedicated stream but are serialized with compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap, with the stream on or off. The stream ordering was fixed after the first NCCL run hung (fd594c9) |
 | DP via FSDP2 | ✅ CPU/Gloo; ✅ NCCL dp=2, 4 | Push CI: `test_differential.py`, `test_grad_sync.py`. NCCL: 2× T4; 4× T4 (`fcd9582`) | dp=2 and dp=4 (`dp4`, `aux-dp4`, `clip-dp4` layouts; dp=4 on NCCL on 4× T4 at `fcd9582`); experts sharded over DP (ADR-011); pinned torch 2.14.1. On 4× T4 the dp2×ep2 and dp2×sp2 layouts and the FSDP2 expert-data-parallel test pass |
 | TP | ✅ CPU/Gloo; ✅ NCCL tp=2 | Push CI: `test_differential.py`, `test_train_step.py`, `*_2rank` in `test_tensor_parallel.py`. NCCL: 2× T4 | tp=2 (ADR-008, ADR-010) |
 | SP | ✅ CPU/Gloo | Push CI: `test_differential.py`, `*_2rank` in `test_sequence_parallel_v03.py` | sp=2, non-divisible lengths, fused `next_weight` path (ADR-007) |
@@ -158,6 +158,8 @@ The runs' commits are on PR #10; PR #10 head `30ecff3`, squash-merged as
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 2× L4, NCCL, profiler trace | `961d5e3` | ✅ valid; comm/compute overlap 0 | One forward+backward layer step at ep=2 with the comm stream on and off. Stream and NCCL control pairs passed (positive 196.6 ms and 9.7 / 5.1 ms of overlap, negatives 0). The layer step shows 0 µs of overlap on both ranks in both modes |
+| 2× L4, NCCL, profiler trace | `6e699ec` | ❌ invalid | Both positive controls showed 0 overlap: the first matmul launched about 100 ms after the other kernel had finished (first-use cold start). Layer result not read |
 | 8× L4, NCCL | `9351b62` | ✅ 13 passed, 0 skipped (one run); control failed as required | One run of the ep=8 degenerate-routing sweep (6 cases: forward and gradients, plus 1 capacity check), world size 8, every rank on NCCL. Control: the same forward test on a copy with the expert output ×1.01 failed on all 8 ranks (relative error 1.0e-02). `moe_layer.py` SHA-256 checked against the commit. 8× T4 was tried first and got no container in 10 minutes |
 | 4× T4, NCCL, Chaos A | `c9c551c` | ✅ fresh store: 20/20 within 60 s; shared store: 10/10 within 130 s | Time to finish a run with one worker killed: fresh store 27.6 / 29.2 / 31.0 s (min / median / max); shared store 27.8 / 88.8 / 90.7 s (9 runs at 87.5–90.7 s, one at 27.8 s). Every worker of every run recorded `nccl` on a `cuda` device. Each run's record was written as it ended |
 | 4× H100, NCCL | `50b3236` | ✅ 98 passed, 179 skipped (2- and 8-rank) | The 4-rank cases that did not run at `fcd9582`, including the one that hit the store timeout there: TP, SP, the FSDP2 layouts incl. dp=4, ep=4 empty-batch and degenerate routing, gradient checks, grad-sync and train-step. 52 store setups, 0 connect timeouts. `pkg/` is identical to `fcd9582` |
@@ -224,6 +226,7 @@ the two capmin cases pass; per-test results of two runs:
   backend it used: the step was cut off and its JUnit was not written.
   *Cause not determined; detail lost.*
 - Multi-node. *Needs hardware:* more than one node.
+- Chunked comm/compute pipelining. *Not implemented:* a forward-pass restructure with the host syncs removed.
 
 ## Running each job locally
 

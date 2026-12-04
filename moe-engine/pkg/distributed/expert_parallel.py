@@ -9,9 +9,11 @@ Responsibilities:
   - all_to_all_combine   — return processed tokens to their originating rank
   - _CommStream          — singleton CUDA stream per device for EP collectives
 
-The communication is deliberately kept on a dedicated CUDA stream so the
-expert FFN compute (default stream) can overlap with the next all-to-all.
-The overlap ratio is measured and surfaced as a telemetry metric.
+The collectives run on a dedicated CUDA stream. Each is waited on before its
+result is used, and the host waits on its completion event, so communication
+is serialized with expert FFN compute (a profiler trace shows no overlap).
+The telemetry's overlap ratio is dispatch_ms / expert_compute_ms, a ratio of
+two latencies.
 
 All functions degrade gracefully to no-ops when ep_size == 1 or dist is
 not initialized.
@@ -46,9 +48,10 @@ __all__ = [
 class _CommStream:
     """Module-level singleton: one high-priority CUDA stream per device index.
 
-    Using a dedicated stream allows EP all-to-all to overlap with expert
-    FFN compute on the default stream.  The overlap ratio is measured by
-    comparing the stream's event elapsed time against the expert compute time.
+    EP all-to-alls run on this stream; callers wait for it before using the
+    result, so it does not overlap with expert FFN compute. The overlap ratio
+    in telemetry compares the stream's event elapsed time with the expert
+    compute time.
     """
 
     _streams: dict = {}
