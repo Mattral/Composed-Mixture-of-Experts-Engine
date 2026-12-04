@@ -983,8 +983,9 @@ def _run_result(kind: str, files: list) -> str:
     return f"{passed} passed" + (f", {failed} failed" if failed else "")
 
 
-def render_where_run(ev: dict) -> str:
-    rows = ["| Hardware | What ran | Result | Commit |", "|---|---|---|---|"]
+def _where_rows(ev: dict) -> list:
+    """(hardware, what ran, result, commits) per evidence.json run, checked against its files."""
+    out = []
     for run in ev["runs"]:
         model, count = run["hardware"].split(" ×")
         commits = []
@@ -995,11 +996,17 @@ def render_where_run(ev: dict) -> str:
                 raise SystemExit(
                     f"evidence.json runs: {run['hardware']} does not match {name}: {gpus}"
                 )
-            commits.append(f"`{d['commit']}`")
-        rows.append(
-            f"| {run['hardware']} | {run['ran']} | {_run_result(run.get('kind', 'pytest'), run['files'])} "
-            f"| {', '.join(commits)} |"
+            commits.append(d["commit"])
+        out.append(
+            (run["hardware"], run["ran"], _run_result(run.get("kind", "pytest"), run["files"]), commits)
         )
+    return out
+
+
+def render_where_run(ev: dict) -> str:
+    rows = ["| Hardware | What ran | Result | Commit |", "|---|---|---|---|"]
+    for hw, ran, result, commits in _where_rows(ev):
+        rows.append(f"| {hw} | {ran} | {result} | {', '.join(f'`{c}`' for c in commits)} |")
     note = (
         "All GPU runs are on one node (Modal). Counts are tests that ran; tests that need a "
         "different GPU count than the run had were skipped, and full counts are in "
@@ -1007,6 +1014,62 @@ def render_where_run(ev: dict) -> str:
         "`gpu_runs/ledger.md`."
     )
     return "\n".join([WHERE_BEGIN, "", *rows, "", note, "", WHERE_END])
+
+
+WHERE_SVG = ROOT / "docs" / "figures" / "where_it_ran.svg"
+WHERE_TITLE = "Where moe-engine has run on GPUs"
+
+
+def render_where_svg(ev: dict) -> str:
+    """The README "Where it has run" table as a figure, from the same rows."""
+    x_hw, x_what, x_res, x_commit = 104, 178, 330, W - 16
+    res_w = x_commit - 70 - x_res
+    row_h, top = 40, 100
+    rows = _where_rows(ev)
+    h = top + row_h * len(rows) + 40
+    c = Canvas("where_it_ran.svg", W)
+    c.text(16, 26, WHERE_TITLE, 16, bold=True)
+    c.text(
+        16, 45, "One row per hardware and purpose, read from gpu_runs/results/. "
+        "All on one node (Modal).", 12, "t2",
+    )
+    for x, label, anc in ((16, "GPUs", "start"), (x_what, "What it tested", "start"),
+                          (x_res, "Result", "start"), (x_commit, "Commit", "end")):
+        c.text(x, top - 18, label, 11, "t2", anchor=anc, bold=True)
+    c.add(f'<line class="grid" x1="16" x2="{W - 16}" y1="{top - 10}" y2="{top - 10}"/>')
+    prev = None
+    for i, (hw, ran, result, commits) in enumerate(rows):
+        y = top + i * row_h
+        cy = y + row_h / 2
+        n = int(hw.split(" ×")[1])
+        purpose = re.match(r"\*\*(.+?):\*\*", ran).group(1)
+        group = "Single GPU" if n == 1 else purpose
+        if prev is not None and group != prev:
+            c.add(f'<line class="grid" x1="16" x2="{W - 16}" y1="{y}" y2="{y}"/>')
+        prev = group
+        for k in range(n):
+            c.add(f'<rect class="{"gpu" if n > 1 else "gpu1"}" x="{16 + k * 9}" y="{cy - 10}" '
+                  f'width="7" height="20"/>')
+        c.text(x_hw, cy + 5, hw, 13, bold=True, box=(x_hw, x_what - 6))
+        c.text(x_what, cy + 4, purpose, 12, box=(x_what, x_res - 6))
+        lines = wrap(result, res_w, 12)
+        for j, ln in enumerate(lines):
+            c.text(x_res, cy + 4 - 7 * (len(lines) - 1) + 14 * j, ln, 12, box=(x_res, x_res + res_w))
+        for j, cm in enumerate(commits):
+            c.text(x_commit, cy + 4 - 6 * (len(commits) - 1) + 12 * j, cm, 10, "t2", anchor="end")
+    c.text(
+        16, h - 14, "Source: docs/evidence/evidence.json and gpu_runs/results/, the same rows as "
+        "README \"Where it has run\".",
+        10, "t2",
+    )
+    return c.svg(
+        h,
+        WHERE_TITLE,
+        "Each GPU configuration moe-engine has run on, what the run tested, its result and commit; "
+        "one block per GPU.",
+        ".gpu{fill:#2a78d6}.gpu1{fill:#2a78d6;fill-opacity:0.55}",
+        ".gpu{fill:#3987e5}.gpu1{fill:#3987e5}",
+    )
 
 
 def render_where_block(text: str, ev: dict) -> str:
@@ -1036,6 +1099,7 @@ def main() -> int:
         ROUTER_EAGER_SVG: render_router_eager_svg(),
         CHAOS_SVG: render_chaos_svg(chaos),
         ARCH_SVG: render_arch_svg(),
+        WHERE_SVG: render_where_svg(ev),
         STATUS_MD: status,
         README_MD: readme,
         RESULTS_MD: results,
