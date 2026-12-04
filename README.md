@@ -17,19 +17,20 @@
 `moe-engine` is the systems layer an MoE model runs on, not a model: a Triton
 router, data/expert/tensor/sequence/pipeline parallelism, async checkpointing
 with elastic recovery, and MoE telemetry. The design target is large GPU
-clusters. What has been measured:
+clusters. What has been measured, with every number taken from a committed
+result file or CI run:
 
-- **Correctness:** every parallel mode matches a dense single-device reference
-  (outputs and every gradient) on CPU at 2–4 processes, on every push. DP
-  (FSDP2), EP, TP, SP and PP also pass on NCCL in one node, on 2–4 T4 GPUs and
-  on 4 H100 GPUs, and EP at ep=8 on 8 L4 GPUs (per-mode detail in the figure below).
+- **Correctness:** every parallel mode matches a dense single-device reference,
+  outputs and every gradient: on CPU on every push, and on NCCL in one node
+  (hardware in the table below; per mode in the status figure).
 - **Router kernel:** correct on T4, A100 and H100, and slower than
   eager PyTorch on the same GPU (0.20–0.86× of its throughput), so eager
   PyTorch is now the default router on GPU and the kernel is opt-in.
 - **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
   store per restart, on CPU/Gloo and on 4× T4 with NCCL. torchrun's default
   store recovers in 1–2/20 on CPU/Gloo; on NCCL it recovers 10/10, slower (median
-  88.8 s against 29.2 s). An earlier NCCL run failed once in 19, cause not captured.
+  88.8 s against 29.2 s). An earlier NCCL attempt with the fresh store failed once
+  in 19 finished runs (the 20th was cut off); cause not captured.
 - **Not yet:** more than 8 GPUs, more than 4 GPUs for modes other than EP, multi-node.
 
 ### Where it has run
@@ -48,7 +49,7 @@ clusters. What has been measured:
 | L4 ×8 | EP degenerate-routing sweep at ep=8 (a broken-code control failed as required) | 13 passed | `9351b62` |
 | L4 ×2 | Profiler trace of one EP layer step, comm stream on and off | controls valid; layer comm/compute overlap 0 µs | `961d5e3` |
 
-All GPU runs are on one node (Modal). Results are read from `gpu_runs/results/`; costs are in `gpu_runs/ledger.md`.
+All GPU runs are on one node (Modal). Counts are tests that ran; tests that need a different GPU count than the run had were skipped, and full counts are in `docs/status.md`. Results are read from `gpu_runs/results/`; costs are in `gpu_runs/ledger.md`.
 
 <!-- END GENERATED: where-run -->
 
@@ -67,6 +68,7 @@ make test-cpu                                  # Tier-0 and differential tests
 
 The `moe` command needs an install from a checkout (`pip install -e .`),
 because it runs `train.py` and `benchmarks/` from the source tree.
+Configuration in code and environment overrides: [`docs/quickstart.md`](docs/quickstart.md#configuration-in-code).
 
 ## Status at a glance
 
@@ -202,23 +204,6 @@ Per-run outcomes: `docs/evidence/chaos_a.json` and `gpu_runs/results/`.
 - Tested on Linux only. Docker and Kubernetes manifests have not been run.
 
 Planned work and priorities: [`roadmap.md`](roadmap.md).
-
-## Configuration
-
-```python
-from pkg.utils.config import MoEConfig, ConfigValidationError
-
-cfg = MoEConfig.from_yaml("configs/smoke.yaml")
-print(cfg.model.num_experts, cfg.parallelism.world_size)
-
-try:
-    MoEConfig.from_dict({"model": {"top_k": 99, "num_experts": 4}})
-except ConfigValidationError as e:
-    print(e)  # field path and the violated constraint
-```
-
-Environment overrides use `MOE_<SECTION>__<FIELD>`, for example
-`MOE_TRAINING__LEARNING_RATE=1e-4`. Schema: `pkg/utils/config.py`.
 
 ## Repository layout
 

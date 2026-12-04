@@ -1001,8 +1001,10 @@ def render_where_run(ev: dict) -> str:
             f"| {', '.join(commits)} |"
         )
     note = (
-        "All GPU runs are on one node (Modal). Results are read from `gpu_runs/results/`; "
-        "costs are in `gpu_runs/ledger.md`."
+        "All GPU runs are on one node (Modal). Counts are tests that ran; tests that need a "
+        "different GPU count than the run had were skipped, and full counts are in "
+        "`docs/status.md`. Results are read from `gpu_runs/results/`; costs are in "
+        "`gpu_runs/ledger.md`."
     )
     return "\n".join([WHERE_BEGIN, "", *rows, "", note, "", WHERE_END])
 

@@ -167,6 +167,23 @@ torchrun --standalone --nproc_per_node=4 \
 
 ---
 
+## Configuration in code
+
+```python
+from pkg.utils.config import MoEConfig, ConfigValidationError
+
+cfg = MoEConfig.from_yaml("configs/smoke.yaml")
+print(cfg.model.num_experts, cfg.parallelism.world_size)
+
+try:
+    MoEConfig.from_dict({"model": {"top_k": 99, "num_experts": 4}})
+except ConfigValidationError as e:
+    print(e)  # field path and the violated constraint
+```
+
+Environment overrides use `MOE_<SECTION>__<FIELD>`, for example
+`MOE_TRAINING__LEARNING_RATE=1e-4`. Schema: `pkg/utils/config.py`.
+
 ## Key files for new contributors
 
 | File | Purpose |
