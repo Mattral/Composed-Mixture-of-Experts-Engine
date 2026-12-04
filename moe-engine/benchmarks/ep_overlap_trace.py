@@ -51,7 +51,7 @@ def _intervals(trace: dict) -> list:
             continue
         name = ev.get("name", "")
         stream = (ev.get("args") or {}).get("stream")
-        out.append((ev["ts"], ev["ts"] + ev["dur"], stream, "nccl" in name.lower(), name))
+        out.append((ev["ts"], ev["ts"] + ev["dur"], stream, _is_nccl(name), name))
     return out
 
 
@@ -105,11 +105,12 @@ def overlap_between(trace: dict, is_a) -> dict:
 
 def analyse(trace: dict) -> dict:
     ks = _intervals(trace)
-    comm = _union([(s, e) for s, e, _, n, _ in ks if n])
-    comp = _union([(s, e) for s, e, _, n, _ in ks if not n])
+    comm = _union([(s, e) for s, e, _, _, name in ks if _is_nccl(name)])
+    comp = _union([(s, e) for s, e, _, _, name in ks if not _is_nccl(name)])
     return {
         "kernels": len(ks),
-        "nccl_kernels": sum(1 for k in ks if k[3]),
+        "nccl_kernels": sum(1 for k in ks if _is_nccl(k[4])),
+        "top_kernels": _top_kernels(trace),
         "nccl_streams": sorted({str(k[2]) for k in ks if k[3]}),
         "compute_streams": sorted({str(k[2]) for k in ks if not k[3]}),
         "nccl_us": round(_total(comm), 1),
@@ -167,6 +168,58 @@ def stream_controls(out: str, cycles: int = 50_000_000) -> dict:
         else "positive overlap is 0 or negative overlap is not 0"
     )
     return res
+
+
+def _is_nccl(name: str) -> bool:
+    """The NCCL-kernel classifier used by the layer analysis and the NCCL controls."""
+    return "nccl" in name.lower()
+
+
+def _top_kernels(trace: dict, n: int = 15) -> list:
+    tot: dict = {}
+    for s, e, _, _, name in _intervals(trace):
+        tot[name] = tot.get(name, 0.0) + (e - s)
+    return [
+        {"name": k[:100], "total_us": round(v, 1)}
+        for k, v in sorted(tot.items(), key=lambda x: -x[1])[:n]
+    ]
+
+
+def _nccl_control_worker(rank: int, ws: int, port: int, out: str) -> None:
+    """NCCL controls on the real process group. Positive: all_to_all_single with
+    async_op=True while a matmul loop runs; overlap must be > 0. Negative: the
+    same collective waited on and synchronised, then the matmul loop; overlap
+    must be 0. Classified with _is_nccl, as in the layer analysis."""
+    os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port))
+    torch.cuda.set_device(rank)
+    dist.init_process_group("nccl", rank=rank, world_size=ws)
+    dev = torch.device("cuda", rank)
+    buf_in = torch.randn(16 * 1024 * 1024, device=dev)  # 64 MiB per rank
+    buf_out = torch.empty_like(buf_in)
+    a = torch.randn(4096, 4096, device=dev)
+    dist.all_to_all_single(buf_out, buf_in)  # warm-up: NCCL communicator set-up
+    torch.cuda.synchronize()
+    res = {}
+    for name in ("positive", "negative"):
+        dist.barrier()
+        torch.cuda.synchronize()
+        with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CUDA]) as prof:
+            work = dist.all_to_all_single(buf_out, buf_in, async_op=True)
+            if name == "negative":
+                work.wait()
+                torch.cuda.synchronize()
+            for _ in range(20):
+                a = a @ a / 4096
+            if name == "positive":
+                work.wait()
+            torch.cuda.synchronize()
+        path = Path(out) / f"nccl_control_{name}_rank{rank}.json"
+        prof.export_chrome_trace(str(path))
+        r = overlap_between(json.loads(path.read_text()), _is_nccl)
+        r["nccl_kernels_found"] = sum(1 for k in r["kernels"] if _is_nccl(k["name"]))
+        res[name] = r
+    (Path(out) / f"nccl_controls_rank{rank}.json").write_text(json.dumps(res))
+    dist.destroy_process_group()
 
 
 def _is_sleep(name: str) -> bool:
@@ -227,13 +280,50 @@ def main() -> int:
             f"negative overlap_us={c['negative']['overlap_us']} valid={c['valid']}",
             flush=True,
         )
+    reasons = []
+    if torch.cuda.is_available():
+        mp.spawn(_nccl_control_worker, args=(a.ep, _free_port(), a.out), nprocs=a.ep, join=True)
+        nc = [
+            json.loads((Path(a.out) / f"nccl_controls_rank{r}.json").read_text())
+            for r in range(a.ep)
+        ]
+        ok = all(
+            c["positive"]["nccl_kernels_found"] > 0
+            and c["negative"]["nccl_kernels_found"] > 0
+            and c["positive"]["overlap_us"] > 0
+            and c["negative"]["overlap_us"] == 0
+            for c in nc
+        )
+        result["nccl_controls"] = {"per_rank": nc, "valid": ok}
+        if not result["controls"]["valid"]:
+            reasons.append(f"stream control: {result['controls']['invalid_reason']}")
+        if not ok:
+            reasons.append(
+                "NCCL control: positive overlap 0, negative overlap > 0, or no NCCL kernel"
+            )
+        for c in nc:
+            print(
+                f"[trace] nccl control positive overlap_us={c['positive']['overlap_us']} "
+                f"negative overlap_us={c['negative']['overlap_us']}",
+                flush=True,
+            )
     for mode in ("on", "off"):
         mp.spawn(_worker, args=(a.ep, _free_port(), a.out, mode), nprocs=a.ep, join=True)
         result[mode] = [
             json.loads((Path(a.out) / f"summary_{mode}_rank{r}.json").read_text())
             for r in range(a.ep)
         ]
+    if torch.cuda.is_available():
+        for mode in ("on", "off"):
+            if any(s["nccl_kernels"] == 0 for s in result[mode]):
+                reasons.append(f"layer trace ({mode}): no NCCL kernel on some rank")
+    result["controls_valid"] = bool(
+        result.get("controls", {}).get("valid") and result.get("nccl_controls", {}).get("valid")
+    )
+    result["valid"] = torch.cuda.is_available() and not reasons
+    result["invalid_reasons"] = reasons
     (Path(a.out) / "summary.json").write_text(json.dumps(result, indent=1))
+    print(f"[trace] valid={result['valid']} reasons={reasons}", flush=True)
     for mode in ("on", "off"):
         for s in result[mode]:
             print(
