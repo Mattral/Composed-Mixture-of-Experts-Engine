@@ -84,6 +84,25 @@ def _overlap(a: list, b: list) -> float:
     return t
 
 
+def overlap_between(trace: dict, is_a) -> dict:
+    """Overlap = the total time during which at least one kernel of set A and at
+    least one kernel of set B (all other kernels) were both running: the
+    intersection of the two sets' time ranges. Stream ids are recorded, not
+    used: ProcessGroupNCCL launches on its own internal streams."""
+    ks = _intervals(trace)
+    a = _union([(s, e) for s, e, _, _, n in ks if is_a(n)])
+    b = _union([(s, e) for s, e, _, _, n in ks if not is_a(n)])
+    return {
+        "a_us": round(_total(a), 1),
+        "b_us": round(_total(b), 1),
+        "overlap_us": round(_overlap(a, b), 1),
+        "kernels": [
+            {"name": n[:80], "stream": str(st), "ts": s, "dur": round(e - s, 1)}
+            for s, e, st, _, n in ks
+        ],
+    }
+
+
 def analyse(trace: dict) -> dict:
     ks = _intervals(trace)
     comm = _union([(s, e) for s, e, _, n, _ in ks if n])
@@ -97,7 +116,62 @@ def analyse(trace: dict) -> dict:
         "compute_us": round(_total(comp), 1),
         "overlap_us": round(_overlap(comm, comp), 1),
         "nccl_names": sorted({k[4] for k in ks if k[3]})[:5],
+        "overlap_definition": "time-range intersection of NCCL kernels and all other kernels",
+        "kernel_list": [
+            {"name": k[4][:80], "stream": str(k[2]), "ts": k[0], "dur": round(k[1] - k[0], 1)}
+            for k in ks
+        ],
     }
+
+
+def stream_controls(out: str, cycles: int = 50_000_000) -> dict:
+    """Two controls on one GPU, measured with the same profiler and overlap code.
+    Positive: torch.cuda._sleep on stream 1 and a large matmul loop on stream 2,
+    launched together; overlap must be > 0. Negative: the same two kernels back
+    to back on one stream; overlap must be 0. Set A = the sleep kernels. If
+    either control fails, the layer result is not interpreted."""
+    dev = torch.device("cuda", 0)
+    a = torch.randn(4096, 4096, device=dev)
+    res = {}
+    for name in ("positive", "negative"):
+        s1, s2 = torch.cuda.Stream(device=dev), torch.cuda.Stream(device=dev)
+        torch.cuda.synchronize()
+        with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CUDA]) as prof:
+            if name == "positive":
+                with torch.cuda.stream(s1):
+                    torch.cuda._sleep(cycles)
+                with torch.cuda.stream(s2):
+                    for _ in range(20):
+                        a = a @ a / 4096
+            else:
+                with torch.cuda.stream(s1):
+                    torch.cuda._sleep(cycles)
+                    for _ in range(20):
+                        a = a @ a / 4096
+            torch.cuda.synchronize()
+        path = Path(out) / f"control_{name}.json"
+        prof.export_chrome_trace(str(path))
+        # torch.cuda._sleep launches ATen's spin_kernel; match either word.
+        r = overlap_between(json.loads(path.read_text()), _is_sleep)
+        r["sleep_kernels_found"] = sum(1 for k in r["kernels"] if _is_sleep(k["name"]))
+        res[name] = r
+    found = all(res[n]["sleep_kernels_found"] > 0 for n in ("positive", "negative"))
+    res["valid"] = (
+        found and res["positive"]["overlap_us"] > 0 and res["negative"]["overlap_us"] == 0
+    )
+    res["invalid_reason"] = (
+        None
+        if res["valid"]
+        else "no sleep kernel in the trace"
+        if not found
+        else "positive overlap is 0 or negative overlap is not 0"
+    )
+    return res
+
+
+def _is_sleep(name: str) -> bool:
+    n = name.lower()
+    return "spin_kernel" in n or "sleep" in n
 
 
 def _worker(rank: int, ws: int, port: int, out: str, mode: str) -> None:
@@ -145,6 +219,14 @@ def main() -> int:
     a = ap.parse_args()
     Path(a.out).mkdir(parents=True, exist_ok=True)
     result = {"ep": a.ep, "H": H, "F": F, "E": 8 * a.ep, "K": K, "tokens_per_rank": TOKENS}
+    if torch.cuda.is_available():
+        result["controls"] = stream_controls(a.out)
+        c = result["controls"]
+        print(
+            f"[trace] control positive overlap_us={c['positive']['overlap_us']} "
+            f"negative overlap_us={c['negative']['overlap_us']} valid={c['valid']}",
+            flush=True,
+        )
     for mode in ("on", "off"):
         mp.spawn(_worker, args=(a.ep, _free_port(), a.out, mode), nprocs=a.ep, join=True)
         result[mode] = [
