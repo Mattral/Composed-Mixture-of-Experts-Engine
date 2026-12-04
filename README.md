@@ -22,13 +22,13 @@ clusters. What has been measured:
 - **Correctness:** every parallel mode matches a dense single-device reference
   (outputs and every gradient) on CPU at 2–4 processes, on every push. DP
   (FSDP2), EP, TP, SP and PP also pass on NCCL in one node, on 2–4 T4 GPUs and
-  on 4 H100 GPUs (per-mode detail in the figure below).
+  on 4 H100 GPUs, and EP at ep=8 on 8 L4 GPUs (per-mode detail in the figure below).
 - **Router kernel:** correct on T4, A100 and H100, and slower than
   eager PyTorch on the same GPU (0.20–0.86× of its throughput), so eager
   PyTorch is now the default router on GPU and the kernel is opt-in.
 - **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
   store per restart (CPU), against 1–2/20 with torchrun's default.
-- **Not yet:** more than 4 GPUs, multi-node.
+- **Not yet:** more than 8 GPUs, more than 4 GPUs for modes other than EP, multi-node.
 
 ## Quick start
 
@@ -61,7 +61,7 @@ because it runs `train.py` and `benchmarks/` from the source tree.
 
 Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
+As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 

@@ -12,10 +12,10 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <text class="t2" x="16" y="61" font-size="12">Million tokens/s per input shape, log scale.</text>
 <rect class="eager ring" x="17.0" y="81" width="10" height="10"/>
 <text class="t2" x="32.0" y="90" font-size="12">Eager PyTorch, GPU</text>
-<circle class="gpu ring" cx="179.83999999999997" cy="86" r="5"/>
-<text class="t2" x="189.8" y="90" font-size="12">Triton kernel, GPU</text>
-<circle class="cpu ring" cx="326.4" cy="86" r="4"/>
-<text class="t3" x="336.4" y="90" font-size="12">CPU reference path</text>
+<circle class="gpu ring" cx="185.73199999999997" cy="86" r="5"/>
+<text class="t2" x="195.7" y="90" font-size="12">Triton kernel, GPU</text>
+<circle class="cpu ring" cx="337.62" cy="86" r="4"/>
+<text class="t3" x="347.6" y="90" font-size="12">CPU reference path</text>
 <text class="t1" x="668" y="90" font-size="12" font-weight="600" text-anchor="end">vs eager</text>
 <text class="t3" x="744" y="90" font-size="12" text-anchor="end">vs CPU</text>
 <text class="t1" x="16" y="144" font-size="13" font-weight="600">H100 80GB HBM3, Modal, Dec 2026</text>

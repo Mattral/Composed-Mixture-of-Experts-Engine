@@ -14,7 +14,7 @@ are out of date.
 
 Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-03, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
+As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -54,7 +54,7 @@ recorded run.
 | Router backend on GPU | ✅ | Push CI: `test_router_backend.py`; 1× T4 at `fe2331c` | Eager fp32 PyTorch is the default on CUDA; the Triton kernel is opt-in (`MOE_ROUTER_BACKEND=triton` or `backend="triton"`). `MOE_ROUTER_STRICT=1` raises instead of falling back to the reference path. CPU always uses the fp64 reference path. The router profile and each benchmark row record the path that ran. On 1× T4 the MoE layer ran the eager path, Triton rows ran strict, and the kernel tests passed with Triton selected |
 | Token conservation | ✅ | Push CI: `benchmark`, `test_router.py`, `test_kernels.py`, `test_distributed_invariants.py` | `sum(dispatch_cnt) == N×K` every forward, single and 2-process |
 | Router auxiliary losses | ✅ | Push CI: `test_router_losses.py`, differential `aux-*` layouts | z-loss and Switch load-balancing loss from every layer (ADR-011) |
-| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2 and ep=4, `E % ep_size != 0`, degenerate routing (a rank with no tokens), and an empty batch on one rank. NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`); the empty-batch cases pass on 4× T4 (`fcd9582`); on 4× H100 every 4-rank case passes across two runs, 21 at `fcd9582` and the other 98 at `50b3236` (no engine-code change between them), and the 2-rank empty-batch cases pass at `fcd9582` |
+| EP all-to-all | ✅ CPU/Gloo; ⚠️ NCCL | Push CI: `test_differential.py`, `test_comm_ops.py`, `test_moe_layer.py`. NCCL: [GPU runs](#gpu-runs-modal) | ep=2, ep=4 and ep=8, `E % ep_size != 0`, degenerate routing (a rank with no tokens), and an empty batch on one rank. NCCL: all ep=2 cases pass on 2× T4 and all ep=4 cases, including the degenerate-routing sweep, on 4× T4 (`2e66221`); the empty-batch cases pass on 4× T4 (`fcd9582`); on 4× H100 every 4-rank case passes across two runs, 21 at `fcd9582` and the other 98 at `50b3236` (no engine-code change between them), and the 2-rank empty-batch cases pass at `fcd9582`; the ep=8 degenerate-routing sweep passes on 8× L4 (`9351b62`) |
 | CUDA-stream compute/comm overlap | ⚠️ Correctness only | NCCL ep=2 on 2× T4 | The stream ordering was fixed after the first NCCL run hung (fd594c9). Overlap itself has not been measured |
 | DP via FSDP2 | ✅ CPU/Gloo; ✅ NCCL dp=2, 4 | Push CI: `test_differential.py`, `test_grad_sync.py`. NCCL: 2× T4; 4× T4 (`fcd9582`) | dp=2 and dp=4 (`dp4`, `aux-dp4`, `clip-dp4` layouts; dp=4 on NCCL on 4× T4 at `fcd9582`); experts sharded over DP (ADR-011); pinned torch 2.14.1. On 4× T4 the dp2×ep2 and dp2×sp2 layouts and the FSDP2 expert-data-parallel test pass |
 | TP | ✅ CPU/Gloo; ✅ NCCL tp=2 | Push CI: `test_differential.py`, `test_train_step.py`, `*_2rank` in `test_tensor_parallel.py`. NCCL: 2× T4 | tp=2 (ADR-008, ADR-010) |
@@ -158,6 +158,7 @@ The runs' commits are on PR #10; PR #10 head `30ecff3`, squash-merged as
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 8× L4, NCCL | `9351b62` | ✅ 13 passed, 0 skipped; control failed as required | The ep=8 degenerate-routing sweep (6 cases: forward and gradients, plus 1 capacity check), world size 8, every rank on NCCL. Control: the same forward test on a copy with the expert output ×1.01 failed on all 8 ranks (relative error 1.0e-02). `moe_layer.py` SHA-256 checked against the commit. 8× T4 was tried first and got no container in 10 minutes |
 | 4× T4, NCCL, Chaos A | `c9c551c` | ✅ fresh store: 20/20 within 60 s; shared store: 10/10 within 130 s | Time to finish a run with one worker killed: fresh store 27.6 / 29.2 / 31.0 s (min / median / max); shared store 27.8 / 88.8 / 90.7 s (9 runs at 87.5–90.7 s, one at 27.8 s). Every worker of every run recorded `nccl` on a `cuda` device. Each run's record was written as it ended |
 | 4× H100, NCCL | `50b3236` | ✅ 98 passed, 179 skipped (2- and 8-rank) | The 4-rank cases that did not run at `fcd9582`, including the one that hit the store timeout there: TP, SP, the FSDP2 layouts incl. dp=4, ep=4 empty-batch and degenerate routing, gradient checks, grad-sync and train-step. 52 store setups, 0 connect timeouts. `pkg/` is identical to `fcd9582` |
 | 1× H100 | `da503e4` | ✅ 63 passed, 1 skipped | Triton kernel tests on sm_90 (Triton 3.8.0); the skip needs 2+ GPUs, as on T4 |
@@ -213,7 +214,6 @@ the two capmin cases pass; per-test results of two runs:
   port held by a listener that accepts but never answers made both ranks,
   rank 0 included, hang past a 5 s store timeout. *Cause not determined.*
 - FSDP2 at dp > 4. *No test case yet* (needs 8 ranks).
-- EP sweep at ep=8 on NCCL. *Not run:* Modal could not schedule 8 GPUs (8× T4 and 8× L4 tried, 2026-12-03); CPU/Gloo only, 13 passed.
 - The Chaos A run 18 failure at `f0eb056` (4× T4, NCCL, fresh store). This
   is a separate item from the harness store timeout above: Chaos A uses
   torchrun's rendezvous, not the differential harness's store. Known: it was
