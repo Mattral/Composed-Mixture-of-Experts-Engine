@@ -210,7 +210,7 @@ and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 | Pipeline parallelism combined with DP | P1 | ✅ dp=2 × pp=2 matches a dense reference (push CI) |
 | Pipeline parallelism combined with EP or TP | P1 | ❌ Not done |
 | Pipeline parallelism in `train.py` | P1 | ❌ Not done |
-| Chaos Scenario A recovery | P0 | ✅ CPU/Gloo: 20/20 with a fresh rendezvous store per restart, 2/20 without (2026-12-01; `docs/status.md`). The cause was stale keys in torchrun's shared store, not Gloo. NCCL ❌ not run |
+| Chaos Scenario A recovery | P0 | ✅ CPU/Gloo: 20/20 with a fresh rendezvous store per restart, 2/20 without (2026-12-01; `docs/status.md`). The cause was stale keys in torchrun's shared store, not Gloo. NCCL (4× T4): fresh store 20/20 within 60 s, default 10/10 within 130 s; see `docs/status.md` |
 | Real 8-GPU+ benchmark data + MFU validation | P0 | ⚠️ Two single-GPU architectures validated (T4 June 2026, A100 July 2026 — see ADR-005); multi-GPU and multi-node data ❌, needs 2+ GPUs in one job |
 | GPU/NCCL runs of the EP/TP/SP/FSDP2/PP paths | P0 | See [`docs/status.md`](docs/status.md) |
 | Nsight/CUPTI roofline integration | P1 | ❌ Needs GPU |
@@ -356,9 +356,7 @@ Test counts per job: [`docs/status.md`](docs/status.md).
 - NCCL and multi-GPU status: see [`docs/status.md`](docs/status.md)
 - End-to-end MFU at 8+ GPUs. The single-GPU notebooks (T4 and A100) exercise
   one GPU each, whatever topology a config requests
-- Scenario A on NCCL
 - Production throughput at H=4096 with EP=8, DP=8
 - E=256 fine-grained MoE at hardware scale (config validated, wiring tested at
   toy dimensions)
 - Real EP all-to-all bandwidth (needed to tune capacity re-routing)
-- H100 (Hopper, `sm_90`): no run yet; empty row in ADR-005's support matrix

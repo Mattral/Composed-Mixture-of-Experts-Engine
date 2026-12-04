@@ -17,8 +17,8 @@
 `moe-engine` is the systems layer an MoE model runs on, not a model: a Triton
 router, data/expert/tensor/sequence/pipeline parallelism, async checkpointing
 with elastic recovery, and MoE telemetry. The design target is large GPU
-clusters. What has been measured, with every number taken from a committed
-result file or CI run:
+clusters. Every number in this section comes from a committed result file
+(`gpu_runs/results/`, `docs/evidence/`) or a cited CI run. What has been measured:
 
 - **Correctness:** every parallel mode matches a dense single-device reference,
   outputs and every gradient: on CPU on every push, and on NCCL in one node
@@ -39,15 +39,15 @@ result file or CI run:
 
 | Hardware | What ran | Result | Commit |
 |---|---|---|---|
-| T4 ×1 | Router kernel tests (Triton); router benchmark with an eager PyTorch baseline | 63 passed | `fe2331c` |
-| T4 ×2 | 2-rank NCCL correctness suite | 161 passed | `12e17cd` |
-| T4 ×4 | 4-rank NCCL correctness suite; FSDP2 dp=4, empty-batch EP and PP gradient tests | 151 passed | `2e66221`, `fcd9582` |
-| T4 ×4 | Chaos A over NCCL: kill one of four workers | fresh store 20/20 within 60 s; torchrun default 10/10 within 130 s | `c9c551c` |
-| A100 ×1 | Router kernel tests; router benchmark, two runs (single GPU only) | 63 passed in each of 2 runs | `c42acd7`, `2e66221` |
-| H100 ×1 | Router kernel tests; router benchmark | 63 passed | `da503e4`, `9eb9d14` |
-| H100 ×4 | 4-rank NCCL correctness suite, two runs (the failure is a test-harness store-connect timeout; that case passed in the second run) | 128 passed, 1 failed | `fcd9582`, `50b3236` |
-| L4 ×8 | EP degenerate-routing sweep at ep=8 (a broken-code control failed as required) | 13 passed | `9351b62` |
-| L4 ×2 | Profiler trace of one EP layer step, comm stream on and off | controls valid; layer comm/compute overlap 0 µs | `961d5e3` |
+| H100 ×4 | **Correctness:** 4-rank NCCL correctness suite, two runs (the failure is a test-harness store-connect timeout; that case passed in the second run) | 128 passed, 1 failed | `fcd9582`, `50b3236` |
+| L4 ×8 | **Correctness, EP only:** EP degenerate-routing sweep at ep=8 (a broken-code control failed as required) | 13 passed | `9351b62` |
+| T4 ×4 | **Correctness:** 4-rank NCCL correctness suite; FSDP2 dp=4, empty-batch EP and PP gradient tests | 151 passed | `2e66221`, `fcd9582` |
+| T4 ×2 | **Correctness:** 2-rank NCCL correctness suite | 161 passed | `12e17cd` |
+| T4 ×4 | **Recovery:** Chaos A over NCCL: kill one of four workers | fresh store 20/20 within 60 s; torchrun default 10/10 within 130 s | `c9c551c` |
+| L4 ×2 | **Communication:** Profiler trace of one EP layer step, comm stream on and off | controls valid; layer comm/compute overlap 0 µs | `961d5e3` |
+| H100 ×1 | **Single GPU:** Router kernel tests; router benchmark | 63 passed | `da503e4`, `9eb9d14` |
+| A100 ×1 | **Single GPU:** Router kernel tests; router benchmark, two runs (single GPU only) | 63 passed in each of 2 runs | `c42acd7`, `2e66221` |
+| T4 ×1 | **Single GPU:** Router kernel tests (Triton); router benchmark with an eager PyTorch baseline | 63 passed | `fe2331c` |
 
 All GPU runs are on one node (Modal). Counts are tests that ran; tests that need a different GPU count than the run had were skipped, and full counts are in `docs/status.md`. Results are read from `gpu_runs/results/`; costs are in `gpu_runs/ledger.md`.
 
@@ -85,7 +85,7 @@ Configuration in code and environment overrides: [`docs/quickstart.md`](docs/qui
 
 Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
+As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 

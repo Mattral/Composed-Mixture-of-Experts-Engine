@@ -188,7 +188,7 @@ def render_svg(ev: dict) -> str:
         for j, cell in enumerate(row["cells"]):
             state, label = cell[0], cell[1]
             sub = cell[2] if len(cell) > 2 else ""
-            avail = EV_COLS[j] - 18 - 8
+            avail = EV_COLS[j] - 28 - 4  # text starts 28 px into the column
             lab = wrap(label, avail, 12) if state != "na" else []
             sl = wrap(sub, avail, 10) if (sub and state != "na") else []
             cells.append((state, lab, sl))

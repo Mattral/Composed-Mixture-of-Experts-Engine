@@ -340,7 +340,9 @@ rendezvous store, 2/20 runs recovered on WSL2 Ubuntu 24.04 (2026-12-01) and
 `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`, which the harness now sets, 20/20 on
 both. The
 cause, per-run outcomes and the chart are in
-[`docs/status.md`](docs/status.md#chaos-scenario-a). Not run on NCCL.
+[`docs/status.md`](docs/status.md#chaos-scenario-a). On 4× T4 with NCCL (`c9c551c`):
+20/20 recovered within 60 s with a fresh store, and 10/10 within 130 s with
+torchrun's default.
 
 ```bash
 CHAOS_FAULT_TOLERANT=1 GLOO_SOCKET_IFNAME=lo \
