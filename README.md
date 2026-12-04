@@ -2,8 +2,9 @@
 
 # `moe-engine` · Composed Mixture-of-Experts Engine
 
-**A research runtime for Mixture-of-Experts training: a Triton router kernel,
-4D parallelism, checkpointing and recovery, and telemetry.**
+**A runtime for Mixture-of-Experts training: 4D parallelism checked against a
+dense reference, recovery after a killed worker, and a status page that links
+every claim to a result file.**
 
 [![CI](https://github.com/Mattral/Composed-Mixture-of-Experts-Engine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mattral/Composed-Mixture-of-Experts-Engine/actions/workflows/ci.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -14,9 +15,9 @@
 
 ## What this is
 
-`moe-engine` is the systems layer an MoE model runs on, not a model: a Triton
-router, data/expert/tensor/sequence/pipeline parallelism, async checkpointing
-with elastic recovery, and MoE telemetry. The design target is large GPU
+`moe-engine` is the systems layer an MoE model runs on, not a model:
+data/expert/tensor/sequence/pipeline parallelism, async checkpointing with
+elastic recovery, MoE telemetry, and an optional Triton router kernel. The design target is large GPU
 clusters. Every number in this section comes from a committed result file
 (`gpu_runs/results/`, `docs/evidence/`) or a cited CI run. What has been measured:
 

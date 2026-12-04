@@ -1,8 +1,8 @@
 # moe-engine
 
-Python package for the Composed Mixture-of-Experts Engine: a Triton router
-kernel, data/expert/tensor/sequence/pipeline parallelism, async checkpointing
-and MoE telemetry.
+Python package for the Composed Mixture-of-Experts Engine:
+data/expert/tensor/sequence/pipeline parallelism, async checkpointing, MoE
+telemetry, and an optional Triton router kernel.
 
 ```bash
 pip install -e ".[dev]"   # from a source checkout; the moe command needs it
