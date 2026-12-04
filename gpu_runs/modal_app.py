@@ -107,6 +107,9 @@ STAGES = {
     "h100x4_rerun": ("H100:4", "H100", 4, 8.0, 32, 800, 560),
     # ep=8 on NCCL, one node (2026-12-04 plan): control, SHA check, the 13 ep8
     # tests. Tried in this order, one at a time: T4, L4, L40S. Hard cap 690 s.
+    # Profiler trace of one layer step at ep=2 on 2x L4: does any NCCL kernel run
+    # at the same time as a compute kernel? Hard cap 300 s.
+    "trace_l4x2": ("L4:2", "L4", 2, 4.0, 16, 300, 90),
     "ep8_t4": ("T4:8", "T4", 8, 8.0, 32, 690, 150),
     "ep8_l4": ("L4:8", "L4", 8, 8.0, 32, 690, 150),
     "ep8_l40s": ("L40S:8", "L40S", 8, 8.0, 32, 690, 150),
@@ -767,6 +770,41 @@ def _run_ep8(stage: str, expected_sha: str) -> dict:
     }
 
 
+def _run_trace() -> dict:
+    import base64
+    import gzip
+
+    t_container = time.time()
+    env = _env_info()
+    topo = subprocess.run(["nvidia-smi", "topo", "-m"], capture_output=True, text=True).stdout
+    out = "/tmp/ep_trace"
+    step = _sh(["python", "benchmarks/ep_overlap_trace.py", "--ep", "2", "--out", out], timeout=240)
+    summary = (
+        json.loads(Path(out, "summary.json").read_text())
+        if Path(out, "summary.json").exists()
+        else None
+    )
+    traces = {}
+    for mode in ("on", "off"):
+        f = Path(out, f"trace_{mode}_rank0.json")
+        if f.exists():
+            traces[mode] = base64.b64encode(gzip.compress(f.read_bytes())).decode()
+    return {
+        "env": env,
+        "nvidia_smi_topo": topo,
+        "steps": [step],
+        "summary": summary,
+        "traces_rank0_gz_b64": traces,
+        "container_start_epoch": t_container,
+        "container_s": round(time.time() - t_container, 1),
+    }
+
+
+@app.function(**_opts("trace_l4x2"))
+def trace_l4x2() -> dict:
+    return _run_trace()
+
+
 @app.function(**_opts("ep8_t4"))
 def ep8_t4(expected_sha: str) -> dict:
     return _run_ep8("ep8_t4", expected_sha)
@@ -798,6 +836,7 @@ FUNCTIONS = {
     "t4x4_chaos2": t4x4_chaos2,
     "l4x8_ep8": l4x8_ep8,
     "ep8_t4": ep8_t4,
+    "trace_l4x2": trace_l4x2,
     "ep8_l4": ep8_l4,
     "ep8_l40s": ep8_l40s,
     "h100x4_rerun": h100x4_rerun,
@@ -890,6 +929,12 @@ def main(stage: str):
     out = RESULTS / f"{base}.json"
     # JUnit XML and the full output of failed steps go to their own files, so
     # no failure is ever cut to the tail kept in the JSON.
+    for mode, b64 in ((payload or {}).pop("traces_rank0_gz_b64", None) or {}).items():
+        import base64
+
+        path = RESULTS / f"{base}.trace_{mode}_rank0.json.gz"
+        path.write_bytes(base64.b64decode(b64))
+        payload.setdefault("trace_files", []).append(path.name)
     for step in (payload or {}).get("steps", []):
         for ln in replay_results(step):
             print(ln)
