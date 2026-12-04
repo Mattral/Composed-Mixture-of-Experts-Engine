@@ -20,14 +20,25 @@
     "rows": [
       {"name": "DP (FSDP2)",        "cells": [["ci", "dp=2, 4"], ["na", ""], ["na", ""], ["manual", "dp=2, 4 · T4 ×2–4, H100 ×4", "@ 12e17cd, 2e66221, fcd9582, 50b3236"]]},
       {"name": "EP all-to-all",     "cells": [["ci", "ep=2, 4, 8"], ["na", ""], ["na", ""], ["manual", "ep=2, 4, 8 · T4 ×2–4, H100 ×4, L4 ×8", "@ 12e17cd, 2e66221, fcd9582, 50b3236, 9351b62"]]},
-      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2 · T4 ×2, H100 ×4", "@ 12e17cd, 50b3236"]]},
+      {"name": "TP",                "cells": [["ci", "tp=2"], ["na", ""], ["na", ""], ["manual", "tp=2 · T4 ×2–4, H100 ×4", "@ 12e17cd, 2e66221, 50b3236"]]},
       {"name": "SP",                "cells": [["ci", "sp=2"], ["na", ""], ["na", ""], ["manual", "sp=2 · T4 ×2–4, H100 ×4", "@ 12e17cd, 2e66221, 50b3236"]]},
       {"name": "PP (1F1B)",         "cells": [["ci", "pp=2, 3; dp2×pp2"], ["na", ""], ["na", ""], ["manual", "pp=2, 3; dp2×pp2 · T4 ×4, H100 ×4", "@ fcd9582"]]},
       {"name": "EP comm stream", "cells": [["na", ""], ["na", ""], ["none", "not run"], ["manual", "ep=2 · serialized, no overlap", "@ 12e17cd, 2e66221, 961d5e3"]]},
       {"name": "Router kernel",     "cells": [["ci", "CPU path"], ["na", ""], ["manual", "tests: T4, A100, H100", "H100 @ da503e4"], ["na", ""]]},
-      {"name": "train.py loop",     "cells": [["none", "not run"], ["manual", "1 rank, smoke"], ["none", "not run"], ["none", "not run"]]},
+      {"name": "train.py loop",     "cells": [["none", "not run"], ["manual", "1 rank, smoke run"], ["manual", "1× T4, smoke run", "@ ab6616d, fe2331c"], ["none", "not run"]]},
       {"name": "Chaos B (stall)",   "cells": [["none", "not run"], ["manual", "10/10"], ["na", ""], ["na", ""]]},
       {"name": "Chaos A (node kill)", "cells": [["none", "not run"], ["manual", "2/20 → 20/20 fixed"], ["na", ""], ["manual", "20/20 ≤60 s · T4 ×4, NCCL", "@ c9c551c (earlier: fcd9582, f0eb056)"]]}
     ]
-  }
+  },
+  "runs": [
+    {"hardware": "H100 ×4", "ran": "**Correctness:** 4-rank NCCL correctness suite, two runs (the failure is a test-harness store-connect timeout; that case passed in the second run)", "files": [["h100x4_nccl-fcd9582", [0, 1, 2]], ["h100x4_rerun-50b3236", [0]]]},
+    {"hardware": "L4 ×8", "ran": "**Correctness, EP only:** EP degenerate-routing sweep at ep=8 (a broken-code control failed as required)", "files": [["ep8_l4-9351b62", [1]]]},
+    {"hardware": "T4 ×4", "ran": "**Correctness:** 4-rank NCCL correctness suite; FSDP2 dp=4, empty-batch EP and PP gradient tests", "files": [["t4x4_nccl-2e66221", [0, 1]], ["t4x4_bundle-fcd9582", [0, 1]]]},
+    {"hardware": "T4 ×2", "ran": "**Correctness:** 2-rank NCCL correctness suite", "files": [["t4x2_nccl-12e17cd", [0]]]},
+    {"hardware": "T4 ×4", "ran": "**Recovery:** Chaos A over NCCL: kill one of four workers", "kind": "chaos", "files": [["t4x4_chaos2-c9c551c", [0, 1]]]},
+    {"hardware": "L4 ×2", "ran": "**Communication:** Profiler trace of one EP layer step, comm stream on and off", "kind": "trace", "files": [["trace_l4x2-961d5e3", []]]},
+    {"hardware": "H100 ×1", "ran": "**Single GPU:** Router kernel tests; router benchmark", "files": [["h100_kernels-da503e4", [0]], ["h100_router-9eb9d14", []]]},
+    {"hardware": "A100 ×1", "ran": "**Single GPU:** Router kernel tests; router benchmark, two runs (single GPU only)", "kind": "per_file", "files": [["a100_router-c42acd7", [0]], ["a100_router-2e66221", [0]]]},
+    {"hardware": "T4 ×1", "ran": "**Single GPU:** Router kernel tests (Triton); router benchmark with an eager PyTorch baseline", "files": [["t4_smoke-fe2331c", [0]]]}
+  ]
 }

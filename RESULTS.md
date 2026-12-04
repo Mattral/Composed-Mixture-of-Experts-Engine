@@ -26,7 +26,7 @@ This is the first sustained GPU validation of moe-engine. It confirms:
 2. Token conservation holds on CUDA: **violations=0/100** at N=512, H=128,
    E=32, K=2.
 3. Chaos Scenario B (storage stall): **10/10 runs passed** (100% pass rate).
-4. Router speedup versus the CPU reference path is **80.1× at N=4096, H=2048** on this T4 host. It is not a kernel speedup: a December 2026 run on a T4 measured eager PyTorch on the same GPU as faster than the Triton kernel (see "Router Kernel — GPU baseline" below). The CPU baseline in this file (0.056 M tok/s) is not the CPU baseline in the A100 table.
+4. Router speedup versus the CPU reference path is 80.1× at N=4096, H=2048 on this T4 host. It is not a kernel speedup: a December 2026 run on a T4 measured eager PyTorch on the same GPU as faster than the Triton kernel (see "Router Kernel — GPU baseline" below). The CPU baseline in this file (0.056 M tok/s) is not the CPU baseline in the A100 table.
 
 ---
 
@@ -72,7 +72,7 @@ All numbers are real measurements from the same benchmark suite.
 |  512 |  256 | 16 | 2 |         0.747 |         2.141 |    **2.9×** |
 | 1024 |  512 | 32 | 2 |         0.421 |         3.644 |    **8.7×** |
 | 2048 | 1024 | 64 | 2 |         0.236 |         4.832 |   **20.4×** |
-| 4096 | 2048 | 64 | 4 |         0.056 |         4.454 |   **80.1×** |
+| 4096 | 2048 | 64 | 4 |         0.056 |         4.454 |   80.1× |
 
 The 80.1× figure matches the ratio of the unrounded `tokens_per_sec` values in `gpu_results_t4.json` for this shape (4,454,377 / 55,599). It is versus the CPU reference path on that host. There is no GPU baseline comparison yet. Dividing the rounded table cells (4.454 / 0.056) gives about 79.5×.
 
@@ -340,7 +340,9 @@ rendezvous store, 2/20 runs recovered on WSL2 Ubuntu 24.04 (2026-12-01) and
 `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`, which the harness now sets, 20/20 on
 both. The
 cause, per-run outcomes and the chart are in
-[`docs/status.md`](docs/status.md#chaos-scenario-a). Not run on NCCL.
+[`docs/status.md`](docs/status.md#chaos-scenario-a). On 4× T4 with NCCL (`c9c551c`):
+20/20 recovered within 60 s with a fresh store, and 10/10 within 130 s with
+torchrun's default.
 
 ```bash
 CHAOS_FAULT_TOLERANT=1 GLOO_SOCKET_IFNAME=lo \

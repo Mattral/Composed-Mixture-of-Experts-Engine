@@ -17,9 +17,7 @@ repos:
     rev: v4.6.0
     hooks:
       - id: trailing-whitespace
-        exclude: "^moe-engine/benchmarks/charts/"
       - id: end-of-file-fixer
-        exclude: "^moe-engine/benchmarks/charts/"
       - id: check-yaml
         args: [--allow-multiple-documents]
       - id: check-json

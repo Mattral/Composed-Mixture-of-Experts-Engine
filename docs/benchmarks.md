@@ -450,14 +450,14 @@ deterministic and fast. Real GPU throughput numbers require at least Tier 1.
 The June 2026 T4 validation confirmed the Triton kernel is functionally correct
 at production-like shapes. These numbers are in `moe-engine/benchmarks/BENCHMARKS.md`.
 
-**Headline: 80.1× versus the CPU reference path at N=4096, H=2048, E=64, K=4 on the T4 host. It is not a kernel speedup: on a T4 in December 2026, eager PyTorch on the same GPU was faster than the Triton kernel at every shape (`RESULTS.md`, "Router Kernel — GPU baseline"). The CPU baseline in this table is 0.056 M tok/s, which differs from the A100 table's 0.183 M tok/s.**
+80.1× versus the CPU reference path at N=4096, H=2048, E=64, K=4 on the T4 host. It is not a kernel speedup: on a T4 in December 2026, eager PyTorch on the same GPU was faster than the Triton kernel at every shape (`RESULTS.md`, "Router Kernel — GPU baseline"). The CPU baseline in this table is 0.056 M tok/s, which differs from the A100 table's 0.183 M tok/s.
 
 | Config | CPU (M tok/s) | T4 (M tok/s) | Speedup |
 |--------|:---:|:---:|:---:|
 | N=512, H=256, E=16, K=2 | 0.747 | 2.141 | 2.9× |
 | N=1024, H=512, E=32, K=2 | 0.421 | 3.644 | 8.7× |
 | N=2048, H=1024, E=64, K=2 | 0.236 | 4.832 | 20.4× |
-| N=4096, H=2048, E=64, K=4 | 0.056 | 4.454 | **80.1×** |
+| N=4096, H=2048, E=64, K=4 | 0.056 | 4.454 | 80.1× |
 
 These numbers are from a single T4 card (65 TFLOPS BF16 peak). An estimated T4→H100 multiplier of ~15×, from the ratio of the stated peak BF16 TFLOPS (65 on T4, 989 on H100 SXM5), is not a measurement. H100 has not been run.
 

@@ -90,7 +90,7 @@ Path: Triton fused kernel (single HBM pass)
 |  512 |  256 | 16 | 2 |         0.747 |        2.141 |    **2.9×** |
 | 1024 |  512 | 32 | 2 |         0.421 |        3.644 |    **8.7×** |
 | 2048 | 1024 | 64 | 2 |         0.236 |        4.832 |   **20.4×** |
-| 4096 | 2048 | 64 | 4 |         0.056 |        4.454 |   **80.1×** |
+| 4096 | 2048 | 64 | 4 |         0.056 |        4.454 |   80.1× |
 
 Speedup in this table is versus the CPU reference path on the T4 host, not a
 kernel speedup. A December 2026 run on a T4 measured eager PyTorch fp32 on the

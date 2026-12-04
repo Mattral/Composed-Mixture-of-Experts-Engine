@@ -14,7 +14,7 @@ are out of date.
 
 Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 1 run once, 2 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
+As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -68,7 +68,7 @@ recorded run.
 | Checkpointing | ✅ CPU | Push CI: `test_elastic*.py`. Manual: `test_smoke_e2e.py` | Local and `file://` tiers in CI; S3 tier only under moto, manual |
 | Elastic recovery | ✅ unit level | Push CI: `test_elastic*.py` | Evict, reshard, reload. SIGKILL path is Chaos A |
 | Telemetry | ✅ | Push CI: `test_telemetry.py` | JSONL; TensorBoard, Prometheus, WandB sinks (WandB mocked) |
-| `train.py` loop | ✅ CPU, 1 rank | Manual: `test_smoke_e2e.py`, `moe train --smoke` | No CI job runs it |
+| `train.py` loop | ✅ Smoke run: CPU, 1 rank; 1× T4 | Manual: `test_smoke_e2e.py`, `moe train --smoke`; 1× T4 smoke run at `ab6616d` and `fe2331c` (`train.py --smoke`, rc 0) | Smoke runs only (a few logged steps), not training. No CI job runs it |
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0 (log lines: [`evidence/chaos_b_ci_log_46799754494.txt`](evidence/chaos_b_ci_log_46799754494.txt)); the pytest summary of that run shows 10 passed |
