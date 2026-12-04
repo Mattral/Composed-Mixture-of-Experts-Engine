@@ -40,5 +40,3 @@ expected durations were short. They were raised after these runs (see
 `STAGES` in `modal_app.py`).
 
 Running total billed: $10.63 (settled amounts from `modal billing report`: 2026-12-01 $0.55, 2026-12-02 $2.22, 2026-12-03 $7.86; checked 2026-12-04). 2026-12-04 runs are not settled yet.
-
-Monthly cap: $25, set by the user on 2026-12-04. Every launch still needs the user's approval, with a cost estimate from Modal's pricing page, before it runs.
