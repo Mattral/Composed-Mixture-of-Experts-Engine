@@ -15,10 +15,19 @@ It is deleted after the results are ingested (see
 Preflight (local, before anything is sent): the whole tree is clean, HEAD is
 ``origin/main``, every GitHub Actions run on that commit concluded success, and
 the corpus built from the tree hashes to the pre-registered values.
+
+Only git-tracked files of ``docs/`` and ``moe-engine/`` are uploaded. In the
+container, the SHA-256 of every uploaded file is compared with the pinned
+commit's blobs; any extra, missing or different file stops the stage before
+the first run. Each function has ``retries=0``, ``max_containers=1``,
+``min_containers=0`` and a hard timeout. If no container has started 600 s
+after launch, the call is cancelled (scheduling stop-loss; queue time is not
+billed, but a 4x T4 request can wait indefinitely).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -56,6 +65,44 @@ TRAIN_SHA = "37b4d0348fabc8f98f81df991fdad6b49f67a5141f0df2a9378c24370304df91"
 HELD_SHA = "c0aa901b19edc66f39499674525352a9edb3f56973e7e26fd4d7d6e5943ec597"
 CTL_SCALE = "1.05"  # parity control, chosen by the pre-registered ladder
 KCTL_LEVEL = "0"  # resume control: optimiser state removed
+UPLOAD_DIRS = ("docs", "moe-engine")  # sent to /root/<dir>; git-tracked files only
+SCHEDULE_STOP_S = 600  # cancel if no container has started 10 min after launch
+
+
+def _tracked() -> set:
+    """Git-tracked files under UPLOAD_DIRS (repo-relative POSIX paths)."""
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "--", *UPLOAD_DIRS],
+        cwd=REPO,
+        capture_output=True,
+        check=True,
+    ).stdout
+    return {f.decode() for f in out.split(b"\0") if f}
+
+
+def _ignore_untracked(tracked: set, base: Path):
+    """``add_local_dir`` ignore callable: skip anything that is not tracked."""
+    dirs = {str(Path(f).parent.as_posix()) for f in tracked}
+    dirs |= {"/".join(d.split("/")[:i]) for d in list(dirs) for i in range(1, d.count("/") + 1)}
+
+    def ignore(path) -> bool:
+        p = Path(path)
+        p = p if p.is_absolute() else base / p
+        rel = p.relative_to(REPO).as_posix()
+        return rel not in tracked and rel not in dirs
+
+    return ignore
+
+
+def _manifest(root: Path) -> dict:
+    """SHA-256 of every file under root/<UPLOAD_DIRS>, keyed by relative path."""
+    out = {}
+    for d in UPLOAD_DIRS:
+        for f in sorted((root / d).rglob("*")):
+            if f.is_file():
+                out[f.relative_to(root).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -71,13 +118,13 @@ image = (
             "WANDB_MODE": "disabled",
         }
     )
-    .add_local_dir(REPO / "docs", remote_path="/root/docs")
-    .add_local_dir(
-        REPO / "moe-engine",
-        remote_path="/root/moe-engine",
-        ignore=["**/__pycache__", "**/.pytest_cache", "**/*.egg-info", "_chaos_logs", "notebooks"],
-    )
 )
+# Only the local side uploads; in the container the list is not needed (no git there).
+_TRACKED = _tracked() if modal.is_local() else set()
+for _d in UPLOAD_DIRS:
+    image = image.add_local_dir(
+        REPO / _d, remote_path=f"/root/{_d}", ignore=_ignore_untracked(_TRACKED, REPO / _d)
+    )
 app = modal.App("moe-engine-train-evidence", image=image)
 vol = modal.Volume.from_name(VOLUME, create_if_missing=True)
 
@@ -290,12 +337,19 @@ def _run(
     commit: str,
     out_root: str | None,
     persist,
+    expected: dict,
+    signal=None,
     wd: str = "/root/moe-engine",
     work_root: str = "/tmp/work",
 ) -> dict:
     """Runs everything under ``work_root`` (container disk); after each step the
     result files are copied to ``out_root`` (the Volume) and ``persist`` runs."""
     t0 = time.time()
+    if signal is not None:
+        try:
+            signal["started"] = t0  # read by the local scheduling stop-loss
+        except Exception:  # noqa: BLE001 - the local side may be gone (--detach)
+            pass
     out = Path(work_root) / stage / commit
     out.mkdir(parents=True, exist_ok=True)
     keep = Path(out_root) / stage / commit if out_root else None
@@ -327,6 +381,20 @@ def _run(
         }
     ]
     ok_corpus = man["train_sha256"] == TRAIN_SHA and man["heldout_sha256"] == HELD_SHA
+    # Uploaded files must be exactly the pinned commit's files, byte for byte.
+    got = _manifest(Path(wd).parent)
+    mism = sorted(k for k in set(got) | set(expected) if got.get(k) != expected.get(k))
+    ok_files = not mism
+    steps_log.append(
+        {
+            "name": "files_sha256",
+            "rc": 0 if not mism else 1,
+            "files": len(got),
+            "mismatches": mism[:50],
+            "ok": ok_files,
+        }
+    )
+    ok_corpus = ok_corpus and ok_files
     steps = 20 if stage == "train_smoke_t4x4" else 300
     for name, argv in _plan(steps, stage == "train_smoke_t4x4") if ok_corpus else []:
         argv = [a.format(o=out, corpus=corpus) for a in argv]
@@ -362,6 +430,8 @@ def _run(
         "stage": stage,
         "commit": commit,
         "corpus_ok": ok_corpus,
+        "files_ok": ok_files,
+        "files_checked": len(got),
         "env": _env(),
         "steps": steps_log,
         "files": files,
@@ -389,13 +459,13 @@ def _opts(stage: str, **kw) -> dict:
 
 
 @app.function(**_opts("train_smoke_t4x4"))
-def train_smoke_t4x4(commit: str) -> dict:
-    return _run("train_smoke_t4x4", commit, None, lambda: None)
+def train_smoke_t4x4(commit: str, expected: dict, signal=None) -> dict:
+    return _run("train_smoke_t4x4", commit, None, lambda: None, expected, signal)
 
 
 @app.function(**_opts("train_main_t4x4", volumes={"/vol": vol}))
-def train_main_t4x4(commit: str) -> dict:
-    return _run("train_main_t4x4", commit, "/vol", vol.commit)
+def train_main_t4x4(commit: str, expected: dict, signal=None) -> dict:
+    return _run("train_main_t4x4", commit, "/vol", vol.commit, expected, signal)
 
 
 FUNCTIONS = {"train_smoke_t4x4": train_smoke_t4x4, "train_main_t4x4": train_main_t4x4}
@@ -452,6 +522,18 @@ def preflight() -> str:
     return head
 
 
+def _expected_manifest(commit: str) -> dict:
+    """SHA-256 of every tracked file under UPLOAD_DIRS, read from the commit's
+    blobs (not the working tree)."""
+    out = {}
+    for f in sorted(_tracked()):
+        blob = subprocess.run(
+            ["git", "show", f"{commit}:{f}"], cwd=REPO, capture_output=True, check=True
+        ).stdout
+        out[f] = hashlib.sha256(blob).hexdigest()
+    return out
+
+
 @app.local_entrypoint()
 def main(stage: str):
     if stage not in STAGES:
@@ -479,9 +561,20 @@ def main(stage: str):
         "ceiling_usd": round(cost(stage, timeout), 2),
     }
     Path(f"{base}.started.json").write_text(json.dumps(started, indent=1) + "\n")
+    expected = _expected_manifest(commit)
     status, payload = "ok", None
     try:
-        payload = FUNCTIONS[stage].remote(commit)
+        with modal.Dict.ephemeral() as signal:
+            call = FUNCTIONS[stage].spawn(commit, expected, signal)
+            while signal.get("started") is None:
+                if time.time() - t0 > SCHEDULE_STOP_S:
+                    call.cancel()
+                    raise TimeoutError(
+                        f"no container started within {SCHEDULE_STOP_S} s; cancelled"
+                    )
+                time.sleep(5)
+            print(f"container started after {signal.get('started') - t0:.0f} s")
+            payload = call.get()
     except Exception as exc:  # noqa: BLE001 - recorded, not retried
         status = f"error: {type(exc).__name__}: {exc}"
     rec = {

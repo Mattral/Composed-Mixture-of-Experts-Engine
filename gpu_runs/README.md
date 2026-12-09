@@ -51,7 +51,10 @@ results survive a lost local connection. The Volume is deleted after ingest.
 
 Before anything is sent, a preflight refuses to run unless the tree is clean,
 HEAD is `origin/main`, every GitHub Actions run on HEAD succeeded, and the
-corpus hashes match the pre-registration. Each launch writes
+corpus hashes match the pre-registration. Only git-tracked files are uploaded,
+and the container compares the SHA-256 of every uploaded file with the pinned
+commit before the first run. A call with no container started 600 s after
+launch is cancelled. Each launch writes
 `results/<stage>-<commit>.started.json` first and `results/<stage>-<commit>.json`
 when the call returns. `ingest_train_evidence.py` turns the stored results into
 `docs/evidence/train_evidence_results.md` and the `docs/status.md` section.
