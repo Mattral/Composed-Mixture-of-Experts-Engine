@@ -1,0 +1,15 @@
+{
+ "stage": "train_smoke_t4x4",
+ "commit": "5bdfada3c145a5df8eea6df00173bbc7d3f11167",
+ "modal_app_id": "ap-XoJiy2fBGqqEzTPz1BQx10",
+ "volume": "moe-train-evidence-2026-12",
+ "started_utc": "2026-12-09T04:38:44+00:00",
+ "timeout_s": 600,
+ "ceiling_usd": 0.47,
+ "status": "error: DeserializationError: Deserialization failed because the 'torch' module is not available in the local environment.",
+ "elapsed_s": 307.8,
+ "cost_estimate_usd": null,
+ "cost_note": "estimate; the billed amount comes from the settled Modal bill",
+ "queue_s": null,
+ "result": null
+}

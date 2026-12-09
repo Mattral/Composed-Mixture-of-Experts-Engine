@@ -33,8 +33,8 @@ any step that exits non-zero writes its full output to
 The multi-GPU training evidence run (pre-registration:
 [`docs/evidence/train_evidence_prereg.md`](../docs/evidence/train_evidence_prereg.md))
 has its own app. Unlike `modal_app.py` it uses one Volume,
-`moe-train-evidence-2026-12`, for this task only, so the detached main stage's
-results survive a lost local connection. The Volume is deleted after ingest.
+`moe-train-evidence-2026-12`, for this task only; both stages copy their
+result files there after each step. The Volume is deleted after ingest.
 
 ```bash
 .venv/bin/modal run gpu_runs/train_evidence_modal.py --stage train_smoke_t4x4
@@ -46,7 +46,7 @@ results survive a lost local connection. The Volume is deleted after ingest.
 
 | Stage | Hardware | What it runs |
 |---|---|---|
-| `train_smoke_t4x4` | 4× T4, attached, 600 s cap | 20-step parity trio and control, short kill/resume (80 steps, kill at 60) and its control; checks the harness on NCCL, not evidence |
+| `train_smoke_t4x4` | 4× T4, attached, 600 s cap | Per-rank checks (backend and device on every rank, all-reduce of a known sum, save/load round trip of every model and optimiser tensor), 20-step parity trio and control, short kill/resume (80 steps, kill at 60) and its control; checks the harness on NCCL, not evidence |
 | `train_main_t4x4` | 4× T4, detached, 2,700 s cap | The pre-registered runs: A, Ref, Ref′, Ref64, parity control ×1.05, verdict, K, resume control |
 
 Before anything is sent, a preflight refuses to run unless the tree is clean,

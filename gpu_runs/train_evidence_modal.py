@@ -8,7 +8,11 @@ Pre-registration: docs/evidence/train_evidence_prereg.md. Two stages:
     .venv/bin/modal run --detach gpu_runs/train_evidence_modal.py --stage train_main_t4x4
 
 Unlike ``modal_app.py`` this app uses one Volume, ``VOLUME`` below, for this
-task only, so the detached stage's results survive a lost local connection.
+task only: both stages copy their result files there after each step, so
+results survive a lost local connection or an unreadable return value. The
+remote returns its result as JSON text, and the launch record holds the Modal
+function call ID (written before waiting), so a lost return can be fetched
+again. Key result lines are printed to stdout as each step finishes.
 It is deleted after the results are ingested (see
 ``gpu_runs/ingest_train_evidence.py``).
 
@@ -155,7 +159,15 @@ def _plan(steps: int, smoke: bool) -> list:
         else ["--steps", "300", "--timeout", "1200"]
     )
     s = ["--steps", str(steps)]
-    return [
+    checks = [
+        (
+            "checks",
+            tr
+            + ["--nproc-per-node", "4", te, "checks", *c, "--ckpt-dir", "{o}/checks_ckpt"]
+            + ["--out", "{o}/checks.json"],
+        )
+    ]
+    return (checks if smoke else []) + [
         (
             "A",
             tr
@@ -292,7 +304,7 @@ def _env() -> dict:
     import torch
 
     if not torch.cuda.is_available():
-        return {"torch": torch.__version__, "cuda": None, "nccl": None, "nvidia_smi": []}
+        return {"torch": str(torch.__version__), "cuda": None, "nccl": None, "nvidia_smi": []}
     smi = (
         subprocess.run(
             ["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
@@ -303,8 +315,8 @@ def _env() -> dict:
         .splitlines()
     )
     return {
-        "torch": torch.__version__,
-        "cuda": torch.version.cuda,
+        "torch": str(torch.__version__),
+        "cuda": str(torch.version.cuda),
         "nccl": ".".join(map(str, torch.cuda.nccl.version())),
         "nvidia_smi": smi,
     }
@@ -341,7 +353,7 @@ def _run(
     signal=None,
     wd: str = "/root/moe-engine",
     work_root: str = "/tmp/work",
-) -> dict:
+) -> str:
     """Runs everything under ``work_root`` (container disk); after each step the
     result files are copied to ``out_root`` (the Volume) and ``persist`` runs."""
     t0 = time.time()
@@ -412,9 +424,12 @@ def _run(
         steps_log.append(
             {"name": name, "rc": rc, "seconds": round(time.time() - s0, 1), "tail": text[-4000:]}
         )
+        print(f"[step] {name} rc={rc} {round(time.time() - s0, 1)} s", flush=True)
+        _print_key_lines(name, out)
         save()
     files = {}
     for f in [
+        "checks.json",
         "verdict.json",
         "K/result.json",
         "K_ctl/result.json",
@@ -438,9 +453,52 @@ def _run(
         "container_start_epoch": t0,
         "container_s": round(time.time() - t0, 1),
     }
-    (out / "stage_result.json").write_text(json.dumps(res) + "\n")
+    text = json.dumps(res)
+    (out / "stage_result.json").write_text(text + "\n")
     save()
-    return res
+    return text  # plain JSON text: nothing that needs torch to unpickle locally
+
+
+def _print_key_lines(name: str, out: Path) -> None:
+    """Key result lines to stdout (streamed to the launching terminal)."""
+    try:
+        if name == "checks" and (out / "checks.json").exists():
+            for x in json.loads((out / "checks.json").read_text())["per_rank"]:
+                rm, ro = x["roundtrip_model"], x["roundtrip_optim"]
+                print(
+                    f"[checks] rank {x['rank']} backend={x['backend']} {x['device_name']} "
+                    f"allreduce={x['allreduce_scalar_fp64']}/{x['allreduce_expected']} "
+                    f"vec_err={x['allreduce_vec_fp32_max_abs_err']} "
+                    f"model {rm['tensors']}t {rm['not_bit_equal']}diff max={rm['max_abs_diff']} "
+                    f"optim {ro['tensors']}t {ro['not_bit_equal']}diff max={ro['max_abs_diff']} "
+                    f"control={x['control_model_before_load_max_abs_diff']}",
+                    flush=True,
+                )
+        if name == "verdict" and (out / "verdict.json").exists():
+            v = json.loads((out / "verdict.json").read_text())
+            p, bc = v["parity"], v["broken_control"]
+            print(
+                f"[verdict] {v['reading']}; P1 {p['P1_max_abs_steps_0_9']} (<= {p['P1_bound']}); "
+                f"P2 median {p['P2_median_abs']} (<= {p['P2_median_bound']}), max "
+                f"{p['P2_max_abs']} (<= {p['P2_max_bound']}); same_init {p['same_init']}; "
+                f"control x{bc['expert_scale']} steps0-9 {bc['max_abs_steps_0_9']} "
+                f"fails_P1 {bc['fails_P1']}",
+                flush=True,
+            )
+        for k in ("K", "K_ctl"):
+            f = out / k / "result.json"
+            if name == k and f.exists():
+                r = json.loads(f.read_text())
+                keys = (
+                    ["torchrun_rc", "R1_pass", "R2_pass", "R3_pass", "R4_pass", "malformed_lines"]
+                    if k == "K"
+                    else ["corruption", "rc", "max_abs", "fails_R4"]
+                )
+                print(f"[{k}] " + " ".join(f"{x}={r.get(x)}" for x in keys), flush=True)
+                if k == "K":
+                    print(f"[K] R4_overlap={r.get('R4_overlap')}", flush=True)
+    except Exception as exc:  # noqa: BLE001 - printing must not stop the stage
+        print(f"[print] {name}: {type(exc).__name__}: {exc}", flush=True)
 
 
 def _opts(stage: str, **kw) -> dict:
@@ -458,13 +516,13 @@ def _opts(stage: str, **kw) -> dict:
     )
 
 
-@app.function(**_opts("train_smoke_t4x4"))
-def train_smoke_t4x4(commit: str, expected: dict, signal=None) -> dict:
-    return _run("train_smoke_t4x4", commit, None, lambda: None, expected, signal)
+@app.function(**_opts("train_smoke_t4x4", volumes={"/vol": vol}))
+def train_smoke_t4x4(commit: str, expected: dict, signal=None) -> str:
+    return _run("train_smoke_t4x4", commit, "/vol", vol.commit, expected, signal)
 
 
 @app.function(**_opts("train_main_t4x4", volumes={"/vol": vol}))
-def train_main_t4x4(commit: str, expected: dict, signal=None) -> dict:
+def train_main_t4x4(commit: str, expected: dict, signal=None) -> str:
     return _run("train_main_t4x4", commit, "/vol", vol.commit, expected, signal)
 
 
@@ -540,10 +598,7 @@ def main(stage: str):
         raise SystemExit(f"unknown stage {stage!r}; choose from {sorted(STAGES)}")
     commit = preflight()
     gpu, n, cores, mem, timeout, expected = STAGES[stage]
-    print(
-        f"stage={stage} gpu={gpu} timeout={timeout}s commit={commit[:7]} volume="
-        f"{VOLUME if stage == 'train_main_t4x4' else 'none'}"
-    )
+    print(f"stage={stage} gpu={gpu} timeout={timeout}s commit={commit[:7]} volume={VOLUME}")
     print(
         f"estimated cost (prices {PRICE_DATE}): expected ~${cost(stage, expected):.2f}, "
         f"ceiling ${cost(stage, timeout):.2f} at the timeout"
@@ -556,6 +611,7 @@ def main(stage: str):
         "commit": commit,
         "modal_app_id": app.app_id,
         "volume": VOLUME,
+        "function_call_id": None,
         "started_utc": datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),
         "timeout_s": timeout,
         "ceiling_usd": round(cost(stage, timeout), 2),
@@ -566,6 +622,9 @@ def main(stage: str):
     try:
         with modal.Dict.ephemeral() as signal:
             call = FUNCTIONS[stage].spawn(commit, expected, signal)
+            started["function_call_id"] = call.object_id
+            Path(f"{base}.started.json").write_text(json.dumps(started, indent=1) + "\n")
+            print(f"function call id: {call.object_id}", flush=True)
             while signal.get("started") is None:
                 if time.time() - t0 > SCHEDULE_STOP_S:
                     call.cancel()
@@ -574,7 +633,7 @@ def main(stage: str):
                     )
                 time.sleep(5)
             print(f"container started after {signal.get('started') - t0:.0f} s")
-            payload = call.get()
+            payload = json.loads(call.get())
     except Exception as exc:  # noqa: BLE001 - recorded, not retried
         status = f"error: {type(exc).__name__}: {exc}"
     rec = {
