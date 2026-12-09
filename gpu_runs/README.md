@@ -41,7 +41,7 @@ result files there after each step. The Volume is deleted after ingest.
 ```
 
 ```bash
-.venv/bin/modal run --detach gpu_runs/train_evidence_modal.py --stage train_main_t4x4
+.venv/bin/modal run --detach gpu_runs/train_evidence_modal.py --stage train_main_t4x4 --stop-after 1800
 ```
 
 | Stage | Hardware | What it runs |
@@ -53,8 +53,9 @@ Before anything is sent, a preflight refuses to run unless the tree is clean,
 HEAD is `origin/main`, every GitHub Actions run on HEAD succeeded, and the
 corpus hashes match the pre-registration. Only git-tracked files are uploaded,
 and the container compares the SHA-256 of every uploaded file with the pinned
-commit before the first run. A call with no container started 600 s after
-launch is cancelled. Each launch writes
+commit before the first run. If no container has started `--stop-after`
+seconds after launch (default 600), the call is cancelled, the app is stopped,
+and the record shows the app state, the call state and the running containers. Each launch writes
 `results/<stage>-<commit>.started.json` first and `results/<stage>-<commit>.json`
 when the call returns. `ingest_train_evidence.py` turns the stored results into
 `docs/evidence/train_evidence_results.md` and the `docs/status.md` section.

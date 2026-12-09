@@ -5,7 +5,8 @@ Pre-registration: docs/evidence/train_evidence_prereg.md. Two stages:
     # attached; results come back as the return value
     .venv/bin/modal run gpu_runs/train_evidence_modal.py --stage train_smoke_t4x4
     # detached; results are written to the task's Volume as each run finishes
-    .venv/bin/modal run --detach gpu_runs/train_evidence_modal.py --stage train_main_t4x4
+    .venv/bin/modal run --detach gpu_runs/train_evidence_modal.py --stage train_main_t4x4 \\
+        --stop-after 1800
 
 Unlike ``modal_app.py`` this app uses one Volume, ``VOLUME`` below, for this
 task only: both stages copy their result files there after each step, so
@@ -24,9 +25,11 @@ Only git-tracked files of ``docs/`` and ``moe-engine/`` are uploaded. In the
 container, the SHA-256 of every uploaded file is compared with the pinned
 commit's blobs; any extra, missing or different file stops the stage before
 the first run. Each function has ``retries=0``, ``max_containers=1``,
-``min_containers=0`` and a hard timeout. If no container has started 600 s
-after launch, the call is cancelled (scheduling stop-loss; queue time is not
-billed, but a 4x T4 request can wait indefinitely).
+``min_containers=0`` and a hard timeout. If no container has started
+``--stop-after`` seconds after launch (default 600), the call is cancelled and
+the app is stopped (a cancel alone leaves a detached app live with the request
+queued); the result record then holds the app state, the call's state and the
+number of running containers, checked after the stop.
 """
 
 from __future__ import annotations
@@ -70,7 +73,7 @@ HELD_SHA = "c0aa901b19edc66f39499674525352a9edb3f56973e7e26fd4d7d6e5943ec597"
 CTL_SCALE = "1.05"  # parity control, chosen by the pre-registered ladder
 KCTL_LEVEL = "0"  # resume control: optimiser state removed
 UPLOAD_DIRS = ("docs", "moe-engine")  # sent to /root/<dir>; git-tracked files only
-SCHEDULE_STOP_S = 600  # cancel if no container has started 10 min after launch
+SCHEDULE_STOP_S = 600  # default stop-loss: no container started this long after launch
 
 
 def _tracked() -> set:
@@ -592,8 +595,50 @@ def _expected_manifest(commit: str) -> dict:
     return out
 
 
+def _modal_cli(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "modal", *args], capture_output=True, text=True, timeout=120
+    )
+
+
+def _stop_and_verify(app_id: str, call) -> dict:
+    """After a stop-loss cancel: stop the app (a cancel alone leaves a detached
+    app live, with the request still queued), then check and record that the
+    app is stopped, the call no longer returns, and no container is running."""
+    rec: dict = {"app_id": app_id}
+    stop = _modal_cli("app", "stop", "-y", app_id)
+    rec["app_stop_rc"] = stop.returncode
+    rec["app_stop_output"] = (stop.stdout + stop.stderr).strip()[-500:]
+    time.sleep(5)
+    apps = _modal_cli("app", "list", "--json")
+    try:
+        mine = [a for a in json.loads(apps.stdout) if a.get("app_id") == app_id]
+        rec["app_state"] = mine[0].get("state") if mine else "not listed"
+        rec["app_stopped_at"] = mine[0].get("stopped_at") if mine else None
+    except (json.JSONDecodeError, IndexError) as exc:
+        rec["app_state"] = f"unreadable: {exc}"
+    try:
+        call.get(timeout=5)
+        rec["call_after_stop"] = "returned a result"
+    except Exception as exc:  # noqa: BLE001 - the expected outcome is an error
+        rec["call_after_stop"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+    conts = _modal_cli("container", "list", "--json")
+    try:
+        rec["containers_running"] = len(json.loads(conts.stdout))
+    except json.JSONDecodeError as exc:
+        rec["containers_running"] = f"unreadable: {exc}"
+    rec["verified"] = (
+        rec["app_state"] == "stopped"
+        and rec["containers_running"] == 0
+        and rec["call_after_stop"] != "returned a result"
+    )
+    return rec
+
+
 @app.local_entrypoint()
-def main(stage: str):
+def main(stage: str, stop_after: int = SCHEDULE_STOP_S):
+    """``--stop-after``: seconds to wait for a container before the stop-loss
+    cancels the call and stops the app (default 600)."""
     if stage not in STAGES:
         raise SystemExit(f"unknown stage {stage!r}; choose from {sorted(STAGES)}")
     commit = preflight()
@@ -615,10 +660,11 @@ def main(stage: str):
         "started_utc": datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),
         "timeout_s": timeout,
         "ceiling_usd": round(cost(stage, timeout), 2),
+        "stop_after_s": stop_after,
     }
     Path(f"{base}.started.json").write_text(json.dumps(started, indent=1) + "\n")
     expected = _expected_manifest(commit)
-    status, payload = "ok", None
+    status, payload, stop_loss = "ok", None, None
     try:
         with modal.Dict.ephemeral() as signal:
             call = FUNCTIONS[stage].spawn(commit, expected, signal)
@@ -626,10 +672,12 @@ def main(stage: str):
             Path(f"{base}.started.json").write_text(json.dumps(started, indent=1) + "\n")
             print(f"function call id: {call.object_id}", flush=True)
             while signal.get("started") is None:
-                if time.time() - t0 > SCHEDULE_STOP_S:
+                if time.time() - t0 > stop_after:
                     call.cancel()
+                    stop_loss = _stop_and_verify(app.app_id, call)
+                    print(f"stop-loss: {json.dumps(stop_loss)}", flush=True)
                     raise TimeoutError(
-                        f"no container started within {SCHEDULE_STOP_S} s; cancelled"
+                        f"no container started within {stop_after} s; call cancelled, app stopped"
                     )
                 time.sleep(5)
             print(f"container started after {signal.get('started') - t0:.0f} s")
@@ -643,6 +691,7 @@ def main(stage: str):
         "cost_estimate_usd": round(cost(stage, payload["container_s"]), 4) if payload else None,
         "cost_note": "estimate; the billed amount comes from the settled Modal bill",
         "queue_s": round(payload["container_start_epoch"] - t0, 1) if payload else None,
+        "stop_loss": stop_loss,
         "result": payload,
     }
     Path(f"{base}.json").write_text(json.dumps(rec, indent=1) + "\n")
