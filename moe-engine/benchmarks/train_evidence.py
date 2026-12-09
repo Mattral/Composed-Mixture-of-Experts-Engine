@@ -268,15 +268,21 @@ def run_ref(a) -> None:
         lr = _get_lr(step, cfg.training.warmup_steps, a.steps, cfg.training.learning_rate)
         for g in opt.param_groups:
             g["lr"] = lr
-        batches = [micro_batch(cfg.training.seed, step, 0, fakes[r], B, S, V, corpus) for r in order]
+        # One micro-batch holding every data rank's rows (in ``order``): the
+        # load-balancing fraction f_e is counted over the global micro-batch
+        # (DistributedMoELayer._aux_loss_sums), so the reference must see all
+        # 2,048 tokens in one forward, not 4 accumulation micro-batches.
+        parts = [micro_batch(cfg.training.seed, step, 0, fakes[r], B, S, V, corpus) for r in order]
+        batches = [(torch.cat([x for x, _ in parts]), torch.cat([y for _, y in parts]))]
         losses.append(train_step(model, opt, topo, batches, cfg))
     ho, ho_tokens = _heldout_ce(
         model, _heldout_windows(held, S), topo.device, V, B, 0, 1, dp * ep
     )
     # Router choices per data rank: micro-batch k of each step is data rank order[k].
     per_rank = {r: [] for r in order}
-    for i, rt in enumerate(routes[: a.steps * len(order)]):
-        per_rank[order[i % len(order)]].append(rt)
+    for rt in routes[: a.steps]:
+        for k, chunk in enumerate(rt.chunk(len(order))):
+            per_rank[order[k]].append(chunk)
     held_rows = _heldout_windows(held, S).shape[0]
     out = {
         "mode": "ref",

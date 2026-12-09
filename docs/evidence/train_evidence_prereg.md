@@ -46,8 +46,8 @@ No timing or speed claims. Recovery time is recorded for information only.
 | Name | What | Launcher |
 |---|---|---|
 | A | 4-rank run, 300 steps; writes the dense step-0 weights | `benchmarks/train_evidence.py dist` |
-| Ref | single device, loads A's step-0 weights; each step the 4 data ranks' micro-batches as 4 gradient-accumulation micro-batches, in data-rank order | `train_evidence.py ref --order fwd` |
-| Ref′ | as Ref, micro-batches in reverse order (rounding control) | `train_evidence.py ref --order rev` |
+| Ref | single device, loads A's step-0 weights; each step one micro-batch holding the 4 data ranks' rows (32 × 64), in data-rank order (see Amendment 1) | `train_evidence.py ref --order fwd` |
+| Ref′ | as Ref, the data ranks' rows in reverse order (rounding control) | `train_evidence.py ref --order rev` |
 | Ref64 | as Ref in float64 (informational, not gating) | `train_evidence.py ref --fp64` |
 | Ctl | as A, every expert output multiplied by the control scale (broken control) | `train_evidence.py dist --expert-scale` |
 | K | `train.py` under torchrun, `--max-restarts=1`, `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`; rank 2 SIGKILLed once | `benchmarks/kill_resume.py` |
@@ -148,3 +148,16 @@ harness bug that is named before the rerun.
 - bf16 or fp16, other layouts (tp, pp, sp), other model sizes, more than one
   node, more than one run of each, and any GPU other than T4.
 - Speed, throughput or communication overlap.
+
+## Amendments
+
+**Amendment 1 (2026-12-09, after the CPU rehearsal, before any GPU run).**
+The reference as first written fed the 4 data ranks' micro-batches as 4
+gradient-accumulation micro-batches. The engine counts the load-balancing
+fraction f_e over the global micro-batch (all data ranks, one all-reduce;
+`DistributedMoELayer._aux_loss_sums`), so that reference optimised a different
+objective. In the CPU rehearsal it failed P2 (max Δ 1.4e-2), and with the
+load-balancing weight set to 0 the gap disappeared (max Δ 3.6e-7 over 40
+steps). This is a bug in the reference harness, named here before any rerun.
+The reference now runs one micro-batch holding all 4 data ranks' rows, so f_e
+is counted over the same 2,048 tokens. No threshold, rule or reading changed.
