@@ -117,6 +117,9 @@ are not changed by this step.
   |Δloss| ≥ 10 × the R4 bound (1e-3): (1) optimiser state removed from the
   step-150 checkpoint; (2) as (1), plus every model weight ×1.01; (3) as (1),
   ×1.05; (4) as (1), ×1.1.
+- **Chosen by the rule (CPU rehearsal, 2026-12-09, after Amendment 1):**
+  parity control scale **×1.05** (×1.01 met the P1 part but not the P2
+  median part); resume control **level 0, optimiser state removed**.
 - If no entry of a ladder qualifies, that control is unusable: the GPU run is
   not proposed, and this is reported.
 - On the GPU the chosen control must fail its rule (P1, or R4). If it does
