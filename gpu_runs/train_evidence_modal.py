@@ -598,10 +598,7 @@ def main(stage: str):
         raise SystemExit(f"unknown stage {stage!r}; choose from {sorted(STAGES)}")
     commit = preflight()
     gpu, n, cores, mem, timeout, expected = STAGES[stage]
-    print(
-        f"stage={stage} gpu={gpu} timeout={timeout}s commit={commit[:7]} volume="
-        f"{VOLUME}"
-    )
+    print(f"stage={stage} gpu={gpu} timeout={timeout}s commit={commit[:7]} volume={VOLUME}")
     print(
         f"estimated cost (prices {PRICE_DATE}): expected ~${cost(stage, expected):.2f}, "
         f"ceiling ${cost(stage, timeout):.2f} at the timeout"
