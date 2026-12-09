@@ -413,8 +413,15 @@ def _git(*a: str) -> str:
 def preflight() -> str:
     """Refuse unless: clean tree, HEAD == origin/main, CI green on HEAD, corpus
     hashes as pre-registered. Returns the full commit SHA."""
-    if _git("status", "--porcelain"):
-        raise SystemExit("preflight: working tree is not clean")
+    # New, untracked result files (e.g. from the smoke stage) are allowed;
+    # any other change, tracked or untracked, is refused.
+    dirty = [
+        ln
+        for ln in _git("status", "--porcelain", "--untracked-files=all").splitlines()
+        if not ln.startswith("?? gpu_runs/results/")
+    ]
+    if dirty:
+        raise SystemExit(f"preflight: working tree is not clean: {dirty[:5]}")
     _git("fetch", "-q", "origin", "main")
     head, main = _git("rev-parse", "HEAD"), _git("rev-parse", "origin/main")
     if head != main:
