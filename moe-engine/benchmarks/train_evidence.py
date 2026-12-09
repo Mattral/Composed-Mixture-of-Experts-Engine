@@ -349,7 +349,13 @@ def verdict(a) -> dict:
         "fails_P1_clearly": pk >= CONTROL_CLEAR_FACTOR * P1_MAX_ABS,
         "median_abs_all": statistics.median(dk),
         "max_abs_all": max(dk),
+        # Control-sizing ladder (prereg): >= 10 x P1, and >= 10 x each P2 bound.
+        "clears_P2_bounds_10x": statistics.median(dk) >= CONTROL_CLEAR_FACTOR * med_bound
+        and max(dk) >= CONTROL_CLEAR_FACTOR * max_bound,
     }
+    res["broken_control"]["qualifies_for_ladder"] = (
+        res["broken_control"]["fails_P1_clearly"] and res["broken_control"]["clears_P2_bounds_10x"]
+    )
     c1 = statistics.mean(A["loss"][-C1_LAST:])
     res["convergence"] = {
         "loss_step0": A["loss"][0],
