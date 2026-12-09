@@ -1,0 +1,16 @@
+{
+ "mode": "control",
+ "level": 0,
+ "corruption": "optimiser state removed",
+ "rc": 0,
+ "malformed_lines": 0,
+ "max_abs_per_rank": {
+  "0": 0.030102014541625977,
+  "1": 0.014726877212524414,
+  "2": 0.029160737991333008,
+  "3": 0.03464651107788086
+ },
+ "max_abs": 0.03464651107788086,
+ "fails_R4": true,
+ "fails_R4_clearly": true
+}

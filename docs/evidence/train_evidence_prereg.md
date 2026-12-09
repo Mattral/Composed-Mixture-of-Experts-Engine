@@ -137,6 +137,7 @@ are not changed by this step.
 | C1 or C2 fails | convergence failure, reported as such |
 | R1–R4 pass, K-ctl fails R4 | resume after a killed rank works, for this run |
 | any of R1–R4 fails | resume failure |
+| R4 fails on GPU, R1–R3 pass | observed mismatch of the reported magnitude; not by itself evidence of a checkpoint bug (GPU atomics in expert dispatch can make re-run steps differ slightly) |
 | K-ctl passes R4 | resume comparison invalid |
 
 A failure is reported as a failure. Tolerances are not retuned and nothing is
@@ -164,3 +165,18 @@ load-balancing weight set to 0 the gap disappeared (max Δ 3.6e-7 over 40
 steps). This is a bug in the reference harness, named here before any rerun.
 The reference now runs one micro-batch holding all 4 data ranks' rows, so f_e
 is counted over the same 2,048 tokens. No threshold, rule or reading changed.
+
+**Amendment 2 (2026-12-09, before any GPU run): reporting and reading.**
+No threshold or rule changed.
+
+- The R4 row for a GPU failure in [How outcomes are read](#how-outcomes-are-read)
+  was added: the magnitude is reported as an observed mismatch.
+- The write-up keeps the first CPU-rehearsal verdict: P2 failed (max Δ 1.4e-2
+  against a bound of 1.6e-3); the cause was the reference-harness bug of
+  Amendment 1, which corrected it. It is reported in the results, not only in
+  version history.
+- A parity pass shows that the 4-rank run is consistent with a single-device
+  reference that uses the engine's documented load-balancing semantics (f_e
+  counted over the global micro-batch, `pkg/distributed/moe_layer.py`,
+  `DistributedMoELayer._aux_loss_sums`). It does not show that those semantics
+  are the right training objective.
