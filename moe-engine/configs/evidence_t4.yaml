@@ -1,0 +1,57 @@
+# Multi-GPU training evidence (pre-registered in docs/evidence/train_evidence_prereg.md).
+# 4 ranks, dp=2 x ep=2, float32 (T4 has no bf16), capacity dropping off so the
+# 4-rank run and the single-device reference route and keep the same tokens.
+# training.data_path and the checkpoint/telemetry paths are set per run by the
+# drivers (benchmarks/train_evidence.py, benchmarks/kill_resume.py).
+
+model:
+  hidden_dim: 128
+  num_layers: 2
+  num_experts: 8
+  top_k: 2
+  capacity_factor: 1.25
+  capacity_dropping: false
+  ffn_dim: 256
+  vocab_size: 256
+  sequence_length: 64
+  dtype: float32
+
+training:
+  global_batch_size: 32
+  micro_batch_size: 8
+  learning_rate: 1.0e-3
+  weight_decay: 0.1
+  grad_clip: 1.0
+  max_steps: 300
+  log_interval: 1
+  ckpt_interval: 50
+  warmup_steps: 20
+  gradient_accumulation_steps: 1
+  seed: 1234
+
+parallelism:
+  data_parallel: 2
+  expert_parallel: 2
+  tensor_parallel: 1
+  pipeline_parallel: 1
+
+checkpoint:
+  local_dir: /tmp/moe-evidence/ckpts
+  remote_uri: file:///tmp/moe-evidence/remote
+  async_workers: 1
+  retention: 8
+
+elastic:
+  min_nodes: 1
+  max_nodes: 1
+  rdzv_backend: c10d
+  rdzv_endpoint: localhost:29400
+  health_check_interval_s: 5
+  drop_grace_period_s: 30
+
+telemetry:
+  log_dir: /tmp/moe-evidence/logs
+  tensorboard_dir: /tmp/moe-evidence/logs/tb
+  json_path: /tmp/moe-evidence/logs/step.jsonl
+  mfu_target: 0.55
+  hardware_peak_tflops: 8.1

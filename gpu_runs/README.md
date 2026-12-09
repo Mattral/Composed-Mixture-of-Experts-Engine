@@ -27,3 +27,34 @@ output tail, and an estimated cost from the per-second prices dated in
 any step that exits non-zero writes its full output to
 `<run>.step<i>.failed.log`. Cost per run, estimated and billed:
 [`ledger.md`](ledger.md). One node only; nothing here is multi-node.
+
+## Training evidence (`train_evidence_modal.py`)
+
+The multi-GPU training evidence run (pre-registration:
+[`docs/evidence/train_evidence_prereg.md`](../docs/evidence/train_evidence_prereg.md))
+has its own app. Unlike `modal_app.py` it uses one Volume,
+`moe-train-evidence-2026-12`, for this task only, so the detached main stage's
+results survive a lost local connection. The Volume is deleted after ingest.
+
+```bash
+.venv/bin/modal run gpu_runs/train_evidence_modal.py --stage train_smoke_t4x4
+```
+
+```bash
+.venv/bin/modal run --detach gpu_runs/train_evidence_modal.py --stage train_main_t4x4
+```
+
+| Stage | Hardware | What it runs |
+|---|---|---|
+| `train_smoke_t4x4` | 4× T4, attached, 600 s cap | 20-step parity trio and control, short kill/resume (80 steps, kill at 60) and its control; checks the harness on NCCL, not evidence |
+| `train_main_t4x4` | 4× T4, detached, 2,700 s cap | The pre-registered runs: A, Ref, Ref′, Ref64, parity control ×1.05, verdict, K, resume control |
+
+Before anything is sent, a preflight refuses to run unless the tree is clean,
+HEAD is `origin/main`, every GitHub Actions run on HEAD succeeded, and the
+corpus hashes match the pre-registration. Only git-tracked files are uploaded,
+and the container compares the SHA-256 of every uploaded file with the pinned
+commit before the first run. A call with no container started 600 s after
+launch is cancelled. Each launch writes
+`results/<stage>-<commit>.started.json` first and `results/<stage>-<commit>.json`
+when the call returns. `ingest_train_evidence.py` turns the stored results into
+`docs/evidence/train_evidence_results.md` and the `docs/status.md` section.

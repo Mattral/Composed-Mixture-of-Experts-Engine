@@ -120,6 +120,7 @@ def micro_batch(
     batch: int,
     seq: int,
     vocab: int,
+    corpus=None,
 ):
     """Token ids and targets ``[batch, seq]`` for one micro-batch on this rank.
 
@@ -134,9 +135,26 @@ def micro_batch(
     data_rank = topology.dp_rank * topology.ep_size + topology.ep_rank
     key = (((int(seed) * 1_000_003 + step) * 10_007 + micro) * 4_099 + data_rank) % (2**63)
     g = torch.Generator().manual_seed(key)
+    if corpus is not None:
+        # ``corpus``: 1-D uint8 tensor of the training bytes (load_corpus).
+        # Each row is seq+1 consecutive bytes; targets are ids shifted by one.
+        starts = torch.randint(0, corpus.numel() - seq - 1, (batch,), generator=g)
+        rows = torch.stack([corpus[s : s + seq + 1] for s in starts.tolist()]).long()
+        ids, targets = rows[:, :-1].contiguous(), rows[:, 1:].contiguous()
+        return ids.to(topology.device), targets.to(topology.device)
     ids = torch.randint(0, vocab, (batch, seq), generator=g)
     targets = torch.randint(0, vocab, (batch, seq), generator=g)
     return ids.to(topology.device), targets.to(topology.device)
+
+
+def load_corpus(path, vocab: int, seq: int):
+    """The bytes of ``path`` as a 1-D uint8 tensor (one token per byte)."""
+    if vocab < 256:
+        raise ValueError(f"training.data_path needs vocab_size >= 256, got {vocab}")
+    data = Path(path).read_bytes()
+    if len(data) < seq + 2:
+        raise ValueError(f"{path}: {len(data)} bytes, need at least sequence_length + 2")
+    return torch.frombuffer(bytearray(data), dtype=torch.uint8)
 
 
 def train_step(model, optimizer, topology, batches, cfg) -> float:
@@ -382,6 +400,10 @@ def main() -> None:
     S = cfg.model.sequence_length
     V = cfg.model.vocab_size
 
+    corpus = (
+        load_corpus(cfg.training.data_path, V, S) if cfg.training.data_path is not None else None
+    )
+
     profile_records: list = []
 
     for step in range(start_step, max_steps):
@@ -391,7 +413,8 @@ def main() -> None:
 
         mfu_acct.start_step()
         batches = [
-            micro_batch(cfg.training.seed, step, a, topology, B, S, V) for a in range(grad_accum)
+            micro_batch(cfg.training.seed, step, a, topology, B, S, V, corpus)
+            for a in range(grad_accum)
         ]
         total_loss = train_step(model, optimizer, topology, batches, cfg)
 

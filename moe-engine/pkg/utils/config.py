@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import yaml
 
@@ -159,6 +159,15 @@ class TrainingConfig(BaseModel):
         description=(
             "Seed for train.py's synthetic batches: each micro-batch is drawn "
             "from (seed, step, micro-batch, data rank), so TP ranks share data."
+        ),
+    )
+    data_path: Optional[str] = Field(
+        None,
+        description=(
+            "Optional byte corpus (a file read as raw bytes, one token per byte, "
+            "so vocab_size must be >= 256). When set, each micro-batch is "
+            "sequence_length+1 consecutive bytes from offsets drawn from "
+            "(seed, step, micro-batch, data rank); unset keeps synthetic batches."
         ),
     )
     load_balance_weight: float = Field(
