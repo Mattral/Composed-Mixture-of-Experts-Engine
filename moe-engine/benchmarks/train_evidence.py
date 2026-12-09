@@ -248,6 +248,131 @@ def run_dist(a) -> None:
     dist.destroy_process_group()
 
 
+def _tensors(obj, prefix: str = "") -> dict:
+    """Flatten nested dicts/lists of (D)Tensors to {path: local CPU tensor}."""
+    out: dict = {}
+    if isinstance(obj, dict):
+        for k in sorted(obj, key=str):
+            out.update(_tensors(obj[k], f"{prefix}{k}."))
+    elif isinstance(obj, (list, tuple)):
+        for i, v in enumerate(obj):
+            out.update(_tensors(v, f"{prefix}{i}."))
+    elif torch.is_tensor(obj):
+        t = obj.to_local() if hasattr(obj, "to_local") else obj
+        out[prefix[:-1]] = t.detach().cpu().clone()
+    return out
+
+
+def _compare(a: dict, b: dict) -> dict:
+    keys = sorted(set(a) | set(b))
+    missing = [k for k in keys if k not in a or k not in b]
+    diffs = [
+        (a[k].double() - b[k].double()).abs().max().item() if a[k].numel() else 0.0
+        for k in keys
+        if k in a and k in b
+    ]
+    not_equal = sum(1 for k in keys if k in a and k in b and not torch.equal(a[k], b[k]))
+    return {
+        "tensors": len(keys),
+        "missing": missing[:10],
+        "not_bit_equal": not_equal,
+        "max_abs_diff": max(diffs) if diffs else None,
+    }
+
+
+def run_checks(a) -> None:
+    """Per-rank infrastructure checks, each reported as raw numbers:
+    backend and device on every rank; all-reduce of a known sum; save/load
+    round trip through the engine's AsyncCheckpointer, comparing every model
+    and optimiser tensor (after 3 training steps) with what was saved."""
+    from torch.distributed.checkpoint.state_dict import (
+        get_model_state_dict,
+        get_optimizer_state_dict,
+    )
+
+    from pkg.elastic.fault_monitor import AsyncCheckpointer, LocalNVMeAdapter
+
+    _init_pg()
+    cfg = _load_cfg(a.config, single=False)
+    p = cfg.parallelism
+    topo = build_topology(
+        dp_size=p.data_parallel,
+        ep_size=p.expert_parallel,
+        tp_size=1,
+        pp_size=1,
+        device_type="cuda" if torch.cuda.is_available() else "cpu",
+    )
+    W, r = topo.world_size, topo.rank
+    rec: dict = {
+        "rank": r,
+        "backend": dist.get_backend(),
+        "device": str(topo.device),
+        "device_name": torch.cuda.get_device_name(topo.device)
+        if torch.cuda.is_available()
+        else "cpu",
+    }
+    # All-reduce: rank r contributes r + 1; the known sum is W(W+1)/2.
+    s = torch.tensor([float(r + 1)], dtype=torch.float64, device=topo.device)
+    dist.all_reduce(s)
+    v = torch.full((1 << 20,), float(r + 1), dtype=torch.float32, device=topo.device)
+    dist.all_reduce(v)
+    want = W * (W + 1) / 2
+    rec["allreduce_expected"] = want
+    rec["allreduce_scalar_fp64"] = float(s.item())
+    rec["allreduce_vec_fp32_max_abs_err"] = float((v.double() - want).abs().max().item())
+    rec["allreduce_vec_elements"] = v.numel()
+    # Save/load round trip.
+    m = cfg.model
+    corpus = load_corpus(Path(a.corpus) / "train.bin", m.vocab_size, m.sequence_length)
+    B, S, V = cfg.training.micro_batch_size, m.sequence_length, m.vocab_size
+
+    def build(seed: int):
+        torch.manual_seed(seed * 100 + r)
+        mod = ToyMoEModel(cfg, topo).to(topo.device)
+        broadcast_replicated_params(mod, topo)
+        mod = apply_fsdp2(mod, topo, mixed_precision_dtype=None)
+        return mod, _optimizer(mod, cfg)
+
+    model, opt = build(cfg.training.seed)
+    for step in range(3):
+        train_step(
+            model, opt, topo, [micro_batch(cfg.training.seed, step, 0, topo, B, S, V, corpus)], cfg
+        )
+    saved_m = _tensors(get_model_state_dict(model))
+    saved_o = _tensors(get_optimizer_state_dict(model, opt))
+    ck = AsyncCheckpointer(LocalNVMeAdapter(a.ckpt_dir), None, retention=2, workers=1)
+    ck.save(model, opt, 3, rank=r)
+    ck.shutdown(drain=True)
+    dist.barrier()
+    fresh, fopt = build(cfg.training.seed + 1)  # different weights, empty optimiser state
+    before = _compare(saved_m, _tensors(get_model_state_dict(fresh)))
+    ck2 = AsyncCheckpointer(LocalNVMeAdapter(a.ckpt_dir), None, retention=2, workers=1)
+    ck2.load(fresh, fopt, 3, rank=r)
+    ck2.shutdown(drain=False)
+    rec["roundtrip_model"] = _compare(saved_m, _tensors(get_model_state_dict(fresh)))
+    rec["roundtrip_optim"] = _compare(saved_o, _tensors(get_optimizer_state_dict(fresh, fopt)))
+    rec["control_model_before_load_max_abs_diff"] = before["max_abs_diff"]
+    allr = [None] * W
+    dist.all_gather_object(allr, rec)
+    if r == 0:
+        Path(a.out).write_text(json.dumps({"mode": "checks", "per_rank": allr}, indent=1) + "\n")
+        for x in allr:
+            print(
+                f"rank {x['rank']}: backend={x['backend']} device={x['device']} "
+                f"({x['device_name']}) allreduce={x['allreduce_scalar_fp64']} "
+                f"(expected {x['allreduce_expected']}), vec max err "
+                f"{x['allreduce_vec_fp32_max_abs_err']}; roundtrip model "
+                f"{x['roundtrip_model']['tensors']} tensors, {x['roundtrip_model']['not_bit_equal']} "
+                f"differ, max {x['roundtrip_model']['max_abs_diff']}; optim "
+                f"{x['roundtrip_optim']['tensors']} tensors, {x['roundtrip_optim']['not_bit_equal']} "
+                f"differ, max {x['roundtrip_optim']['max_abs_diff']}; control before load "
+                f"{x['control_model_before_load_max_abs_diff']}",
+                flush=True,
+            )
+    dist.barrier()
+    dist.destroy_process_group()
+
+
 def run_ref(a) -> None:
     _init_pg()
     cfg = _load_cfg(a.config, single=True)
@@ -417,6 +542,11 @@ def main() -> None:
     sub.choices["ref"].add_argument("--init", required=True)
     sub.choices["ref"].add_argument("--order", choices=("fwd", "rev"), default="fwd")
     sub.choices["ref"].add_argument("--fp64", action="store_true")
+    c = sub.add_parser("checks")
+    c.add_argument("--config", required=True)
+    c.add_argument("--corpus", required=True)
+    c.add_argument("--ckpt-dir", required=True)
+    c.add_argument("--out", required=True)
     v = sub.add_parser("verdict")
     for k in ("--dist", "--ref", "--ref-rev", "--control", "--out"):
         v.add_argument(k, required=True)
@@ -426,6 +556,8 @@ def main() -> None:
         run_dist(a)
     elif a.mode == "ref":
         run_ref(a)
+    elif a.mode == "checks":
+        run_checks(a)
     else:
         res = verdict(a)
         Path(a.out).write_text(json.dumps(res, indent=2) + "\n")
