@@ -391,3 +391,13 @@ class TestDefaultsAreSane:
     def test_default_checkpoint_retention_positive(self):
         cfg = MoEConfig.from_yaml(_DEFAULT)
         assert cfg.checkpoint.retention >= 1
+
+
+def test_training_data_path_defaults_to_none_and_accepts_a_path():
+    from pkg.utils.config import MoEConfig
+
+    cfg = MoEConfig.from_yaml(str(pathlib.Path(__file__).resolve().parents[1] / "configs" / "smoke.yaml"))
+    assert cfg.training.data_path is None
+    d = cfg.to_dict()
+    d["training"]["data_path"] = "/tmp/corpus.bin"
+    assert MoEConfig.from_dict(d).training.data_path == "/tmp/corpus.bin"

@@ -18,6 +18,7 @@ Multi-process Gloo on CPU; runs in the CI differential job, not Tier-0.
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -204,3 +205,27 @@ def test_tp2_train_step_matches_dense(clip):
     """train.py's step at tp = 2 with 2 micro-batches and the router
     auxiliary losses on, with global-norm clipping active and inactive."""
     _assert_ok(run_multiprocess(_step_worker, 2, dict(clip=clip)), "step")
+
+
+def test_micro_batch_corpus_rows_are_consecutive_bytes_shifted_by_one():
+    """With a corpus, each row is seq+1 consecutive corpus bytes: ids are the
+    first seq, targets the last seq. Same key -> same batch; data ranks differ."""
+    micro_batch, _, err = _train_api()
+    assert micro_batch is not None, err
+    from train import load_corpus
+
+    data = bytes(range(256)) * 4
+    with tempfile.NamedTemporaryFile(suffix=".bin") as f:
+        f.write(data)
+        f.flush()
+        corpus = load_corpus(f.name, 256, 8)
+    topo = build_topology(dp_size=1, ep_size=1, device_type="cpu")
+    ids, tgt = micro_batch(5, 2, 0, topo, 3, 8, 256, corpus)
+    again, _ = micro_batch(5, 2, 0, topo, 3, 8, 256, corpus)
+    assert ids.shape == tgt.shape == (3, 8)
+    assert torch.equal(ids, again)
+    assert torch.equal(ids[:, 1:], tgt[:, :-1])
+    # consecutive bytes of range(256) repeated: each step is +1 mod 256
+    assert torch.equal((ids + 1) % 256, tgt)
+    with pytest.raises(ValueError):
+        load_corpus(__file__, 128, 8)
