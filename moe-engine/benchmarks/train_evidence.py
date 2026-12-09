@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import os
 import platform
@@ -121,7 +120,9 @@ def _heldout_ce(
     for i in range(0, per, batch):
         r = mine[i : i + batch].to(device)
         logits = model(r[:, :-1])
-        tot[0] += F.cross_entropy(logits.reshape(-1, vocab).float(), r[:, 1:].reshape(-1), reduction="sum")
+        tot[0] += F.cross_entropy(
+            logits.reshape(-1, vocab).float(), r[:, 1:].reshape(-1), reduction="sum"
+        )
         tot[1] += r[:, 1:].numel()
     if dist.is_initialized() and dist.get_world_size() > 1:
         dist.all_reduce(tot)
@@ -135,7 +136,9 @@ def _env() -> dict:
     return {
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
-        "nccl": ".".join(map(str, torch.cuda.nccl.version())) if torch.cuda.is_available() else None,
+        "nccl": ".".join(map(str, torch.cuda.nccl.version()))
+        if torch.cuda.is_available()
+        else None,
         "gpus": gpus,
         "python": platform.python_version(),
         "backend": dist.get_backend() if dist.is_initialized() else None,
@@ -173,7 +176,10 @@ def run_dist(a) -> None:
     cfg = _load_cfg(a.config, single=False)
     p = cfg.parallelism
     topo = build_topology(
-        dp_size=p.data_parallel, ep_size=p.expert_parallel, tp_size=1, pp_size=1,
+        dp_size=p.data_parallel,
+        ep_size=p.expert_parallel,
+        tp_size=1,
+        pp_size=1,
         device_type="cuda" if torch.cuda.is_available() else "cpu",
     )
     if topo.world_size != p.data_parallel * p.expert_parallel:
@@ -208,7 +214,13 @@ def run_dist(a) -> None:
         per_rank.append(vals)
     data_rank = topo.dp_rank * topo.ep_size + topo.ep_rank
     ho, ho_tokens = _heldout_ce(
-        model, _heldout_windows(held, S), topo.device, V, B, data_rank, topo.world_size,
+        model,
+        _heldout_windows(held, S),
+        topo.device,
+        V,
+        B,
+        data_rank,
+        topo.world_size,
         topo.world_size,
     )
     gathered = [None] * topo.world_size
@@ -275,9 +287,7 @@ def run_ref(a) -> None:
         parts = [micro_batch(cfg.training.seed, step, 0, fakes[r], B, S, V, corpus) for r in order]
         batches = [(torch.cat([x for x, _ in parts]), torch.cat([y for _, y in parts]))]
         losses.append(train_step(model, opt, topo, batches, cfg))
-    ho, ho_tokens = _heldout_ce(
-        model, _heldout_windows(held, S), topo.device, V, B, 0, 1, dp * ep
-    )
+    ho, ho_tokens = _heldout_ce(model, _heldout_windows(held, S), topo.device, V, B, 0, 1, dp * ep)
     # Router choices per data rank: micro-batch k of each step is data rank order[k].
     per_rank = {r: [] for r in order}
     for rt in routes[: a.steps]:
@@ -380,7 +390,9 @@ def verdict(a) -> dict:
     valid = same_init and res["broken_control"]["fails_P1"]
     p = res["parity"]
     if not valid:
-        reading = "invalid: " + ("inits differ" if not same_init else "broken control did not fail P1")
+        reading = "invalid: " + (
+            "inits differ" if not same_init else "broken control did not fail P1"
+        )
     elif p["P1_pass"] and p["P2_pass"]:
         reading = "parity within the pre-registered tolerances"
     elif p["P1_pass"]:
@@ -417,9 +429,17 @@ def main() -> None:
     else:
         res = verdict(a)
         Path(a.out).write_text(json.dumps(res, indent=2) + "\n")
-        print(json.dumps({k: v for k, v in res.items() if k != "parity"} | {
-            "parity": {k: v for k, v in res["parity"].items() if k != "route_flips_per_step"}
-        }, indent=2))
+        print(
+            json.dumps(
+                {k: v for k, v in res.items() if k != "parity"}
+                | {
+                    "parity": {
+                        k: v for k, v in res["parity"].items() if k != "route_flips_per_step"
+                    }
+                },
+                indent=2,
+            )
+        )
 
 
 if __name__ == "__main__":

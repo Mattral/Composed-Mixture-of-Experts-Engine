@@ -22,7 +22,6 @@ import json
 import os
 import shutil
 import signal
-import statistics
 import subprocess
 import sys
 import threading
@@ -55,10 +54,22 @@ def _config(base: str, work: Path, corpus: Path, steps: int) -> Path:
 def _torchrun(cfg: Path, work: Path, nproc: int, restarts: int, steps: int) -> subprocess.Popen:
     env = dict(os.environ, TORCH_DISABLE_SHARE_RDZV_TCP_STORE="1", WANDB_MODE="disabled")
     cmd = [
-        sys.executable, "-m", "torch.distributed.run", "--standalone",
-        f"--nproc-per-node={nproc}", f"--max-restarts={restarts}",
-        "--log-dir", str(work / "torchrun_logs"), "--tee", "3",
-        str(ROOT / "train.py"), "--config", str(cfg), "--max-steps", str(steps), "--no-wandb",
+        sys.executable,
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        f"--nproc-per-node={nproc}",
+        f"--max-restarts={restarts}",
+        "--log-dir",
+        str(work / "torchrun_logs"),
+        "--tee",
+        "3",
+        str(ROOT / "train.py"),
+        "--config",
+        str(cfg),
+        "--max-steps",
+        str(steps),
+        "--no-wandb",
     ]
     log = (work / "torchrun.out").open("w")
     return subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -137,7 +148,9 @@ def run(a) -> dict:
                     if pid is not None:
                         shutil.copytree(ckdir, work / f"ckpt_copy/ckpts/step={a.ckpt_step:06d}")
                         os.kill(pid, signal.SIGKILL)
-                        state.update(killed=True, kill_ts=time.time(), kill_seen_step=max(seen), pid=pid)
+                        state.update(
+                            killed=True, kill_ts=time.time(), kill_seen_step=max(seen), pid=pid
+                        )
             elif "resume_ts" not in state:
                 segs = _by_rank(recs).get(a.kill_rank, [[]])
                 if len(segs) > 1 and segs[1]:
@@ -154,7 +167,11 @@ def run(a) -> dict:
     th.join(timeout=5)
     recs, bad = _records(work / "step.jsonl")
     ranks = _by_rank(recs)
-    attempts = sorted(p.name for p in (work / "torchrun_logs").rglob("attempt_*")) if (work / "torchrun_logs").exists() else []
+    attempts = (
+        sorted(p.name for p in (work / "torchrun_logs").rglob("attempt_*"))
+        if (work / "torchrun_logs").exists()
+        else []
+    )
     resumed = {}
     for f in (work / "torchrun_logs").rglob("stderr.log"):
         if "attempt_1" in f.parts:
@@ -164,7 +181,8 @@ def run(a) -> dict:
         "mode": "run",
         "kill": {k: v for k, v in state.items() if k != "pid"},
         "recovery_seconds_informational": (state["resume_ts"] - state["kill_ts"])
-        if "resume_ts" in state and "kill_ts" in state else None,
+        if "resume_ts" in state and "kill_ts" in state
+        else None,
         "torchrun_rc": rc,
         "attempt_dirs": attempts,
         "malformed_lines": bad,
@@ -185,7 +203,7 @@ def _checks(a, ranks, rc, attempts, resumed, state) -> dict:
         if len(segs) != 2:
             r3 = r4 = False
             continue
-        pre, post = dict((s, l) for s, l, _ in segs[0]), dict((s, l) for s, l, _ in segs[1])
+        pre, post = dict((s, v) for s, v, _ in segs[0]), dict((s, v) for s, v, _ in segs[1])
         if sorted(pre) != list(range(0, max(pre) + 1)) or min(post) != a.ckpt_step + 1:
             r3 = False
         if sorted(post) != list(range(a.ckpt_step + 1, a.steps)):
@@ -194,7 +212,10 @@ def _checks(a, ranks, rc, attempts, resumed, state) -> dict:
             r3 = False
         both = sorted(set(pre) & set(post))
         diffs = [abs(pre[s] - post[s]) for s in both]
-        overlap[r] = {"steps": [both[0], both[-1]] if both else [], "max_abs": max(diffs) if diffs else None}
+        overlap[r] = {
+            "steps": [both[0], both[-1]] if both else [],
+            "max_abs": max(diffs) if diffs else None,
+        }
         if not diffs or max(diffs) > R4_BOUND:
             r4 = False
     out["R3_pass"] = r3
@@ -227,8 +248,8 @@ def control(a) -> dict:
     post = _by_rank(recs)
     diffs, per = [], {}
     for r in range(a.nproc):
-        pre = dict((s, l) for s, l, _ in base["per_rank"][str(r)][0])
-        got = dict((s, l) for s, l, _ in post.get(r, [[]])[-1])
+        pre = dict((s, v) for s, v, _ in base["per_rank"][str(r)][0])
+        got = dict((s, v) for s, v, _ in post.get(r, [[]])[-1])
         d = [abs(pre[s] - got[s]) for s in sorted(set(pre) & set(got))]
         per[r] = max(d) if d else None
         diffs += d
