@@ -15,6 +15,7 @@ file layouts by hand.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import signal
 import socket
@@ -189,3 +190,31 @@ def test_single_process_save_without_world_size(tmp_path: Path) -> None:
     ckpt.save(nn.Linear(4, 4), None, 5)
     ckpt.shutdown()
     assert _latest(tmp_path) == 5
+
+
+def test_warns_when_no_step_is_complete(tmp_path: Path, caplog) -> None:
+    # Only a torn step: the restart would start from step 0, so it must say so
+    # and name the step and the missing files.
+    _save_ranks(tmp_path, 20, [0, 1, 3]).shutdown()
+    (tmp_path / "ckpts" / "step=000020" / "rank=000002.pt.tmp").write_bytes(b"partial")
+    with caplog.at_level(logging.WARNING, logger="moe_engine.elastic"):
+        assert _latest(tmp_path) is None
+    msgs = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(msgs) == 1, msgs
+    assert "newest incomplete step 20" in msgs[0], msgs[0]
+    assert "rank 2: .meta.json, .pt (.pt.tmp present)" in msgs[0], msgs[0]
+    assert "rank 0" not in msgs[0] and "rank 1" not in msgs[0], msgs[0]
+
+
+def test_no_warning_when_a_step_is_complete(tmp_path: Path, caplog) -> None:
+    _save_ranks(tmp_path, 10, range(WORLD)).shutdown()
+    _save_ranks(tmp_path, 20, [0, 1, 3]).shutdown()
+    with caplog.at_level(logging.WARNING, logger="moe_engine.elastic"):
+        assert _latest(tmp_path) == 10
+    assert not [r for r in caplog.records if r.levelno == logging.WARNING]
+
+
+def test_no_warning_on_an_empty_store(tmp_path: Path, caplog) -> None:
+    with caplog.at_level(logging.WARNING, logger="moe_engine.elastic"):
+        assert _latest(tmp_path) is None
+    assert not [r for r in caplog.records if r.levelno == logging.WARNING]

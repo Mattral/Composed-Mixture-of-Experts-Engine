@@ -268,7 +268,7 @@ class S3Adapter(ObjectStoreAdapter):
 # ==========================================================================
 # Async checkpoint writer.
 # ==========================================================================
-_CKPT_FILE = re.compile(r"step=(\d+)/rank=(\d+)\.(pt|meta\.json)$")
+_CKPT_FILE = re.compile(r"step=(\d+)/rank=(\d+)\.(pt|meta\.json)(\.tmp)?$")
 
 
 def _key_step(key: str) -> Optional[int]:
@@ -279,37 +279,65 @@ def _key_step(key: str) -> Optional[int]:
         return None
 
 
-def complete_steps(store: "ObjectStoreAdapter") -> List[int]:
-    """Steps for which every rank wrote both its ``.pt`` and ``.meta.json``.
+def step_status(store: "ObjectStoreAdapter") -> Dict[int, Optional[str]]:
+    """Every step under ``ckpts/``: None if every rank wrote both its ``.pt``
+    and ``.meta.json``, otherwise a description of the missing files.
 
     ``.tmp`` files (a write that never finished) do not count. The ranks a
     step needs are ``range(world_size)``, with ``world_size`` read from that
     step's meta files (``AsyncCheckpointer.save`` records it). A checkpoint
     written before the field existed falls back to the highest rank present
     + 1, which cannot detect a missing highest rank.
+
+    The rule assumes one store that holds every rank's files (one node, or a
+    filesystem shared by all nodes). With node-local checkpoint directories
+    on several nodes, each node sees only its own ranks and no step is
+    complete.
     """
     files: Dict[int, Dict[int, set]] = {}
     for k in store.list("ckpts/"):
         m = _CKPT_FILE.search(k)
         if m:
-            files.setdefault(int(m[1]), {}).setdefault(int(m[2]), set()).add(m[3])
-    out = []
+            kind = m[3] + (".tmp" if m[4] else "")
+            files.setdefault(int(m[1]), {}).setdefault(int(m[2]), set()).add(kind)
+    out: Dict[int, Optional[str]] = {}
     for step, ranks in files.items():
-        done = {r for r, kinds in ranks.items() if {"pt", "meta.json"} <= kinds}
-        if not done:
-            continue
+        with_meta = [r for r, kinds in ranks.items() if "meta.json" in kinds]
         sizes = []
-        try:
-            for r in done:
+        unreadable = []
+        for r in with_meta:
+            try:
                 meta = json.loads(store.get(f"ckpts/step={step:06d}/rank={r:06d}.meta.json"))
-                if "world_size" in meta:
-                    sizes.append(int(meta["world_size"]))
-        except Exception:  # unreadable meta: the step is not usable
-            continue
-        world = max(sizes) if sizes else max(done) + 1
-        if set(range(world)) <= done:
-            out.append(step)
-    return sorted(out)
+            except Exception:
+                unreadable.append(r)
+                continue
+            if "world_size" in meta:
+                sizes.append(int(meta["world_size"]))
+        done = {r for r, kinds in ranks.items() if {"pt", "meta.json"} <= kinds}
+        if sizes:
+            world = max(sizes)
+        elif done:
+            world = max(done) + 1
+        else:
+            world = max(ranks) + 1
+        missing = []
+        for r in range(world):
+            kinds = ranks.get(r, set())
+            need = sorted({"pt", "meta.json"} - kinds)
+            if need or r in unreadable:
+                partial = sorted(k for k in kinds if k.endswith(".tmp"))
+                desc = f"rank {r}: " + (", ".join(f".{n}" for n in need) or "unreadable .meta.json")
+                if partial:
+                    desc += " (" + ", ".join(f".{x}" for x in partial) + " present)"
+                missing.append(desc)
+        out[step] = "; ".join(missing) if missing else None
+    return out
+
+
+def complete_steps(store: "ObjectStoreAdapter") -> List[int]:
+    """Steps for which every rank wrote both its ``.pt`` and ``.meta.json``
+    (see ``step_status``)."""
+    return sorted(s for s, missing in step_status(store).items() if missing is None)
 
 
 @dataclass
@@ -416,7 +444,16 @@ class AsyncCheckpointer:
         its own missing or only a ``.tmp``) is skipped, so a restart falls
         back to the previous complete step on every rank.
         """
-        steps = complete_steps(self.local)
+        status = step_status(self.local)
+        steps = sorted(s for s, missing in status.items() if missing is None)
+        if not steps and status:
+            newest = max(status)
+            log.warning(
+                "checkpoint: no complete step under ckpts/; newest incomplete step %d is "
+                "missing %s. A restart starts from step 0.",
+                newest,
+                status[newest],
+            )
         return steps[-1] if steps else None
 
     def load(
@@ -509,6 +546,10 @@ class AsyncCheckpointer:
         for store in (self.local, self.remote):
             if store is None:
                 continue
+            # complete_steps lists the store and reads every rank's meta file
+            # of every step, once per prune (after each save). On a remote
+            # store that is one GET per file: with the default retention of
+            # 8 and N ranks, about 8N small reads per save.
             complete = complete_steps(store)
             if not complete:
                 continue
