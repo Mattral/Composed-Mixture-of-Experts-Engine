@@ -27,6 +27,7 @@ import json
 import logging
 import os
 import queue
+import re
 import signal
 import socket
 import threading
@@ -267,6 +268,78 @@ class S3Adapter(ObjectStoreAdapter):
 # ==========================================================================
 # Async checkpoint writer.
 # ==========================================================================
+_CKPT_FILE = re.compile(r"step=(\d+)/rank=(\d+)\.(pt|meta\.json)(\.tmp)?$")
+
+
+def _key_step(key: str) -> Optional[int]:
+    seg = [p for p in key.split("/") if p.startswith("step=")]
+    try:
+        return int(seg[0].split("=")[1]) if seg else None
+    except ValueError:
+        return None
+
+
+def step_status(store: "ObjectStoreAdapter") -> Dict[int, Optional[str]]:
+    """Every step under ``ckpts/``: None if every rank wrote both its ``.pt``
+    and ``.meta.json``, otherwise a description of the missing files.
+
+    ``.tmp`` files (a write that never finished) do not count. The ranks a
+    step needs are ``range(world_size)``, with ``world_size`` read from that
+    step's meta files (``AsyncCheckpointer.save`` records it). A checkpoint
+    written before the field existed falls back to the highest rank present
+    + 1, which cannot detect a missing highest rank.
+
+    The rule assumes one store that holds every rank's files (one node, or a
+    filesystem shared by all nodes). With node-local checkpoint directories
+    on several nodes, each node sees only its own ranks and no step is
+    complete.
+    """
+    files: Dict[int, Dict[int, set]] = {}
+    for k in store.list("ckpts/"):
+        m = _CKPT_FILE.search(k)
+        if m:
+            kind = m[3] + (".tmp" if m[4] else "")
+            files.setdefault(int(m[1]), {}).setdefault(int(m[2]), set()).add(kind)
+    out: Dict[int, Optional[str]] = {}
+    for step, ranks in files.items():
+        with_meta = [r for r, kinds in ranks.items() if "meta.json" in kinds]
+        sizes = []
+        unreadable = []
+        for r in with_meta:
+            try:
+                meta = json.loads(store.get(f"ckpts/step={step:06d}/rank={r:06d}.meta.json"))
+            except Exception:
+                unreadable.append(r)
+                continue
+            if "world_size" in meta:
+                sizes.append(int(meta["world_size"]))
+        done = {r for r, kinds in ranks.items() if {"pt", "meta.json"} <= kinds}
+        if sizes:
+            world = max(sizes)
+        elif done:
+            world = max(done) + 1
+        else:
+            world = max(ranks) + 1
+        missing = []
+        for r in range(world):
+            kinds = ranks.get(r, set())
+            need = sorted({"pt", "meta.json"} - kinds)
+            if need or r in unreadable:
+                partial = sorted(k for k in kinds if k.endswith(".tmp"))
+                desc = f"rank {r}: " + (", ".join(f".{n}" for n in need) or "unreadable .meta.json")
+                if partial:
+                    desc += " (" + ", ".join(f".{x}" for x in partial) + " present)"
+                missing.append(desc)
+        out[step] = "; ".join(missing) if missing else None
+    return out
+
+
+def complete_steps(store: "ObjectStoreAdapter") -> List[int]:
+    """Steps for which every rank wrote both its ``.pt`` and ``.meta.json``
+    (see ``step_status``)."""
+    return sorted(s for s, missing in step_status(store).items() if missing is None)
+
+
 @dataclass
 class _CheckpointJob:
     step: int
@@ -352,6 +425,10 @@ class AsyncCheckpointer:
             "ts": time.time(),
             "moe_engine_version": _moe_engine_version,
             "torch_version": _torch_ckpt.__version__,
+            # Which ranks a complete step needs (see `complete_steps`).
+            "world_size": dist.get_world_size()
+            if dist.is_available() and dist.is_initialized()
+            else 1,
         }
         if extra_meta:
             meta.update(extra_meta)
@@ -361,16 +438,23 @@ class AsyncCheckpointer:
 
     # ------------------------------------------------------------------
     def latest_step(self) -> Optional[int]:
-        keys = self.local.list("ckpts/")
-        steps = []
-        for k in keys:
-            # ckpts/step=000123/rank=000007.pt
-            try:
-                seg = [p for p in k.split("/") if p.startswith("step=")][0]
-                steps.append(int(seg.split("=")[1]))
-            except Exception:
-                continue
-        return max(steps) if steps else None
+        """Newest step that every rank wrote completely, or None.
+
+        A step a rank was killed while saving (other ranks' files present,
+        its own missing or only a ``.tmp``) is skipped, so a restart falls
+        back to the previous complete step on every rank.
+        """
+        status = step_status(self.local)
+        steps = sorted(s for s, missing in status.items() if missing is None)
+        if not steps and status:
+            newest = max(status)
+            log.warning(
+                "checkpoint: no complete step under ckpts/; newest incomplete step %d is "
+                "missing %s. A restart starts from step 0.",
+                newest,
+                status[newest],
+            )
+        return steps[-1] if steps else None
 
     def load(
         self,
@@ -399,9 +483,13 @@ class AsyncCheckpointer:
                 optimizer.load_state_dict(obj["optim"])
         meta_key = f"ckpts/step={step:06d}/rank={rank:06d}.meta.json"
         try:
-            meta = json.loads(self.local.get(meta_key).decode("utf-8"))
+            raw = self.local.get(meta_key)
         except FileNotFoundError:
-            meta = {"step": step, "rank": rank, "schema_version": 1}
+            # A step without its meta file was not completely written.
+            if self.remote is None:
+                raise
+            raw = self.remote.get(meta_key)
+        meta = json.loads(raw.decode("utf-8"))
         _check_schema_compatibility(meta)
         return meta
 
@@ -451,19 +539,28 @@ class AsyncCheckpointer:
                 self._q.task_done()
 
     def _prune(self) -> None:
-        # Remove sets of files for any step not in `_completed_steps`.
-        keep = set(self._completed_steps)
+        # Keep the `retention` newest complete steps and everything newer than
+        # the oldest of them (steps other ranks may still be writing). Only
+        # files of steps older than that are deleted, so the newest complete
+        # step is never removed while a newer step is incomplete.
         for store in (self.local, self.remote):
             if store is None:
                 continue
+            # complete_steps lists the store and reads every rank's meta file
+            # of every step, once per prune (after each save). On a remote
+            # store that is one GET per file: with the default retention of
+            # 8 and N ranks, about 8N small reads per save.
+            complete = complete_steps(store)
+            if not complete:
+                continue
+            oldest_kept = complete[-self.retention :][0]
             for k in store.list("ckpts/"):
-                try:
-                    seg = [p for p in k.split("/") if p.startswith("step=")][0]
-                    step = int(seg.split("=")[1])
-                    if step not in keep:
+                step = _key_step(k)
+                if step is not None and step < oldest_kept:
+                    try:
                         store.delete(k)
-                except Exception:
-                    continue
+                    except Exception:
+                        continue
 
 
 def _torch_dumps(obj: Any) -> bytes:

@@ -142,12 +142,32 @@ STAGES = {
     "train_smoke_t4x4": ("T4:4", 4, 8.0, 32, 600, 360),
     # The pre-registered runs. Hard cap 2700 s ($2.10).
     "train_main_t4x4": ("T4:4", 4, 8.0, 32, 2700, 1200),
+    # Torn checkpoint (prereg docs/evidence/torn_checkpoint_prereg.md): run T
+    # and its control T_ctl. Launched from gpu_runs/torn_checkpoint_modal.py, a
+    # separate app with no Volume: results come back in the returned JSON.
+    # Hard cap 840 s ($0.65).
+    "torn_t4x4": ("T4:4", 4, 8.0, 32, 840, 240),
 }
 
 
 def cost(stage: str, seconds: float) -> float:
     _, n, cores, mem, *_ = STAGES[stage]
     return (T4_PER_S * n + cores * CPU_CORE_PER_S + mem * MEM_GIB_PER_S) * seconds
+
+
+def _torn_plan() -> list:
+    """Run T (the fix) and T_ctl (the step-selection rule before the fix)."""
+    kr = "benchmarks/kill_resume.py"
+    c = ["--config", "configs/evidence_t4.yaml", "--corpus", "{corpus}"]
+    t = ["--steps", "300", "--ckpt-step", "100", "--torn-save-step", "150", "--kill-rank", "2"]
+    return [
+        ("T", ["python", kr, "run", *c, "--workdir", "{o}/T", *t, "--timeout", "600"]),
+        (
+            "T_ctl",
+            ["python", kr, "run", *c, "--workdir", "{o}/T_ctl", *t, "--legacy-latest"]
+            + ["--timeout", "300"],
+        ),
+    ]
 
 
 def _plan(steps: int, smoke: bool) -> list:
@@ -411,7 +431,8 @@ def _run(
     )
     ok_corpus = ok_corpus and ok_files
     steps = 20 if stage == "train_smoke_t4x4" else 300
-    for name, argv in _plan(steps, stage == "train_smoke_t4x4") if ok_corpus else []:
+    plan = _torn_plan() if stage == "torn_t4x4" else _plan(steps, stage == "train_smoke_t4x4")
+    for name, argv in plan if ok_corpus else []:
         argv = [a.format(o=out, corpus=corpus) for a in argv]
         s0 = time.time()
         try:
@@ -436,6 +457,8 @@ def _run(
         "verdict.json",
         "K/result.json",
         "K_ctl/result.json",
+        "T/result.json",
+        "T_ctl/result.json",
         "A.json",
         "ref_fwd.json",
         "ref_rev.json",
@@ -488,15 +511,17 @@ def _print_key_lines(name: str, out: Path) -> None:
                 f"fails_P1 {bc['fails_P1']}",
                 flush=True,
             )
-        for k in ("K", "K_ctl"):
+        for k in ("K", "K_ctl", "T", "T_ctl"):
             f = out / k / "result.json"
             if name == k and f.exists():
                 r = json.loads(f.read_text())
                 keys = (
-                    ["torchrun_rc", "R1_pass", "R2_pass", "R3_pass", "R4_pass", "malformed_lines"]
-                    if k == "K"
-                    else ["corruption", "rc", "max_abs", "fails_R4"]
+                    ["corruption", "rc", "max_abs", "fails_R4"]
+                    if k == "K_ctl"
+                    else ["torchrun_rc", "R1_pass", "R2_pass", "R3_pass", "R4_pass", "malformed_lines"]
                 )
+                if k in ("T", "T_ctl"):
+                    print(f"[{k}] kill={r.get('kill')}", flush=True)
                 print(f"[{k}] " + " ".join(f"{x}={r.get(x)}" for x in keys), flush=True)
                 if k == "K":
                     print(f"[K] R4_overlap={r.get('R4_overlap')}", flush=True)
@@ -639,11 +664,17 @@ def _stop_and_verify(app_id: str, call) -> dict:
 def main(stage: str, stop_after: int = SCHEDULE_STOP_S):
     """``--stop-after``: seconds to wait for a container before the stop-loss
     cancels the call and stops the app (default 600)."""
-    if stage not in STAGES:
-        raise SystemExit(f"unknown stage {stage!r}; choose from {sorted(STAGES)}")
+    if stage not in FUNCTIONS:
+        raise SystemExit(f"unknown stage {stage!r}; choose from {sorted(FUNCTIONS)}")
+    launch(app, FUNCTIONS[stage], stage, stop_after, VOLUME)
+
+
+def launch(the_app, fn, stage: str, stop_after: int, volume: str | None) -> None:
+    """Preflight, spawn ``fn`` on ``the_app`` with the scheduling stop-loss, and
+    write the started and result records under gpu_runs/results/."""
     commit = preflight()
     gpu, n, cores, mem, timeout, expected = STAGES[stage]
-    print(f"stage={stage} gpu={gpu} timeout={timeout}s commit={commit[:7]} volume={VOLUME}")
+    print(f"stage={stage} gpu={gpu} timeout={timeout}s commit={commit[:7]} volume={volume}")
     print(
         f"estimated cost (prices {PRICE_DATE}): expected ~${cost(stage, expected):.2f}, "
         f"ceiling ${cost(stage, timeout):.2f} at the timeout"
@@ -654,8 +685,8 @@ def main(stage: str, stop_after: int = SCHEDULE_STOP_S):
     started = {
         "stage": stage,
         "commit": commit,
-        "modal_app_id": app.app_id,
-        "volume": VOLUME,
+        "modal_app_id": the_app.app_id,
+        "volume": volume,
         "function_call_id": None,
         "started_utc": datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),
         "timeout_s": timeout,
@@ -667,14 +698,14 @@ def main(stage: str, stop_after: int = SCHEDULE_STOP_S):
     status, payload, stop_loss = "ok", None, None
     try:
         with modal.Dict.ephemeral() as signal:
-            call = FUNCTIONS[stage].spawn(commit, expected, signal)
+            call = fn.spawn(commit, expected, signal)
             started["function_call_id"] = call.object_id
             Path(f"{base}.started.json").write_text(json.dumps(started, indent=1) + "\n")
             print(f"function call id: {call.object_id}", flush=True)
             while signal.get("started") is None:
                 if time.time() - t0 > stop_after:
                     call.cancel()
-                    stop_loss = _stop_and_verify(app.app_id, call)
+                    stop_loss = _stop_and_verify(the_app.app_id, call)
                     print(f"stop-loss: {json.dumps(stop_loss)}", flush=True)
                     raise TimeoutError(
                         f"no container started within {stop_after} s; call cancelled, app stopped"

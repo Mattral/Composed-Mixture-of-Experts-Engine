@@ -1,0 +1,32 @@
+# pytest tests/test_torn_checkpoint.py on the code before the fix
+# commit 93009ce (fault_monitor.py unchanged from main), torch 2.14.1+cpu, Gloo on CPU, run 2026-12-10T02:34Z
+# command: GLOO_SOCKET_IFNAME=lo pytest tests/test_torn_checkpoint.py -p no:cacheprovider -rA --tb=line -q
+FFFFFF.                                                                  [100%]
+=================================== FAILURES ===================================
+E   AssertionError: resume would pick step 20; rank 2 never wrote step 20
+    assert 20 == 10
+----------------------------- Captured stderr call -----------------------------
+tests/test_torn_checkpoint.py:88: AssertionError: resume would pick step 20; rank 2 never wrote step 20
+E   AssertionError: assert 20 == 10
+     +  where 20 = _latest(PosixPath('<tmp>/test_rank_missing_from_newest_0'))
+tests/test_torn_checkpoint.py:128: AssertionError: assert 20 == 10
+E   AssertionError: assert 20 == 10
+     +  where 20 = _latest(PosixPath('<tmp>/test_orphan_tmp_only0'))
+tests/test_torn_checkpoint.py:136: AssertionError: assert 20 == 10
+E   AssertionError: assert 20 == 10
+     +  where 20 = _latest(PosixPath('<tmp>/test_meta_missing_for_one_rank0'))
+tests/test_torn_checkpoint.py:143: AssertionError: assert 20 == 10
+E   Failed: DID NOT RAISE FileNotFoundError
+tests/test_torn_checkpoint.py:150: Failed: DID NOT RAISE FileNotFoundError
+E   assert False
+     +  where False = all(<generator object test_prune_keeps_newest_complete_step.<locals>.<genexpr> at 0x7059f8f8adc0>)
+tests/test_torn_checkpoint.py:162: assert False
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_torn_checkpoint.py::test_single_process_save_without_world_size
+FAILED tests/test_torn_checkpoint.py::test_kill_rank_during_save_multiprocess
+FAILED tests/test_torn_checkpoint.py::test_rank_missing_from_newest_step - As...
+FAILED tests/test_torn_checkpoint.py::test_orphan_tmp_only - AssertionError: ...
+FAILED tests/test_torn_checkpoint.py::test_meta_missing_for_one_rank - Assert...
+FAILED tests/test_torn_checkpoint.py::test_load_fails_without_meta - Failed: ...
+FAILED tests/test_torn_checkpoint.py::test_prune_keeps_newest_complete_step
