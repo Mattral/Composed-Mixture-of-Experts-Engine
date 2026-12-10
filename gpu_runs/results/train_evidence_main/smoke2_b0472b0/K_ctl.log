@@ -1,0 +1,28 @@
+{
+ "mode": "control",
+ "level": 0,
+ "corruption": "optimiser state removed",
+ "rc": 0,
+ "malformed_lines": 0,
+ "max_abs_per_rank": {
+  "0": 0.019422531127929688,
+  "1": 0.014958620071411133,
+  "2": 0.02727198600769043,
+  "3": 0.015816211700439453
+ },
+ "max_abs": 0.02727198600769043,
+ "fails_R4": true,
+ "fails_R4_clearly": true
+}
+W1209 05:27:52.124000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.125000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.126000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.149000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.149000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.149000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.165000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.165000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.166000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.180000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.180000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1209 05:27:52.180000 831 site-packages/torch/distributed/device_mesh.py:432] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled

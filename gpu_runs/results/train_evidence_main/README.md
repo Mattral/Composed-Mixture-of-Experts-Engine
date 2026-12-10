@@ -9,3 +9,9 @@
 - `smoke1_5bdfada_recovered_fc-01M9CHHHBWH9XSEP892PGDB8XR.json`: the first
   smoke stage's return value, recovered on 2026-12-09 from the Modal function
   call after the launcher could not unpickle it (see `gpu_runs/ledger.md`).
+- `smoke2_b0472b0/`: the second smoke stage at commit b0472b0 (4× T4, NCCL; smoke,
+  not evidence), as written to the task Volume and downloaded on 2026-12-10
+  before the Volume was deleted: per-rank NCCL, all-reduce and save/load checks
+  (`checks.json`), the 20-step parity runs and verdict, and the short kill/resume
+  run and its control, with logs. Its launch record and returned result are not
+  committed; the cost is in `gpu_runs/ledger.md`.

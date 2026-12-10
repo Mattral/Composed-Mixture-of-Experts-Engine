@@ -1,0 +1,10 @@
+rank 0: backend=nccl device=cuda:0 (Tesla T4) allreduce=10.0 (expected 10.0), vec max err 0.0; roundtrip model 31 tensors, 0 differ, max 0.0; optim 93 tensors, 0 differ, max 0.0; control before load 5.618189573287964
+rank 1: backend=nccl device=cuda:1 (Tesla T4) allreduce=10.0 (expected 10.0), vec max err 0.0; roundtrip model 31 tensors, 0 differ, max 0.0; optim 93 tensors, 0 differ, max 0.0; control before load 5.618189573287964
+rank 2: backend=nccl device=cuda:2 (Tesla T4) allreduce=10.0 (expected 10.0), vec max err 0.0; roundtrip model 31 tensors, 0 differ, max 0.0; optim 93 tensors, 0 differ, max 0.0; control before load 5.891016006469727
+rank 3: backend=nccl device=cuda:3 (Tesla T4) allreduce=10.0 (expected 10.0), vec max err 0.0; roundtrip model 31 tensors, 0 differ, max 0.0; optim 93 tensors, 0 differ, max 0.0; control before load 5.891016006469727
+[rank2]:[W1209 05:25:39.201315514 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank1]:[W1209 05:25:39.202076805 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank3]:[W1209 05:25:39.202104649 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank0]:[W1209 05:25:39.202164890 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+/usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)

@@ -1,0 +1,56 @@
+{
+ "mode": "run",
+ "kill": {
+  "killed": true,
+  "kill_ts": 1796794023.5201757,
+  "kill_seen_step": 60,
+  "resume_ts": 1796794063.5114985
+ },
+ "recovery_seconds_informational": 39.9913227558136,
+ "torchrun_rc": 0,
+ "attempt_dirs": [
+  "attempt_0",
+  "attempt_1"
+ ],
+ "malformed_lines": 0,
+ "R1_pass": true,
+ "R2_resumed": {
+  "0": true,
+  "1": true,
+  "2": true,
+  "3": true
+ },
+ "R2_pass": true,
+ "R3_pass": true,
+ "R4_overlap": {
+  "0": {
+   "steps": [
+    51,
+    60
+   ],
+   "max_abs": 0.0
+  },
+  "1": {
+   "steps": [
+    51,
+    60
+   ],
+   "max_abs": 0.0
+  },
+  "2": {
+   "steps": [
+    51,
+    60
+   ],
+   "max_abs": 0.0
+  },
+  "3": {
+   "steps": [
+    51,
+    60
+   ],
+   "max_abs": 0.0
+  }
+ },
+ "R4_pass": true
+}
