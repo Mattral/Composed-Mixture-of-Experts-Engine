@@ -1,6 +1,6 @@
 {
   "_comment": "Single source for the test counts and the evidence matrix. Edit this file, then run: python docs/figures/make_figures.py. CI fails if the generated files are out of date.",
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-10",
   "counts": {
     "commit": "b2f8f78",
     "ci_run": "47053707361",
@@ -36,6 +36,7 @@
     {"hardware": "T4 ×4", "ran": "**Correctness:** 4-rank NCCL correctness suite; FSDP2 dp=4, empty-batch EP and PP gradient tests", "files": [["t4x4_nccl-2e66221", [0, 1]], ["t4x4_bundle-fcd9582", [0, 1]]]},
     {"hardware": "T4 ×2", "ran": "**Correctness:** 2-rank NCCL correctness suite", "files": [["t4x2_nccl-12e17cd", [0]]]},
     {"hardware": "T4 ×4", "ran": "**Recovery:** Chaos A over NCCL: kill one of four workers", "kind": "chaos", "files": [["t4x4_chaos2-c9c551c", [0, 1]]]},
+    {"hardware": "T4 ×4", "kind": "torn", "files": [["torn_t4x4-c02a8f7", []]]},
     {"hardware": "T4 ×4", "kind": "train", "files": [["train_evidence_main/run_93009ce", []]]},
     {"hardware": "L4 ×2", "ran": "**Communication:** Profiler trace of one EP layer step, comm stream on and off", "kind": "trace", "files": [["trace_l4x2-961d5e3", []]]},
     {"hardware": "H100 ×1", "ran": "**Single GPU:** Router kernel tests; router benchmark", "files": [["h100_kernels-da503e4", [0]], ["h100_router-9eb9d14", []]]},

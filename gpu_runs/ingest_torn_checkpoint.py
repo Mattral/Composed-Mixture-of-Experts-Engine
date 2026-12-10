@@ -31,6 +31,10 @@ OUT = REPO / "docs" / "evidence" / "torn_checkpoint_results.md"
 STATUS = REPO / "docs" / "status.md"
 PREREG = REPO / "docs" / "evidence" / "torn_checkpoint_prereg.md"
 BEGIN, END = "<!-- torn-checkpoint:begin -->", "<!-- torn-checkpoint:end -->"
+# Used verbatim on the results page and in the status section.
+CONTROL_LIMIT = """The returned file holds the driver's checks, not the workers' logs, so it
+does not show which step the control's ranks chose or the error that stopped
+them; it shows the exit code and that no step was logged after the restart."""
 
 
 def _arg(flag: str) -> int:
@@ -211,9 +215,7 @@ It must fail T2.
 
 {ctable}
 
-The returned file holds the driver's checks, not the workers' logs, so it
-does not show which step the control's ranks chose or the error that stopped
-them; it shows the exit code and that no step was logged after the restart.
+{CONTROL_LIMIT}
 In the CPU rehearsal the control's ranks resumed at the torn step and the killed
 rank failed to load it
 ([`torn_checkpoint_cpu_rehearsal/`](../../gpu_runs/results/torn_checkpoint_cpu_rehearsal/)).
@@ -230,14 +232,22 @@ directories on several nodes are not covered.
 
 Cost: {cost}. All runs are in [`gpu_runs/ledger.md`](../../gpu_runs/ledger.md).
 """
+    ctl_line = (
+        "The control (the step choice before the fix, same fault) failed T2, as the "
+        f"pre-registration requires: {c['resumed']} of {nproc} ranks resumed at step {resume}, "
+        f"torchrun exit code {c['rc']}."
+        if not c["T2"]
+        else "The control did not fail T2, so the run is invalid."
+    )
     status = f"""{BEGIN}
 ### Kill during a checkpoint write ({nproc}× {", ".join(gpus)}, {commit})
 
 One pre-registered run on {nproc}× {", ".join(gpus)} over NCCL: rank {kill_rank} killed while
 writing a checkpoint, the other ranks' files of that step already written.
 Reading: {reading} (re-run steps max |Δloss| {_e(t["max_abs"])}, bound {_e(bound)}).
-The control with the old step choice failed T2 as required: {"yes" if not c["T2"] else "no"}. Assumes
-one store holding every rank's files. Details:
+{ctl_line}
+{CONTROL_LIMIT}
+Assumes one store holding every rank's files. Details:
 [`evidence/torn_checkpoint_results.md`](evidence/torn_checkpoint_results.md).
 {END}"""
     return body, status
