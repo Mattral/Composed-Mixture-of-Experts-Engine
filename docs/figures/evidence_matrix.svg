@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 556" width="890" height="556" role="img" aria-labelledby="t d">
 <title id="t">moe-engine evidence matrix</title>
-<desc id="d">What backs each component, as of 2026-12-09. Table version: docs/status.md.</desc>
+<desc id="d">What backs each component, as of 2026-12-10. Table version: docs/status.md.</desc>
 <style>
 .bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.m-ci{fill:#0ca30c}.m-manual{fill:#2a78d6}.m-none{fill:none;stroke:#8f8e87;stroke-width:1.5}
 @media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.m-manual{fill:#3987e5}.m-none{stroke:#8f8e87}}
@@ -8,7 +8,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>
 <rect class="bg" width="890" height="556" rx="6"/>
 <text class="t1" x="16" y="26" font-size="16" font-weight="600">What backs each component</text>
-<text class="t2" x="16" y="45" font-size="12">As of 2026-12-09. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
+<text class="t2" x="16" y="45" font-size="12">As of 2026-12-10. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
 <text class="t2" x="176" y="82" font-size="12" font-weight="600">Push CI (CPU, Gloo)</text>
 <text class="t2" x="324" y="82" font-size="12" font-weight="600">Manual run (CPU)</text>
 <text class="t2" x="460" y="82" font-size="12" font-weight="600">Single GPU</text>

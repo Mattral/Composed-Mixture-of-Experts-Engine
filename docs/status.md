@@ -14,7 +14,7 @@ are out of date.
 
 Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-09, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 8 run once.
+As of 2026-12-10, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 8 run once.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -65,7 +65,7 @@ recorded run.
 | PP across processes | ✅ CPU/Gloo; ✅ NCCL | Push CI: 5 `test_pp_multiprocess_*` tests. NCCL: the 3 gradient tests on 4× T4 and on 4× H100 (`fcd9582`) | 2 and 3 stages, and dp=2 × pp=2; outputs and every stage gradient vs a dense reference. Not combined with EP/TP or `train.py` |
 | MFU accounting | ✅ | Push CI: `test_mfu.py`, `test_mfu_v02.py` | MoE-sparse formula |
 | `MoEConfig` | ✅ | Push CI: `test_config.py` | Field-level validation errors |
-| Checkpointing | ✅ CPU | Push CI: `test_elastic*.py`; `test_torn_checkpoint.py` kills one of 4 Gloo ranks during its save. Manual: `test_smoke_e2e.py` | Local and `file://` tiers in CI; S3 tier only under moto, manual. A resume uses the newest step every rank wrote completely ([before and after the fix](evidence/torn_checkpoint/)). The rule assumes one store that holds every rank's files (one node, or a filesystem shared by all nodes); node-local checkpoint directories on several nodes are not covered |
+| Checkpointing | ✅ CPU; ✅ 4× T4, NCCL: one run, rank 2 killed during its step-150 save | Push CI: `test_elastic*.py`; `test_torn_checkpoint.py` kills one of 4 Gloo ranks during its save. Manual: `test_smoke_e2e.py`. 4× T4 at `c02a8f7`: every rank resumed at step 101, after the newest complete step; re-run losses max \|Δ\| 0.0e+00; the control with the step choice before the fix failed as required ([results](evidence/torn_checkpoint_results.md)) | Local and `file://` tiers in CI; S3 tier only under moto, manual. A resume uses the newest step every rank wrote completely ([before and after the fix](evidence/torn_checkpoint/)). GPU scope: one run, 4× T4, rank 2 only, one kill point. The rule assumes one store that holds every rank's files (one node, or a filesystem shared by all nodes); node-local checkpoint directories on several nodes are not covered |
 | Elastic recovery | ✅ unit level | Push CI: `test_elastic*.py` | Evict, reshard, reload. SIGKILL path is Chaos A |
 | Telemetry | ✅ | Push CI: `test_telemetry.py` | JSONL; TensorBoard, Prometheus, WandB sinks (WandB mocked) |
 | `train.py` loop | ✅ Smoke run: CPU, 1 rank; 1× T4. ✅ 4× T4, NCCL, dp=2 × ep=2: one 300-step run, tiny model | Manual: `test_smoke_e2e.py`, `moe train --smoke`; 1× T4 smoke run at `ab6616d` and `fe2331c` (`train.py --smoke`, rc 0). 4× T4 at `93009ce`: parity and convergence ran in the evidence harness (`benchmarks/train_evidence.py`), which reuses `train.py`'s `_get_lr`, `load_corpus`, `micro_batch`, `train_step`; kill and resume ran `train.py` itself under torchrun (`benchmarks/kill_resume.py`), every rank logging "Resumed at step 151" ([results](evidence/train_evidence_results.md)) | Tiny model: hidden 128, 2 layers, 8 experts, float32; one run. No CI job runs it |
@@ -197,9 +197,23 @@ tiny model, 233,381-byte corpus.
 Parity with a single-device reference: parity within the pre-registered tolerances (max |Δ| 6.0e-07
 over 300 steps). Convergence: learned the corpus beyond a unigram model (held-out 2.798 nats against
 3.554). Kill one rank and resume: resume after a killed rank works, for this run. Details, controls and
-scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md). Not shown: a kill
-during a checkpoint write, bf16, larger scale, timing.
+scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md). Not shown by this
+run: a kill during a checkpoint write (a separate run below), bf16, larger scale, timing.
 <!-- train-evidence:end -->
+
+<!-- torn-checkpoint:begin -->
+### Kill during a checkpoint write (4× Tesla T4, c02a8f7)
+
+One pre-registered run on 4× Tesla T4 over NCCL: rank 2 killed while
+writing a checkpoint, the other ranks' files of that step already written.
+Reading: after one rank was killed while writing a checkpoint, every rank resumed from the newest complete step on 4× Tesla T4 over NCCL, with matching losses, in this run (re-run steps max |Δloss| 0.0e+00, bound 1.0e-04).
+The control (the step choice before the fix, same fault) failed T2, as the pre-registration requires: 0 of 4 ranks resumed at step 101, torchrun exit code 1.
+The returned file holds the driver's checks, not the workers' logs, so it
+does not show which step the control's ranks chose or the error that stopped
+them; it shows the exit code and that no step was logged after the restart.
+Assumes one store holding every rank's files. Details:
+[`evidence/torn_checkpoint_results.md`](evidence/torn_checkpoint_results.md).
+<!-- torn-checkpoint:end -->
 
 **Not yet verified**, each with the kind of gap it is:
 

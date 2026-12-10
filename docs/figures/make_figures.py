@@ -494,7 +494,11 @@ def render_status(ev: dict, current: str) -> str:
     rows = [ln for ln in out.split("\n") if ln.startswith(TRAIN_ROW)]
     if len(rows) != 1:
         raise SystemExit(f"{STATUS_MD}: expected one row starting {TRAIN_ROW!r}")
-    return out.replace(rows[0], render_train_row(ev))
+    out = out.replace(rows[0], render_train_row(ev))
+    rows = [ln for ln in out.split("\n") if ln.startswith(CKPT_ROW)]
+    if len(rows) != 1:
+        raise SystemExit(f"{STATUS_MD}: expected one row starting {CKPT_ROW!r}")
+    return out.replace(rows[0], render_ckpt_row(ev))
 
 
 # ---------------------------------------------------------------------------
@@ -1022,6 +1026,85 @@ def render_train_row(ev: dict) -> str:
     )
 
 
+def _torn_facts(name: str) -> dict:
+    """The torn-checkpoint run (gpu_runs/results/<name>.json): run T and its
+    control T_ctl, from the launch record with the returned result."""
+    d = json.loads((GPU_RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+    res = d["result"]
+    t, c = res["files"]["T/result.json"], res["files"]["T_ctl/result.json"]
+    gpus = [g.split(",")[0] for g in res["env"]["nvidia_smi"]]
+    tmp = [f for f in t["kill"]["torn_files"] if f.endswith(".pt.tmp")]
+    if len(tmp) != 1:
+        raise SystemExit(f"{name}: expected one partial .tmp at the kill, got {tmp}")
+    kill_rank = int(re.search(r"rank=(\d+)", tmp[0]).group(1))
+    others = sorted(
+        f"rank={r:06d}{s}" for r in range(len(gpus)) if r != kill_rank for s in (".pt", ".meta.json")
+    )
+
+    def valid(r: dict) -> bool:
+        k = r["kill"]
+        return (
+            bool(k.get("killed"))
+            and len(set(r["attempt_dirs"])) == 2
+            and sorted(k["torn_files"]) == sorted(others + tmp)
+        )
+
+    resumed = {segs[1][0][0] for segs in t["per_rank"].values() if len(segs) > 1}
+    rules = [valid(t)] + [t[f"R{i}_pass"] for i in range(1, 5)]
+    ov = [v["max_abs"] for v in t["R4_overlap"].values()]
+    return {
+        "gpus": gpus,
+        "commit": d["commit"][:7],
+        "kill_rank": kill_rank,
+        "torn_step": t["torn_save_step"],
+        "resumed_at": resumed.pop() if len(resumed) == 1 else None,
+        "rules": rules,
+        "control_failed_T2": valid(c) and not c["R2_pass"],
+        "max_abs": max(ov) if ov and None not in ov else None,
+    }
+
+
+def _torn_result(name: str) -> str:
+    f = _torn_facts(name)
+    return (
+        f"{sum(f['rules'])}/{len(f['rules'])} rules passed; control "
+        + ("failed as required" if f["control_failed_T2"] else "did not fail (invalid)")
+    )
+
+
+def _torn_ran(name: str) -> str:
+    f = _torn_facts(name)
+    return (
+        f"**Recovery:** rank {f['kill_rank']} killed during its checkpoint write, one run, "
+        "one kill point"
+    )
+
+
+CKPT_ROW = "| Checkpointing |"
+
+
+def render_ckpt_row(ev: dict) -> str:
+    """The Checkpointing row of the status.md component table."""
+    name = next(r for r in ev["runs"] if r.get("kind") == "torn")["files"][0][0]
+    f = _torn_facts(name)
+    n = len(f["gpus"])
+    return (
+        f"{CKPT_ROW} ✅ CPU; ✅ {n}× T4, NCCL: one run, rank {f['kill_rank']} killed during its "
+        f"step-{f['torn_step']} save | Push CI: `test_elastic*.py`; `test_torn_checkpoint.py` kills "
+        "one of 4 Gloo ranks during its save. Manual: `test_smoke_e2e.py`. "
+        f"{n}× T4 at `{f['commit']}`: every rank resumed at step {f['resumed_at']}, after the "
+        f"newest complete step; re-run losses max \\|Δ\\| {f['max_abs']:.1e}; the control with the "
+        "step choice before the fix "
+        + ("failed as required" if f["control_failed_T2"] else "did not fail (invalid run)")
+        + " ([results](evidence/torn_checkpoint_results.md)) | Local and `file://` tiers in CI; "
+        "S3 tier only under moto, manual. A resume uses the newest step every rank wrote "
+        "completely ([before and after the fix](evidence/torn_checkpoint/)). GPU scope: one run, "
+        f"{n}× T4, rank {f['kill_rank']} only, one kill point. The rule assumes one store that "
+        "holds every rank's files (one node, or a filesystem shared by all nodes); node-local "
+        "checkpoint directories on several nodes are not covered |"
+    )
+
+
 def _train_run(name: str) -> tuple:
     """(gpus, short commit, result) of a training-evidence run directory."""
     run = GPU_RESULTS / name
@@ -1041,6 +1124,8 @@ def _train_run(name: str) -> tuple:
 def _run_result(kind: str, files: list) -> str:
     if kind == "train":
         return "; ".join(_train_run(name)[2] for name, _ in files)
+    if kind == "torn":
+        return "; ".join(_torn_result(name) for name, _ in files)
     if kind == "per_file":
         each = [_run_result("pytest", [f]) for f in files if f[1]]
         if len(set(each)) == 1:
@@ -1091,6 +1176,9 @@ def _where_rows(ev: dict) -> list:
         for name, _ in run["files"]:
             if run.get("kind") == "train":
                 gpus, commit, _ = _train_run(name)
+            elif run.get("kind") == "torn":
+                f = _torn_facts(name)
+                gpus, commit = f["gpus"], f["commit"]
             else:
                 d = json.loads((GPU_RESULTS / f"{name}.json").read_text(encoding="utf-8"))
                 gpus, commit = d["result"]["env"]["gpus"], d["commit"]
@@ -1099,7 +1187,11 @@ def _where_rows(ev: dict) -> list:
                     f"evidence.json runs: {run['hardware']} does not match {name}: {gpus}"
                 )
             commits.append(commit)
-        ran = _train_ran(run["files"][0][0]) if run.get("kind") == "train" else run["ran"]
+        kind = run.get("kind")
+        first = run["files"][0][0]
+        ran = (
+            _train_ran(first) if kind == "train" else _torn_ran(first) if kind == "torn" else run["ran"]
+        )
         out.append((run["hardware"], ran, _run_result(run.get("kind", "pytest"), run["files"]), commits))
     return out
 

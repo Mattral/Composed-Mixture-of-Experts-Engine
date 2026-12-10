@@ -1,0 +1,11 @@
+{
+ "stage": "torn_t4x4",
+ "commit": "c02a8f7a2f939c9b605e2ebc2a0a56ccff46e17c",
+ "modal_app_id": "ap-P7TBvRXUO8wFVRZyAKenMW",
+ "volume": null,
+ "function_call_id": "fc-01M9F1B2SRSWNJDCNJ4NPQR352",
+ "started_utc": "2026-12-10T03:53:19+00:00",
+ "timeout_s": 840,
+ "ceiling_usd": 0.65,
+ "stop_after_s": 1800
+}

@@ -203,8 +203,8 @@ tiny model, {man["train_bytes"]:,}-byte corpus.
 Parity with a single-device reference: {v["reading"]} (max |Δ| {_e(p["P2_max_abs"])}
 over {n} steps). Convergence: {conv} (held-out {c["C2_heldout_ce"]:.3f} nats against
 {c["C2_bound"]:.3f}). Kill one rank and resume: {resume_reading}. Details, controls and
-scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md). Not shown: a kill
-during a checkpoint write, bf16, larger scale, timing.
+scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md). Not shown by this
+run: a kill during a checkpoint write (a separate run below), bf16, larger scale, timing.
 {END}"""
     return body, status
 
