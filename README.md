@@ -45,6 +45,7 @@ clusters. Every number in this section comes from a committed result file
 | T4 ×4 | **Correctness:** 4-rank NCCL correctness suite; FSDP2 dp=4, empty-batch EP and PP gradient tests | 151 passed | `2e66221`, `fcd9582` |
 | T4 ×2 | **Correctness:** 2-rank NCCL correctness suite | 161 passed | `12e17cd` |
 | T4 ×4 | **Recovery:** Chaos A over NCCL: kill one of four workers | fresh store 20/20 within 60 s; torchrun default 10/10 within 130 s | `c9c551c` |
+| T4 ×4 | **Training:** one 300-step run, tiny model. Parity, convergence: evidence harness. Kill and resume: `train.py` | 8/8 rules passed; 2/2 controls failed as required | `93009ce` |
 | L4 ×2 | **Communication:** Profiler trace of one EP layer step, comm stream on and off | controls valid; layer comm/compute overlap 0 µs | `961d5e3` |
 | H100 ×1 | **Single GPU:** Router kernel tests; router benchmark | 63 passed | `da503e4`, `9eb9d14` |
 | A100 ×1 | **Single GPU:** Router kernel tests; router benchmark, two runs (single GPU only) | 63 passed in each of 2 runs | `c42acd7`, `2e66221` |
@@ -86,7 +87,7 @@ Configuration in code and environment overrides: [`docs/quickstart.md`](docs/qui
 
 Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
+As of 2026-12-09, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 8 run once.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -97,7 +98,9 @@ Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, 
   processes on CPU/Gloo, each compared with a dense reference for outputs
   and every gradient; router numerics vs an fp64 reference; config, telemetry,
   checkpointing and capacity-dropping tests.
-- **Manual runs**: GPU runs are listed under "Where it has run" above; on CPU,
+- **Manual runs**: GPU runs, including a training run on 4× T4 (parity and
+  convergence in the evidence harness, kill and resume in `train.py`), are
+  listed under "Where it has run" above; on CPU,
   the single-rank `train.py` loop and chaos scenarios A and B. The GPU runs found
   two EP bugs that CPU CI had missed; both are fixed.
 - **Not run**: multi-node.
@@ -170,7 +173,8 @@ tokens, independent of the parallel layout (ADR-011). Detail:
   compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap
   (`6428f1a`). Chunked comm/compute pipelining is not implemented.
 - Chaos A (node kill) has not been run with `train.py`; the results below are
-  per backend, each with its time limit. Detail:
+  per backend, each with its time limit. `train.py` itself has one
+  kill-and-resume run on 4× T4 ([results](docs/evidence/train_evidence_results.md)). Detail:
   [`docs/status.md`](docs/status.md#chaos-scenario-a).
 
   ![Chaos scenario A](docs/figures/chaos_a.svg)

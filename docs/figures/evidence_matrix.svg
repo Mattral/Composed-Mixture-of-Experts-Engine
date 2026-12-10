@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 556" width="890" height="556" role="img" aria-labelledby="t d">
 <title id="t">moe-engine evidence matrix</title>
-<desc id="d">What backs each component, as of 2026-12-04. Table version: docs/status.md.</desc>
+<desc id="d">What backs each component, as of 2026-12-09. Table version: docs/status.md.</desc>
 <style>
 .bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.m-ci{fill:#0ca30c}.m-manual{fill:#2a78d6}.m-none{fill:none;stroke:#8f8e87;stroke-width:1.5}
 @media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.m-manual{fill:#3987e5}.m-none{stroke:#8f8e87}}
@@ -8,7 +8,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 </style>
 <rect class="bg" width="890" height="556" rx="6"/>
 <text class="t1" x="16" y="26" font-size="16" font-weight="600">What backs each component</text>
-<text class="t2" x="16" y="45" font-size="12">As of 2026-12-04. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
+<text class="t2" x="16" y="45" font-size="12">As of 2026-12-09. Push CI runs on every push to main. Source: docs/evidence/evidence.json</text>
 <text class="t2" x="176" y="82" font-size="12" font-weight="600">Push CI (CPU, Gloo)</text>
 <text class="t2" x="324" y="82" font-size="12" font-weight="600">Manual run (CPU)</text>
 <text class="t2" x="460" y="82" font-size="12" font-weight="600">Single GPU</text>
@@ -74,8 +74,9 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <path class="m-manual" d="M466 403L473 410L466 417L459 410Z"/>
 <text class="t1" x="478" y="414" font-size="12">1× T4, smoke run</text>
 <text class="t2" x="478" y="426" font-size="10">@ ab6616d, fe2331c</text>
-<circle class="m-none" cx="636" cy="410" r="5.25"/>
-<text class="t2" x="648" y="414" font-size="12">not run</text>
+<path class="m-manual" d="M636 403L643 410L636 417L629 410Z"/>
+<text class="t1" x="648" y="414" font-size="12">dp2×ep2 · T4 ×4, kill/resume</text>
+<text class="t2" x="648" y="426" font-size="10">@ 93009ce</text>
 <line class="grid" x1="16" x2="874" y1="438" y2="438"/>
 <text class="t1" x="16" y="456" font-size="13">Chaos B (stall)</text>
 <circle class="m-none" cx="182" cy="452" r="5.25"/>
