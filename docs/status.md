@@ -14,7 +14,7 @@ are out of date.
 
 Each row is a component; each column is a kind of evidence. A filled green circle means a push CI job re-checks it on every push to `main`; a filled blue diamond means it was run once, outside CI (recorded in `docs/status.md`), at the commit on the line below the label when one is given; a hollow grey ring means it has not been run; a blank cell means the column does not apply. The label is the configuration that ran: `dp=2, 4` is two and four data-parallel ranks; `T4 ×2–4, H100 ×4` is two to four T4 GPUs and four H100 GPUs in one node.
 
-As of 2026-12-04, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 7 run once, 1 not run.
+As of 2026-12-09, by column: Push CI (CPU, Gloo): 6 re-checked on every push, 3 not run; Manual run (CPU): 3 run once; Single GPU: 2 run once, 1 not run; Multi-GPU (NCCL): 8 run once.
 
 Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, like the figure.
 
@@ -68,11 +68,11 @@ recorded run.
 | Checkpointing | ✅ CPU | Push CI: `test_elastic*.py`. Manual: `test_smoke_e2e.py` | Local and `file://` tiers in CI; S3 tier only under moto, manual |
 | Elastic recovery | ✅ unit level | Push CI: `test_elastic*.py` | Evict, reshard, reload. SIGKILL path is Chaos A |
 | Telemetry | ✅ | Push CI: `test_telemetry.py` | JSONL; TensorBoard, Prometheus, WandB sinks (WandB mocked) |
-| `train.py` loop | ✅ Smoke run: CPU, 1 rank; 1× T4 | Manual: `test_smoke_e2e.py`, `moe train --smoke`; 1× T4 smoke run at `ab6616d` and `fe2331c` (`train.py --smoke`, rc 0) | Smoke runs only (a few logged steps), not training. No CI job runs it |
+| `train.py` loop | ✅ Smoke run: CPU, 1 rank; 1× T4. ✅ Training run: 4× T4, NCCL, dp=2 × ep=2 | Manual: `test_smoke_e2e.py`, `moe train --smoke`; 1× T4 smoke run at `ab6616d` and `fe2331c` (`train.py --smoke`, rc 0). 4× T4: one pre-registered training run at `93009ce` with parity against a single-device reference, convergence, and a kill-and-resume run ([results](evidence/train_evidence_results.md)) | One training run of a tiny model in float32; see [Multi-GPU training evidence](#gpu-runs-modal) for scope. No CI job runs it |
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0 (log lines: [`evidence/chaos_b_ci_log_46799754494.txt`](evidence/chaos_b_ci_log_46799754494.txt)); the pytest summary of that run shows 10 passed |
-| Chaos A (node kill) | ✅ Manual, CPU/Gloo; ✅ NCCL, recovery-time difference | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL on 4× T4: see [GPU runs](#gpu-runs-modal) | Not in CI; not run with `train.py`. NCCL, all on 4× T4: at `c9c551c` (backend recorded, `nccl` on `cuda` for all 8 workers of every run), fresh store: 20/20 recovered within 60 s (27.6 / 29.2 / 31.0 s min / median / max); shared store: 10/10 recovered within 130 s (27.8 / 88.8 / 90.7 s). Earlier: fresh store 20/20 within 240 s at `fcd9582` (backend inferred, not recorded); at `f0eb056`, 240 s limit, 17 passed, 1 failed, 1 passed, run 20 not completed, failure detail lost; shared store 5/5 within 120 s at `f0eb056`. On NCCL the fresh store shortens recovery; the shared store had no failures in 15 runs. That the default fails is a CPU/Gloo result only |
+| Chaos A (node kill) | ✅ Manual, CPU/Gloo; ✅ NCCL, recovery-time difference | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL on 4× T4: see [GPU runs](#gpu-runs-modal) | Not in CI; the chaos harness does not run `train.py` (a separate kill-and-resume run of `train.py` is in [Multi-GPU training evidence](#gpu-runs-modal)). NCCL, all on 4× T4: at `c9c551c` (backend recorded, `nccl` on `cuda` for all 8 workers of every run), fresh store: 20/20 recovered within 60 s (27.6 / 29.2 / 31.0 s min / median / max); shared store: 10/10 recovered within 130 s (27.8 / 88.8 / 90.7 s). Earlier: fresh store 20/20 within 240 s at `fcd9582` (backend inferred, not recorded); at `f0eb056`, 240 s limit, 17 passed, 1 failed, 1 passed, run 20 not completed, failure detail lost; shared store 5/5 within 120 s at `f0eb056`. On NCCL the fresh store shortens recovery; the shared store had no failures in 15 runs. That the default fails is a CPU/Gloo result only |
 | Multi-GPU (NCCL) | ✅ 2 and 4 GPUs, one node | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4 |
 | Multi-node | ❌ | None | |
 
@@ -137,7 +137,10 @@ The failure is not specific to WSL2.
   TCP store server created in the first round). The chaos harness, `scripts/launch.sh`, the docker-compose file and
   the Kubernetes config map now set it.
 - `train.py` initialises its process group the same way, so the shipped
-  launchers carry the setting, but no chaos scenario restarts `train.py`.
+  launchers carry the setting. No chaos scenario restarts `train.py`; the
+  kill-and-resume run of the training evidence does, once, under torchrun with
+  this setting on 4× T4 (NCCL), as recorded in
+  [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md).
 - `RESULTS.md` records ~17/20 from a June 2026 run on an i9 workstation.
   Its torch version and exact count were not recorded, so it is kept as a
   historical figure and not charted.

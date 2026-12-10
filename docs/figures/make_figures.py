@@ -941,7 +941,25 @@ WHERE_BEGIN = "<!-- BEGIN GENERATED: where-run (docs/figures/make_figures.py) --
 WHERE_END = "<!-- END GENERATED: where-run -->"
 
 
+def _train_run(name: str) -> tuple:
+    """(gpus, short commit, result) of a training-evidence run directory."""
+    run = GPU_RESULTS / name
+    st = json.loads((run / "stage_result.json").read_text(encoding="utf-8"))
+    v = json.loads((run / "verdict.json").read_text(encoding="utf-8"))
+    k = json.loads((run / "K" / "result.json").read_text(encoding="utf-8"))
+    kc = json.loads((run / "K_ctl" / "result.json").read_text(encoding="utf-8"))
+    rules = [v["parity"]["P1_pass"], v["parity"]["P2_pass"], v["convergence"]["C1_pass"],
+             v["convergence"]["C2_pass"]] + [k[f"R{i}_pass"] for i in range(1, 5)]
+    controls = [v["broken_control"]["fails_P1"], kc["fails_R4"]]
+    result = (f"{sum(rules)}/{len(rules)} pre-registered rules passed (parity, convergence, "
+              f"kill and resume); {sum(controls)}/{len(controls)} controls failed as required")
+    gpus = [g.split(",")[0] for g in st["env"]["nvidia_smi"]]
+    return gpus, st["commit"][:7], result
+
+
 def _run_result(kind: str, files: list) -> str:
+    if kind == "train":
+        return "; ".join(_train_run(name)[2] for name, _ in files)
     if kind == "per_file":
         each = [_run_result("pytest", [f]) for f in files if f[1]]
         if len(set(each)) == 1:
@@ -990,13 +1008,16 @@ def _where_rows(ev: dict) -> list:
         model, count = run["hardware"].split(" ×")
         commits = []
         for name, _ in run["files"]:
-            d = json.loads((GPU_RESULTS / f"{name}.json").read_text(encoding="utf-8"))
-            gpus = d["result"]["env"]["gpus"]
+            if run.get("kind") == "train":
+                gpus, commit, _ = _train_run(name)
+            else:
+                d = json.loads((GPU_RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+                gpus, commit = d["result"]["env"]["gpus"], d["commit"]
             if len(gpus) != int(count) or not all(model in g for g in gpus):
                 raise SystemExit(
                     f"evidence.json runs: {run['hardware']} does not match {name}: {gpus}"
                 )
-            commits.append(d["commit"])
+            commits.append(commit)
         out.append(
             (run["hardware"], run["ran"], _run_result(run.get("kind", "pytest"), run["files"]), commits)
         )
