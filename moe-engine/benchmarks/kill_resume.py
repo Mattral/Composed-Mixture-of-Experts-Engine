@@ -8,6 +8,14 @@ Pre-registration: docs/evidence/train_evidence_prereg.md.
              ``--kill-step``, that rank's worker is SIGKILLed once. Writes a
              JSON with per-rank losses before and after the restart, the
              torchrun return code, the restart count and the R1-R4 checks.
+``run --torn-save-step N``  The torn-checkpoint variant (prereg:
+             docs/evidence/torn_checkpoint_prereg.md). Rank ``--kill-rank``'s
+             write of step N is made to stall half-way (benchmarks/torn_patch);
+             the rank is SIGKILLed once its partial ``.tmp`` and every other
+             rank's step-N files exist. ``--ckpt-step`` is then the step the
+             resume is expected to use (the last complete one).
+             ``--legacy-latest`` runs the control: the resume uses the
+             step-selection rule from before the fix.
 ``control``  Copies the ``--ckpt-step`` checkpoint of a finished ``run`` workdir,
              applies the corruption of ``--level`` (0: optimiser state removed;
              1, 2, 3: also every model weight x1.01, x1.05, x1.1), resumes
@@ -51,8 +59,11 @@ def _config(base: str, work: Path, corpus: Path, steps: int) -> Path:
     return out
 
 
-def _torchrun(cfg: Path, work: Path, nproc: int, restarts: int, steps: int) -> subprocess.Popen:
+def _torchrun(
+    cfg: Path, work: Path, nproc: int, restarts: int, steps: int, extra_env: dict | None = None
+) -> subprocess.Popen:
     env = dict(os.environ, TORCH_DISABLE_SHARE_RDZV_TCP_STORE="1", WANDB_MODE="disabled")
+    env.update(extra_env or {})
     cmd = [
         sys.executable,
         "-m",
@@ -133,30 +144,61 @@ def run(a) -> dict:
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     cfg = _config(a.config, work, Path(a.corpus), a.steps)
-    proc = _torchrun(cfg, work, a.nproc, 1, a.steps)
+    torn = getattr(a, "torn_save_step", 0)
+    extra = None
+    if torn:
+        extra = {
+            "PYTHONPATH": os.pathsep.join(
+                [str(ROOT / "benchmarks" / "torn_patch"), os.environ.get("PYTHONPATH", "")]
+            ),
+            "TORN_ROOT": str(ROOT),
+            "TORN_STALL_STEP": str(torn),
+            "TORN_STALL_RANK": str(a.kill_rank),
+            "TORN_FLAG": str(work / "stalled"),
+            "TORN_LEGACY_LATEST": "1" if a.legacy_latest else "0",
+        }
+    proc = _torchrun(cfg, work, a.nproc, 1, a.steps, extra)
     ckdir = work / "ckpts" / "ckpts" / f"step={a.ckpt_step:06d}"
+    torndir = work / "ckpts" / "ckpts" / f"step={torn:06d}"
     state = {"killed": False}
 
+    def ready() -> bool:
+        if not torn:
+            files = list(ckdir.glob("rank=*.pt")) if ckdir.exists() else []
+            seen = [r["step"] for r in recs if int(r["rank"]) == a.kill_rank]
+            if len(files) >= a.nproc and seen and max(seen) >= a.kill_step:
+                state["kill_seen_step"] = max(seen)
+                return True
+            return False
+        if not (work / "stalled").exists():
+            return False
+        others = [r for r in range(a.nproc) if r != a.kill_rank]
+        need = [torndir / f"rank={r:06d}{s}" for r in others for s in (".pt", ".meta.json")]
+        if not all(p.exists() for p in need):
+            return False
+        seen = [r["step"] for r in recs if int(r["rank"]) == a.kill_rank]
+        state["kill_seen_step"] = max(seen) if seen else None
+        state["torn_files"] = sorted(p.name for p in torndir.iterdir())
+        return True
+
     def watch() -> None:
+        nonlocal recs
         while proc.poll() is None:
             recs, _ = _records(work / "step.jsonl")
             if not state["killed"]:
-                files = list(ckdir.glob("rank=*.pt")) if ckdir.exists() else []
-                seen = [r["step"] for r in recs if int(r["rank"]) == a.kill_rank]
-                if len(files) >= a.nproc and seen and max(seen) >= a.kill_step:
+                if ready():
                     pid = _worker_pid(a.kill_rank, proc.pid)
                     if pid is not None:
                         shutil.copytree(ckdir, work / f"ckpt_copy/ckpts/step={a.ckpt_step:06d}")
                         os.kill(pid, signal.SIGKILL)
-                        state.update(
-                            killed=True, kill_ts=time.time(), kill_seen_step=max(seen), pid=pid
-                        )
+                        state.update(killed=True, kill_ts=time.time(), pid=pid)
             elif "resume_ts" not in state:
                 segs = _by_rank(recs).get(a.kill_rank, [[]])
                 if len(segs) > 1 and segs[1]:
                     state["resume_ts"] = segs[1][0][2]
-            time.sleep(0.2)
+            time.sleep(0.05 if torn else 0.2)
 
+    recs: list = []
     th = threading.Thread(target=watch, daemon=True)
     th.start()
     try:
@@ -179,6 +221,8 @@ def run(a) -> dict:
     checks = _checks(a, ranks, rc, attempts, resumed, state)
     res = {
         "mode": "run",
+        "torn_save_step": torn or None,
+        "legacy_latest": bool(getattr(a, "legacy_latest", False)),
         "kill": {k: v for k, v in state.items() if k != "pid"},
         "recovery_seconds_informational": (state["resume_ts"] - state["kill_ts"])
         if "resume_ts" in state and "kill_ts" in state
@@ -282,6 +326,8 @@ def main() -> None:
     r.add_argument("--kill-rank", type=int, default=2)
     r.add_argument("--kill-step", type=int, default=175)
     r.add_argument("--ckpt-step", type=int, default=150)
+    r.add_argument("--torn-save-step", type=int, default=0)
+    r.add_argument("--legacy-latest", action="store_true")
     c = sub.choices["control"]
     c.add_argument("--from-run", required=True, help="workdir of a finished run")
     c.add_argument("--level", type=int, choices=sorted(LEVEL_SCALE), default=0)

@@ -1,0 +1,3 @@
+      3 INFO root Resumed at step 151
+      1 [rank2]: FileNotFoundError: [Errno 2] No such file or directory: '<workdir>/ckpts/ckpts/step=000150/rank=000002.pt'
+      1 [rank2]: FileNotFoundError: [Errno 2] No such file or directory: '<workdir>/remote/ckpts/step=000150/rank=000002.pt'
