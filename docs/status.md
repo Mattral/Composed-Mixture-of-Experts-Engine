@@ -201,6 +201,17 @@ scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md
 during a checkpoint write, bf16, larger scale, timing.
 <!-- train-evidence:end -->
 
+<!-- torn-checkpoint:begin -->
+### Kill during a checkpoint write (4× Tesla T4, c02a8f7)
+
+One pre-registered run on 4× Tesla T4 over NCCL: rank 2 killed while
+writing a checkpoint, the other ranks' files of that step already written.
+Reading: after one rank was killed while writing a checkpoint, every rank resumed from the newest complete step on 4× Tesla T4 over NCCL, with matching losses, in this run (re-run steps max |Δloss| 0.0e+00, bound 1.0e-04).
+The control with the old step choice failed T2 as required: yes. Assumes
+one store holding every rank's files. Details:
+[`evidence/torn_checkpoint_results.md`](evidence/torn_checkpoint_results.md).
+<!-- torn-checkpoint:end -->
+
 **Not yet verified**, each with the kind of gap it is:
 
 - A TCPStore connect timeout at 4 ranks on Modal: a rank's store client
