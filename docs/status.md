@@ -186,6 +186,18 @@ On the code before `a629aba`, 17 of the sweep's 23 tests fail on CPU/Gloo
 the two capmin cases pass; per-test results of two runs:
 [`evidence/empty_rank_sweep_pre_a629aba.json`](evidence/empty_rank_sweep_pre_a629aba.json).
 
+<!-- train-evidence:begin -->
+### Multi-GPU training evidence (4× Tesla T4, 93009ce)
+
+One pre-registered 300-step run on 4× Tesla T4 over NCCL, dp=2 × ep=2, float32,
+tiny model, 233,381-byte corpus.
+Parity with a single-device reference: parity within the pre-registered tolerances (max |Δ| 6.0e-07
+over 300 steps). Convergence: learned the corpus beyond a unigram model (held-out 2.798 nats against
+3.554). Kill one rank and resume: resume after a killed rank works, for this run. Details, controls and
+scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md). Not shown: a kill
+during a checkpoint write, bf16, larger scale, timing.
+<!-- train-evidence:end -->
+
 **Not yet verified**, each with the kind of gap it is:
 
 - A TCPStore connect timeout at 4 ranks on Modal: a rank's store client

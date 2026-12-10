@@ -28,6 +28,8 @@ import argparse
 import json
 from pathlib import Path
 
+import yaml
+
 REPO = Path(__file__).resolve().parents[1]
 REH = REPO / "gpu_runs" / "results" / "train_evidence_cpu_rehearsal"
 OUT = REPO / "docs" / "evidence" / "train_evidence_results.md"
@@ -59,6 +61,10 @@ def render(run: Path, billing: dict, commit: str) -> tuple:
     n = len(a["loss"])
     r4max = max((o["max_abs"] or 0.0) for o in k["R4_overlap"].values())
     flips = p["route_flips_per_step"]
+    cfg = yaml.safe_load((REPO / "moe-engine" / "configs" / "evidence_t4.yaml").read_text())
+    mc, man = cfg["model"], a["corpus_manifest"]
+    ladder_median = 10 * p["P2_median_bound"]
+    tokens = cfg["training"]["micro_batch_size"] * mc["sequence_length"] * 4
     rows = [
         (
             "P1 max \\|Δ\\|, steps 0–9",
@@ -143,6 +149,19 @@ CUDA {env["cuda"]}, NCCL {env["nccl"]}, float32, dp=2 × ep=2.
 **Readings (pre-registered).** Parity: {v["reading"]}. Convergence: {conv}.
 Kill and resume: {resume_reading}.
 
+**Scope.** One {n}-step run of each, on {len(env.get("gpus") or [])}× {gpus}, dp=2 × ep=2, float32,
+a tiny model (hidden {mc["hidden_dim"]}, {mc["num_layers"]} layers, {mc["num_experts"]} experts, top-{mc["top_k"]},
+FFN {mc["ffn_dim"]}, byte vocabulary {mc["vocab_size"]}, sequence {mc["sequence_length"]}, {tokens} tokens per step),
+on a {man["train_bytes"]:,}-byte training corpus ({man["heldout_bytes"]:,} bytes held out).
+
+**Parity control size.** The ×{bc["expert_scale"]} control was chosen on CPU by the
+pre-registered ladder, which asked for a whole-run median |Δ| of at least
+{_e(ladder_median)} (10 × the P2 median bound). On this GPU run its whole-run
+median was {_e(bc["median_abs_all"])}, {"below" if bc["median_abs_all"] < ladder_median else "at or above"} that target (max {_e(bc["max_abs_all"])}). It
+fails P1 clearly ({_e(bc["max_abs_steps_0_9"])} over steps 0–9 against
+{_e(p["P1_bound"])}), which is the rule the pre-registration sets for a valid
+GPU run.
+
 **Scope of the parity result.** It shows that the 4-rank run is consistent
 with a single-device reference that uses the engine's documented
 load-balancing semantics (f_e counted over the global micro-batch,
@@ -157,26 +176,35 @@ accumulation micro-batch instead of over the global micro-batch; prereg
 Amendment 1 corrected it before any GPU run. Files:
 `gpu_runs/results/train_evidence_cpu_rehearsal/`.
 
+**Amendment 2** (before any GPU run, no threshold changed) added the reading of
+an R4 failure on GPU (an observed mismatch, not by itself evidence of a
+checkpoint bug), the requirement to keep the first failing verdict in this
+write-up, and the scope of the parity claim stated above.
+
 Steps with at least one first-layer routing difference between the 4-rank run
 and the reference: {sum(1 for f in flips if f)} of {len(flips)}.
 Recovery time (informational, not a criterion):
 {k["recovery_seconds_informational"]:.1f} s from the kill to the first step
 logged after the resume.
 
-**Not shown.** A kill while a checkpoint is being written; bf16/fp16; other
-layouts, model sizes or GPUs; more than one node or more than one run; speed.
+**Not shown.** A kill while a checkpoint is being written; bf16 or fp16;
+larger models or scale; other layouts or GPUs; more than one node or more than
+one run; timing, throughput or speed.
 
-Cost: ${billing["settled_usd"]:.2f} settled (Modal billing report, app
-`{billing["app_id"]}`, checked {billing["report_checked"]}).
+Cost: ${billing["settled_usd"]:.2f} settled for this run (Modal billing report, app
+`{billing["app_id"]}`, checked {billing["report_checked"]}). All runs of this
+task are in [`gpu_runs/ledger.md`](../../gpu_runs/ledger.md).
 """
     status = f"""{BEGIN}
 ### Multi-GPU training evidence ({len(env.get("gpus") or [])}× {gpus}, {commit})
 
-One pre-registered run on {len(env.get("gpus") or [])}× {gpus} over NCCL, dp=2 × ep=2, float32.
+One pre-registered {n}-step run on {len(env.get("gpus") or [])}× {gpus} over NCCL, dp=2 × ep=2, float32,
+tiny model, {man["train_bytes"]:,}-byte corpus.
 Parity with a single-device reference: {v["reading"]} (max |Δ| {_e(p["P2_max_abs"])}
 over {n} steps). Convergence: {conv} (held-out {c["C2_heldout_ce"]:.3f} nats against
 {c["C2_bound"]:.3f}). Kill one rank and resume: {resume_reading}. Details, controls and
-scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md).
+scope: [`evidence/train_evidence_results.md`](evidence/train_evidence_results.md). Not shown: a kill
+during a checkpoint write, bf16, larger scale, timing.
 {END}"""
     return body, status
 
