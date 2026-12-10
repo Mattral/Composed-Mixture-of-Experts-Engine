@@ -1,0 +1,15 @@
+# pytest tests/test_torn_checkpoint.py with the fix (complete-step rule, meta required, completeness-aware pruning)
+# parent commit cb0ee71, torch 2.14.1+cpu, Gloo on CPU, run 2026-12-10T02:41Z
+# command: GLOO_SOCKET_IFNAME=lo pytest tests/test_torn_checkpoint.py -p no:cacheprovider -rA --tb=line -q
+.......                                                                  [100%]
+==================================== PASSES ====================================
+___________________ test_kill_rank_during_save_multiprocess ____________________
+----------------------------- Captured stderr call -----------------------------
+=========================== short test summary info ============================
+PASSED tests/test_torn_checkpoint.py::test_kill_rank_during_save_multiprocess
+PASSED tests/test_torn_checkpoint.py::test_rank_missing_from_newest_step
+PASSED tests/test_torn_checkpoint.py::test_orphan_tmp_only
+PASSED tests/test_torn_checkpoint.py::test_meta_missing_for_one_rank
+PASSED tests/test_torn_checkpoint.py::test_load_fails_without_meta
+PASSED tests/test_torn_checkpoint.py::test_prune_keeps_newest_complete_step
+PASSED tests/test_torn_checkpoint.py::test_single_process_save_without_world_size
