@@ -1,0 +1,23 @@
+[
+  {
+    "object_id": "ap-VcvPuka8t81csROfTc59aT",
+    "description": "moe-engine-train-evidence",
+    "environment": "main",
+    "interval_start": "2026-12-09T00:00:00",
+    "cost": "0.18785344"
+  },
+  {
+    "object_id": "ap-W6xIUy5AT2uommSeisOqEH",
+    "description": "moe-engine-train-evidence",
+    "environment": "main",
+    "interval_start": "2026-12-09T00:00:00",
+    "cost": "0.12730097"
+  },
+  {
+    "object_id": "ap-XoJiy2fBGqqEzTPz1BQx10",
+    "description": "moe-engine-train-evidence",
+    "environment": "main",
+    "interval_start": "2026-12-09T00:00:00",
+    "cost": "0.10904182"
+  }
+]
