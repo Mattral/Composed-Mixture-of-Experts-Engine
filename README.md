@@ -45,7 +45,7 @@ clusters. Every number in this section comes from a committed result file
 | T4 ×4 | **Correctness:** 4-rank NCCL correctness suite; FSDP2 dp=4, empty-batch EP and PP gradient tests | 151 passed | `2e66221`, `fcd9582` |
 | T4 ×2 | **Correctness:** 2-rank NCCL correctness suite | 161 passed | `12e17cd` |
 | T4 ×4 | **Recovery:** Chaos A over NCCL: kill one of four workers | fresh store 20/20 within 60 s; torchrun default 10/10 within 130 s | `c9c551c` |
-| T4 ×4 | **Training:** `train.py`, dp2×ep2, fp32: parity with a single-device reference, convergence on a byte corpus, kill one rank and resume | 8/8 pre-registered rules passed (parity, convergence, kill and resume); 2/2 controls failed as required | `93009ce` |
+| T4 ×4 | **Training:** one 300-step run, tiny model. Parity, convergence: evidence harness. Kill and resume: `train.py` | 8/8 rules passed; 2/2 controls failed as required | `93009ce` |
 | L4 ×2 | **Communication:** Profiler trace of one EP layer step, comm stream on and off | controls valid; layer comm/compute overlap 0 µs | `961d5e3` |
 | H100 ×1 | **Single GPU:** Router kernel tests; router benchmark | 63 passed | `da503e4`, `9eb9d14` |
 | A100 ×1 | **Single GPU:** Router kernel tests; router benchmark, two runs (single GPU only) | 63 passed in each of 2 runs | `c42acd7`, `2e66221` |
@@ -98,8 +98,9 @@ Generated from `docs/evidence/evidence.json` by `docs/figures/make_figures.py`, 
   processes on CPU/Gloo, each compared with a dense reference for outputs
   and every gradient; router numerics vs an fp64 reference; config, telemetry,
   checkpointing and capacity-dropping tests.
-- **Manual runs**: GPU runs, including a `train.py` training run with a
-  kill-and-resume on 4× T4, are listed under "Where it has run" above; on CPU,
+- **Manual runs**: GPU runs, including a training run on 4× T4 (parity and
+  convergence in the evidence harness, kill and resume in `train.py`), are
+  listed under "Where it has run" above; on CPU,
   the single-rank `train.py` loop and chaos scenarios A and B. The GPU runs found
   two EP bugs that CPU CI had missed; both are fixed.
 - **Not run**: multi-node.

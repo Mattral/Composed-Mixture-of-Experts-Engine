@@ -69,8 +69,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 <rect class="gpu" x="43" y="310.0" width="7" height="20"/>
 <text class="t1" x="104" y="325.0" font-size="13" font-weight="600">T4 ×4</text>
 <text class="t1" x="178" y="324.0" font-size="12">Training</text>
-<text class="t1" x="330" y="317.0" font-size="12">8/8 pre-registered rules passed (parity, convergence,</text>
-<text class="t1" x="330" y="331.0" font-size="12">kill and resume); 2/2 controls failed as required</text>
+<text class="t1" x="330" y="324.0" font-size="12">8/8 rules passed; 2/2 controls failed as required</text>
 <text class="t2" x="744" y="324.0" font-size="10" text-anchor="end">93009ce</text>
 <line class="grid" x1="16" x2="744" y1="340" y2="340"/>
 <rect class="gpu" x="16" y="350.0" width="7" height="20"/>

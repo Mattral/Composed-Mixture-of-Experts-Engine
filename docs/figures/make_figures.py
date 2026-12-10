@@ -490,7 +490,11 @@ def render_status(ev: dict, current: str) -> str:
         raise SystemExit(f"{STATUS_MD}: generated-block markers not found")
     head, rest = current.split(BEGIN, 1)
     _, tail = rest.split(END, 1)
-    return head + render_counts(ev) + tail
+    out = head + render_counts(ev) + tail
+    rows = [ln for ln in out.split("\n") if ln.startswith(TRAIN_ROW)]
+    if len(rows) != 1:
+        raise SystemExit(f"{STATUS_MD}: expected one row starting {TRAIN_ROW!r}")
+    return out.replace(rows[0], render_train_row(ev))
 
 
 # ---------------------------------------------------------------------------
@@ -941,6 +945,83 @@ WHERE_BEGIN = "<!-- BEGIN GENERATED: where-run (docs/figures/make_figures.py) --
 WHERE_END = "<!-- END GENERATED: where-run -->"
 
 
+ENGINE = ROOT / "moe-engine"
+
+
+def _train_facts(name: str) -> dict:
+    """What a training-evidence run directory shows, and which code ran each
+    part, checked against the sources: the parity and convergence runs are the
+    evidence harness (its ``from train import`` line gives the reused
+    ``train.py`` functions); the kill and resume run is ``train.py`` itself,
+    launched by ``kill_resume.py`` under torchrun, whose stored output must
+    hold ``train.py``'s "Resumed at step" line once per rank."""
+    import yaml
+
+    run = GPU_RESULTS / name
+    a = json.loads((run / "A.json").read_text(encoding="utf-8"))
+    st = json.loads((run / "stage_result.json").read_text(encoding="utf-8"))
+    harness = ENGINE / "benchmarks" / "train_evidence.py"
+    m = re.search(r"^from train import ([\w, ]+)", harness.read_text(encoding="utf-8"), re.M)
+    if not m:
+        raise SystemExit(f"{harness.relative_to(ROOT)}: no 'from train import' line")
+    reused = sorted(x.strip() for x in m.group(1).split(","))
+    driver = (ENGINE / "benchmarks" / "kill_resume.py").read_text(encoding="utf-8")
+    log_line = 'logging.info("Resumed at step %d"'
+    if 'str(ROOT / "train.py")' not in driver or log_line not in (ENGINE / "train.py").read_text(
+        encoding="utf-8"
+    ):
+        raise SystemExit("kill_resume.py no longer launches train.py, or train.py's resume line changed")
+    resumed = re.findall(r"Resumed at step (\d+)", (run / "K" / "torchrun.out").read_text())
+    gpus = [g.split(",")[0] for g in st["env"]["nvidia_smi"]]
+    if len(resumed) != len(gpus) or len(set(resumed)) != 1:
+        raise SystemExit(f"{name}: expected one 'Resumed at step' line per rank, got {resumed}")
+    cfg = yaml.safe_load((ENGINE / "configs" / "evidence_t4.yaml").read_text(encoding="utf-8"))
+    return {
+        "steps": len(a["loss"]),
+        "layout": a["layout"],
+        "reused": reused,
+        "resumed_at": int(resumed[0]),
+        "model": cfg["model"],
+        "commit": st["commit"][:7],
+        "gpus": gpus,
+    }
+
+
+def _train_ran(name: str) -> str:
+    f = _train_facts(name)
+    return (
+        f"**Training:** one {f['steps']}-step run, tiny model. Parity, convergence: evidence "
+        "harness. Kill and resume: `train.py`"
+    )
+
+
+TRAIN_ROW = "| `train.py` loop |"
+
+
+def render_train_row(ev: dict) -> str:
+    """The `train.py` row of the status.md component table."""
+    run = next(r for r in ev["runs"] if r.get("kind") == "train")
+    name = run["files"][0][0]
+    f = _train_facts(name)
+    smoke = next(r for r in ev["matrix"]["rows"] if r["name"] == "train.py loop")["cells"][2]
+    smoke_commits = [c.strip(" `") for c in smoke[2].lstrip("@ ").split(",")]
+    lay, md = f["layout"], f["model"]
+    reused = ", ".join(f"`{x}`" for x in f["reused"])
+    return (
+        f"{TRAIN_ROW} ✅ Smoke run: CPU, 1 rank; 1× T4. ✅ {len(f['gpus'])}× T4, NCCL, "
+        f"dp={lay['dp']} × ep={lay['ep']}: one {f['steps']}-step run, tiny model | "
+        "Manual: `test_smoke_e2e.py`, `moe train --smoke`; 1× T4 smoke run at "
+        + " and ".join(f"`{c}`" for c in smoke_commits)
+        + f" (`train.py --smoke`, rc 0). {len(f['gpus'])}× T4 at `{f['commit']}`: parity and "
+        "convergence ran in the evidence harness (`benchmarks/train_evidence.py`), which reuses "
+        f"`train.py`'s {reused}; kill and resume ran `train.py` itself under torchrun "
+        f"(`benchmarks/kill_resume.py`), every rank logging \"Resumed at step {f['resumed_at']}\" "
+        "([results](evidence/train_evidence_results.md)) | Tiny model: hidden "
+        f"{md['hidden_dim']}, {md['num_layers']} layers, {md['num_experts']} experts, float32; "
+        "one run. No CI job runs it |"
+    )
+
+
 def _train_run(name: str) -> tuple:
     """(gpus, short commit, result) of a training-evidence run directory."""
     run = GPU_RESULTS / name
@@ -951,8 +1032,8 @@ def _train_run(name: str) -> tuple:
     rules = [v["parity"]["P1_pass"], v["parity"]["P2_pass"], v["convergence"]["C1_pass"],
              v["convergence"]["C2_pass"]] + [k[f"R{i}_pass"] for i in range(1, 5)]
     controls = [v["broken_control"]["fails_P1"], kc["fails_R4"]]
-    result = (f"{sum(rules)}/{len(rules)} pre-registered rules passed (parity, convergence, "
-              f"kill and resume); {sum(controls)}/{len(controls)} controls failed as required")
+    result = (f"{sum(rules)}/{len(rules)} rules passed; {sum(controls)}/{len(controls)} "
+              "controls failed as required")
     gpus = [g.split(",")[0] for g in st["env"]["nvidia_smi"]]
     return gpus, st["commit"][:7], result
 
@@ -1018,9 +1099,8 @@ def _where_rows(ev: dict) -> list:
                     f"evidence.json runs: {run['hardware']} does not match {name}: {gpus}"
                 )
             commits.append(commit)
-        out.append(
-            (run["hardware"], run["ran"], _run_result(run.get("kind", "pytest"), run["files"]), commits)
-        )
+        ran = _train_ran(run["files"][0][0]) if run.get("kind") == "train" else run["ran"]
+        out.append((run["hardware"], ran, _run_result(run.get("kind", "pytest"), run["files"]), commits))
     return out
 
 
