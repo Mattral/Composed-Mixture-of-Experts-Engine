@@ -1,0 +1,97 @@
+{
+ "mode": "checks",
+ "per_rank": [
+  {
+   "rank": 0,
+   "backend": "nccl",
+   "device": "cuda:0",
+   "device_name": "Tesla T4",
+   "allreduce_expected": 10.0,
+   "allreduce_scalar_fp64": 10.0,
+   "allreduce_vec_fp32_max_abs_err": 0.0,
+   "allreduce_vec_elements": 1048576,
+   "roundtrip_model": {
+    "tensors": 31,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "roundtrip_optim": {
+    "tensors": 93,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "control_model_before_load_max_abs_diff": 5.618189573287964
+  },
+  {
+   "rank": 1,
+   "backend": "nccl",
+   "device": "cuda:1",
+   "device_name": "Tesla T4",
+   "allreduce_expected": 10.0,
+   "allreduce_scalar_fp64": 10.0,
+   "allreduce_vec_fp32_max_abs_err": 0.0,
+   "allreduce_vec_elements": 1048576,
+   "roundtrip_model": {
+    "tensors": 31,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "roundtrip_optim": {
+    "tensors": 93,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "control_model_before_load_max_abs_diff": 5.618189573287964
+  },
+  {
+   "rank": 2,
+   "backend": "nccl",
+   "device": "cuda:2",
+   "device_name": "Tesla T4",
+   "allreduce_expected": 10.0,
+   "allreduce_scalar_fp64": 10.0,
+   "allreduce_vec_fp32_max_abs_err": 0.0,
+   "allreduce_vec_elements": 1048576,
+   "roundtrip_model": {
+    "tensors": 31,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "roundtrip_optim": {
+    "tensors": 93,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "control_model_before_load_max_abs_diff": 5.891016006469727
+  },
+  {
+   "rank": 3,
+   "backend": "nccl",
+   "device": "cuda:3",
+   "device_name": "Tesla T4",
+   "allreduce_expected": 10.0,
+   "allreduce_scalar_fp64": 10.0,
+   "allreduce_vec_fp32_max_abs_err": 0.0,
+   "allreduce_vec_elements": 1048576,
+   "roundtrip_model": {
+    "tensors": 31,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "roundtrip_optim": {
+    "tensors": 93,
+    "missing": [],
+    "not_bit_equal": 0,
+    "max_abs_diff": 0.0
+   },
+   "control_model_before_load_max_abs_diff": 5.891016006469727
+  }
+ ]
+}
