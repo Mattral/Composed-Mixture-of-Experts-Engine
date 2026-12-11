@@ -1,0 +1,6 @@
+{
+ "app_id": "ap-P7TBvRXUO8wFVRZyAKenMW",
+ "settled_usd": 0.14354201,
+ "report_checked": "2026-12-11",
+ "source": "modal billing report --start 2026-12-10 --end 2026-12-11 --json"
+}

@@ -47,4 +47,4 @@ directories on several nodes are not covered.
 
 **Not shown.** A kill during the mirror to the remote store; ranks on several nodes with node-local disks; killing rank 0 or more than one rank; other kill points; bf16; more than one run. An atomic commit marker is not implemented.
 
-Cost: not settled yet (174 s in the container; estimate $0.14). All runs are in [`gpu_runs/ledger.md`](../../gpu_runs/ledger.md).
+Cost: $0.14 settled (Modal billing report, app `ap-P7TBvRXUO8wFVRZyAKenMW`, checked 2026-12-11). All runs are in [`gpu_runs/ledger.md`](../../gpu_runs/ledger.md).
