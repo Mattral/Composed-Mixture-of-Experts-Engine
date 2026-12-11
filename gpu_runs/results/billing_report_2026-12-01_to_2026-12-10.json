@@ -1,0 +1,212 @@
+[
+  {
+    "object_id": "ap-6gOLYVHUc2V6fh1andmSz3",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-01T00:00:00",
+    "cost": "0.06922462"
+  },
+  {
+    "object_id": "ap-JTAg0zYfipnElVipRiRRzr",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-01T00:00:00",
+    "cost": "0.11701505"
+  },
+  {
+    "object_id": "ap-UH12tYaOnD461NeFZsBuab",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-01T00:00:00",
+    "cost": "0.27014476"
+  },
+  {
+    "object_id": "ap-UrNffDGSUKDl1ztsv2sEcx",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-01T00:00:00",
+    "cost": "0.00461798"
+  },
+  {
+    "object_id": "ap-laKfowmsq24IjVVekj7Ud3",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-01T00:00:00",
+    "cost": "0.01108824"
+  },
+  {
+    "object_id": "ap-oczwvGWCfe2n6mFCtF3yMd",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-01T00:00:00",
+    "cost": "0.07793159"
+  },
+  {
+    "object_id": "ap-3tKwcz4YHfEkjCR99YznJa",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.04354403"
+  },
+  {
+    "object_id": "ap-T0OsjF4Whj5ZShiz3md9hd",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.25430405"
+  },
+  {
+    "object_id": "ap-TQAGbAYV4AriiQxHL97XXz",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.31564655"
+  },
+  {
+    "object_id": "ap-WWey2sMdNlcrJA0GgbuyiP",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.57130567"
+  },
+  {
+    "object_id": "ap-ed8u8Jl2558wRKDedkTp6Y",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.26192374"
+  },
+  {
+    "object_id": "ap-elztRlKVcDC9gNPR11X9uD",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.05225326"
+  },
+  {
+    "object_id": "ap-ksywDw0xr6uFHQMEY4eun4",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.23286760"
+  },
+  {
+    "object_id": "ap-pMtvsAjjfNkJSEtDK0rfQX",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.05508783"
+  },
+  {
+    "object_id": "ap-x5l6iqziskf3sRDYGTekAW",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.01000059"
+  },
+  {
+    "object_id": "ap-znPjEKNfFtZIDxIBQhWi4G",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-02T00:00:00",
+    "cost": "0.42692413"
+  },
+  {
+    "object_id": "ap-Casr8wkP1PzAyLrsmeB7E4",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-03T00:00:00",
+    "cost": "0.93264967"
+  },
+  {
+    "object_id": "ap-HALCPzDPUZAxqKYrSDF8jw",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-03T00:00:00",
+    "cost": "0.02538542"
+  },
+  {
+    "object_id": "ap-acEEUtyd5bkA9MwYz662O5",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-03T00:00:00",
+    "cost": "2.25398674"
+  },
+  {
+    "object_id": "ap-bPSnDQkh7kVxQMaqnJQdaR",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-03T00:00:00",
+    "cost": "0.15669765"
+  },
+  {
+    "object_id": "ap-fyY9kMN6sWC68hei0NE5xX",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-03T00:00:00",
+    "cost": "1.10689774"
+  },
+  {
+    "object_id": "ap-uYc4cfVCgcaDhS1di9wuvZ",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-03T00:00:00",
+    "cost": "2.86687943"
+  },
+  {
+    "object_id": "ap-vFi7iln5bSkUYGDrSfgGlZ",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-03T00:00:00",
+    "cost": "0.51699904"
+  },
+  {
+    "object_id": "ap-NXI2c4bpsAVbgLOFqlZro0",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-04T00:00:00",
+    "cost": "0.02096721"
+  },
+  {
+    "object_id": "ap-QhHN9Rc96qUddULyKCllsm",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-04T00:00:00",
+    "cost": "0.22211826"
+  },
+  {
+    "object_id": "ap-t3QtB1047rWZrCyo6tNcBh",
+    "description": "moe-engine-gpu-runs",
+    "environment": "main",
+    "interval_start": "2026-12-04T00:00:00",
+    "cost": "0.01619411"
+  },
+  {
+    "object_id": "ap-VcvPuka8t81csROfTc59aT",
+    "description": "moe-engine-train-evidence",
+    "environment": "main",
+    "interval_start": "2026-12-09T00:00:00",
+    "cost": "0.18785344"
+  },
+  {
+    "object_id": "ap-W6xIUy5AT2uommSeisOqEH",
+    "description": "moe-engine-train-evidence",
+    "environment": "main",
+    "interval_start": "2026-12-09T00:00:00",
+    "cost": "0.12730097"
+  },
+  {
+    "object_id": "ap-XoJiy2fBGqqEzTPz1BQx10",
+    "description": "moe-engine-train-evidence",
+    "environment": "main",
+    "interval_start": "2026-12-09T00:00:00",
+    "cost": "0.10904182"
+  },
+  {
+    "object_id": "ap-P7TBvRXUO8wFVRZyAKenMW",
+    "description": "moe-engine-torn-checkpoint",
+    "environment": "main",
+    "interval_start": "2026-12-10T00:00:00",
+    "cost": "0.14354201"
+  }
+]

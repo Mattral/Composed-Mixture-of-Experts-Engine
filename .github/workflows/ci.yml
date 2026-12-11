@@ -105,7 +105,9 @@ jobs:
         continue-on-error: true
 
       - name: Generated docs are up to date (status counts, figures)
-        run: python ../docs/figures/make_figures.py --check
+        run: |
+          python ../docs/figures/make_figures.py --check
+          python ../gpu_runs/ledger_total.py --check
 
 # ---------------------------------------------------------------------------
 # Job: test-cpu  (every push + PR — the gate that must always be green)
