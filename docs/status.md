@@ -66,7 +66,7 @@ recorded run.
 | MFU accounting | ✅ | Push CI: `test_mfu.py`, `test_mfu_v02.py` | MoE-sparse formula |
 | `MoEConfig` | ✅ | Push CI: `test_config.py` | Field-level validation errors |
 | Checkpointing | ✅ CPU; ✅ 4× T4, NCCL: one run, rank 2 killed during its step-150 save | Push CI: `test_elastic*.py`; `test_torn_checkpoint.py` kills one of 4 Gloo ranks during its save. Manual: `test_smoke_e2e.py`. 4× T4 at `c02a8f7`: every rank resumed at step 101, after the newest complete step; re-run losses max \|Δ\| 0.0e+00; the control with the step choice before the fix failed as required ([results](evidence/torn_checkpoint_results.md)) | Local and `file://` tiers in CI; S3 tier only under moto, manual. A resume uses the newest step every rank wrote completely ([before and after the fix](evidence/torn_checkpoint/)). GPU scope: one run, 4× T4, rank 2 only, one kill point. The rule assumes one store that holds every rank's files (one node, or a filesystem shared by all nodes); node-local checkpoint directories on several nodes are not covered |
-| Elastic recovery | ✅ unit level | Push CI: `test_elastic*.py` | Evict, reshard, reload. SIGKILL path is Chaos A |
+| Recovery after a dead worker | ✅ `train.py` on 4× T4, NCCL, one run each | Push CI: `test_elastic*.py` (resume from a checkpoint), `test_false_recovery.py` (a healthy 2-rank job is left alone). Manual: [GPU runs](#gpu-runs-modal) | torchrun restarts every rank and each loads the newest complete checkpoint ([sequence and limits](ARCHITECTURE.md#fault-recovery-sequence)). Same number of ranks only; the expert reshard plan is experimental and nothing applies it. A rank that hangs without exiting is not tested |
 | Telemetry | ✅ | Push CI: `test_telemetry.py` | JSONL; TensorBoard, Prometheus, WandB sinks (WandB mocked) |
 | `train.py` loop | ✅ Smoke run: CPU, 1 rank; 1× T4. ✅ 4× T4, NCCL, dp=2 × ep=2: one 300-step run, tiny model | Manual: `test_smoke_e2e.py`, `moe train --smoke`; 1× T4 smoke run at `ab6616d` and `fe2331c` (`train.py --smoke`, rc 0). 4× T4 at `93009ce`: parity and convergence ran in the evidence harness (`benchmarks/train_evidence.py`), which reuses `train.py`'s `_get_lr`, `load_corpus`, `micro_batch`, `train_step`; kill and resume ran `train.py` itself under torchrun (`benchmarks/kill_resume.py`), every rank logging "Resumed at step 151" ([results](evidence/train_evidence_results.md)) | Tiny model: hidden 128, 2 layers, 8 experts, float32; one run. No CI job runs it |
 | `moe` CLI | ✅ | Push CI: `test-cpu` runs `moe --help`, `moe info`, `moe validate` | Editable install from a checkout only |
@@ -161,6 +161,9 @@ The runs' commits are on PR #10; PR #10 head `30ecff3`, squash-merged as
 
 | Stage | Commit | Result | What it covers |
 |---|---|---|---|
+| 4× T4, NCCL, `train.py`, one rank killed | `a831769` | ✅ R1–R4 passed (one run) | 2027-01-01. 3,000 steps, rank 2 killed after step 1,510. torchrun restarted every rank, all resumed at step 1,501, steps 1,501–1,519 ran again with the same losses, exit code 0. The attempts ran 80.7 s and 77.8 s, both past the 30 s after which the old health check misfired. 39.8 s from the kill to the first new step, 30 s of it torchrun waiting before SIGKILL |
+| 2× T4, NCCL, `train.py`, nobody killed, after the fix | `eb04127` | ✅ exit code 0 (one run) | 2027-01-01. 2,000 steps, each once on both ranks, 72.3 s; no failed barrier, no rank reported dead, no recovery |
+| 2× T4, NCCL, `train.py`, nobody killed, before the fix | `0bb1697` | ❌ crashed after step 900 (one run) | 2027-01-01. Same command. `monitored_barrier` failed at every check because NCCL does not support it; 30 s after the start both healthy ranks were reported dead and went into recovery, the next step hung for about a minute, and the job ended with exit code 1 |
 | 2× L4, NCCL, profiler trace | `961d5e3` | ✅ valid; comm/compute overlap 0 | One forward+backward layer step at ep=2 with the comm stream on and off. Stream and NCCL control pairs passed (positive 196.6 ms and 9.7 / 5.1 ms of overlap, negatives 0). The layer step shows 0 µs of overlap on both ranks in both modes |
 | 2× L4, NCCL, profiler trace | `6e699ec` | ❌ invalid | Both positive controls showed 0 overlap: the first matmul launched about 100 ms after the other kernel had finished (first-use cold start). Layer result not read |
 | 8× L4, NCCL | `9351b62` | ✅ 13 passed, 0 skipped (one run); control failed as required | One run of the ep=8 degenerate-routing sweep (6 cases: forward and gradients, plus 1 capacity check), world size 8, every rank on NCCL. Control: the same forward test on a copy with the expert output ×1.01 failed on all 8 ranks (relative error 1.0e-02). `moe_layer.py` SHA-256 checked against the commit. 8× T4 was tried first and got no container in 10 minutes |
@@ -254,6 +257,8 @@ Assumes one store holding every rank's files. Details:
   inference. Not known: the error, which rank or generation failed, and the
   backend it used: the step was cut off and its JUnit was not written.
   *Cause not determined; detail lost.*
+- A rank that hangs without exiting. *No test case yet.* By PyTorch's defaults the
+  other ranks notice after 10 minutes on NCCL (30 on Gloo).
 - Multi-node. *Needs hardware:* more than one node.
 - Chunked comm/compute pipelining. *Not implemented:* a forward-pass restructure with the host syncs removed.
 

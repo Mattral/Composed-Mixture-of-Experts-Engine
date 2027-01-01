@@ -121,7 +121,7 @@ STAGES = {
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
     "h100_router": ("H100", "H100", 1, 2.0, 16, 300, 120),
     # train.py for 2,000 steps with nobody killed, so the run is longer than the
-    # 30 s grace period of the health check. Hard cap 420 s ($0.20).
+    # 30 s grace period of its old health check. Hard cap 420 s ($0.20).
     "health_t4x2": ("T4:2", "T4", 2, 8.0, 32, 420, 150),
     # benchmarks/kill_resume.py with both attempts longer than that grace
     # period. Hard cap 900 s ($0.70).

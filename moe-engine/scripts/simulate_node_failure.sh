@@ -2,13 +2,13 @@
 # scripts/simulate_node_failure.sh
 #
 # Chaos test: pick 4 worker pods at random in the active TorchElastic run
-# and SIGKILL them. Confirms the elastic harness:
-#   1. Detects the loss via heartbeat / monitored_barrier timeout.
-#   2. Tears down the dead ranks.
-#   3. Re-rendezvouses surviving workers.
-#   4. Reshards experts via ClusterStateMachine.reshard.
-#   5. Reloads the latest async checkpoint from S3.
-#   6. Resumes training without operator intervention.
+# and SIGKILL them. This script only kills; it checks nothing. What to look
+# for in the trainer logs:
+#   1. torchrun sees that a worker exited and stops the others.
+#   2. It starts every rank again, if --max-restarts allows it.
+#   3. Every rank loads the newest complete checkpoint from
+#      checkpoint.local_dir and logs "Resumed at step N".
+# The Kubernetes path of this script has not been run.
 #
 # Usage (Kubernetes):
 #   ./simulate_node_failure.sh                 # 4 random pods
@@ -52,4 +52,4 @@ echo "[chaos] killing $NUM_TO_KILL pods:" $PODS
 for pod in $PODS; do
   kubectl delete "$pod" --grace-period=0 --force --wait=false
 done
-echo "[chaos] kill sent. Watch for elastic recovery in the trainer logs."
+echo "[chaos] kill sent. Watch for 'Resumed at step' in the trainer logs."

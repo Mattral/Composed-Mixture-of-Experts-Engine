@@ -162,9 +162,11 @@ TORCH_NCCL_ASYNC_ERROR_HANDLING=1
 TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC=30
 ```
 
-`ASYNC_ERROR_HANDLING=1` aborts the process on any NCCL collective error rather
-than hanging. `HEARTBEAT_TIMEOUT_SEC=30` detects stuck collectives (e.g., from
-a dead peer) within 30 seconds. Both are set in `pkg/elastic/fault_monitor.py`
+`ASYNC_ERROR_HANDLING=1` aborts the process on any NCCL collective error or
+timeout rather than hanging. `HEARTBEAT_TIMEOUT_SEC=30` aborts it when NCCL's own
+watchdog thread is stuck for 30 seconds. It does not shorten the timeout of a
+collective that waits for another rank (10 minutes by default). Both are set in
+`pkg/elastic/fault_monitor.py`
 and in the Docker image via the `ENV` directive.
 
 ---

@@ -46,9 +46,13 @@ Atomic rename (`tmp → final`) on Tier 1 ensures every NVMe checkpoint is eithe
 fully present or absent — no partial reads possible even if the node is killed
 during the write.
 
-After a node drop, `ElasticTrainerHarness.recover()` reads from Tier 1 (NVMe,
-local, fast) rather than Tier 2 (S3, remote, slow). Tier 2 is the durable
-fallback if the NVMe node itself is lost.
+After a restart, each rank reads the newest complete step from Tier 1 (NVMe,
+local, fast) rather than Tier 2 (S3, remote, slow). Tier 2 keeps a durable copy.
+
+*Corrected 2027-01-01:* this paragraph named `ElasticTrainerHarness.recover()`,
+which is removed, and called Tier 2 the fallback if the node is lost. `load()`
+can read a missing file from Tier 2, but `latest_step()` looks at Tier 1 only, so
+a restart on a node with an empty NVMe starts at step 0.
 
 ## Consequences
 
@@ -60,7 +64,8 @@ fallback if the NVMe node itself is lost.
 
 **Negative / trade-offs:**
 - Recovery requires the same node (or a node with the same NVMe mount) to use the fast path.
-- If the NVMe node is permanently lost, recovery falls back to S3 (slower).
+- If the NVMe node is permanently lost, its checkpoints have to be copied back
+  from S3 by hand before the restart.
 - Background thread complexity adds a failure mode: if the background thread raises, it is logged and the run continues without checkpointing until the next interval.
 
 ## Alternatives rejected

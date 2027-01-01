@@ -154,8 +154,9 @@ NVMe is fast (3–7 GB/s sequential) and local; S3 is durable and remote. The
 training process pays only the D2H copy cost (typically 10–50 ms for a sharded
 parameter chunk over NVLink). All I/O runs in background threads. If a node dies
 after committing to NVMe but before S3, the checkpoint is still recoverable from
-local disk if the NVMe survives. If the node is completely lost, S3 provides
-durability.
+local disk if the NVMe survives. If the node is completely lost, the files are
+still in S3, but a restart does not look for them there by itself:
+`latest_step()` reads the local tier only.
 
 **Atomic writes:** Every checkpoint shard is written as a tmp file and renamed
 to its final path. Rename is atomic on POSIX filesystems. A partial write (power
@@ -163,11 +164,11 @@ failure mid-write) leaves only the tmp file, which is ignored on resume.
 `O_DIRECT` bypasses the page cache: the kernel cannot defer writes, so the NVMe
 controller receives them in the correct order.
 
-**Reshard on recovery:** `ClusterStateMachine.reshard()` computes a new expert
-→ rank assignment using `_largest_divisor_le(E, new_ep_size)` to find the
-largest valid EP size ≤ the surviving world. The round-robin remainder
-distribution ensures no expert is ever stranded. The CSM transitions through
-`DRAINING → RECOVERING → RESUMED` phases with explicit state checks.
+**Recovery:** a restart by torchrun with the same number of ranks; each rank
+loads the newest complete checkpoint
+([sequence and limits](ARCHITECTURE.md#fault-recovery-sequence)).
+`ClusterStateMachine.reshard()` computes an expert → rank plan for fewer ranks.
+It is experimental: unit tests cover the plan, and nothing applies it.
 
 **Rendezvous backend selection:**  
 - `c10d` (default): simpler; suitable for ≤ 100 nodes; no external dependency.

@@ -44,7 +44,8 @@ decision flows from that premise. That scale has not been run.
 | **WandB integration** | ✅ v0.3 | `WandBSink`; active when `WANDB_API_KEY` set; `--wandb-project` flag; `log_config()` records hyperparameters |
 | **Pydantic MoEConfig** | ✅ v0.3.2 | Validated hierarchical config; env-var overrides; `ConfigValidationError` with field paths |
 | **Async two-tier checkpointing** | ✅ CI-verified (CPU suite) | Pinned host → NVMe (O_DIRECT, 256 MB chunks, atomic rename) → S3 |
-| **TorchElastic state machine** | ✅ CPU unit tests in push CI | Evict → reshard (round-robin) → reload. The SIGKILL chaos scenario is not part of push CI. |
+| **Recovery after a dead worker** | ✅ Manual runs | torchrun restarts every rank and each one loads the newest complete checkpoint; see [Fault Recovery Sequence](#fault-recovery-sequence). Runs: [status.md](status.md#gpu-runs-modal). Resuming on fewer ranks is not implemented. |
+| **Expert reshard plan** | Experimental; unit tests in push CI | `ClusterStateMachine.reshard()` computes an expert → rank plan for fewer ranks. Nothing applies it. |
 | **Etcd rendezvous** | ✅ v0.2 | `ElasticTrainerHarness` backend selector; c10d (<100 nodes) / etcd (>100) |
 | **Prometheus metrics** | ✅ v0.3 | Optional in-process `/metrics` endpoint; 10 gauges (incl. `expert_compute_ms`, `comm_compute_overlap_ratio`) |
 | **Docker + docker-compose** | ✅ v0.2 | Multi-stage image; 1/4/8-GPU compose targets; monitoring stack. The Docker CI job is `workflow_dispatch` only; runs: [status.md](status.md). |
@@ -136,9 +137,9 @@ train.py
 ├── pkg/elastic/
 │   └── fault_monitor.py        AsyncCheckpointer (NVMe + S3 two-tier)
 │                               LocalNVMeAdapter / S3Adapter
-│                               ClusterStateMachine (RUNNING→DRAINING→RECOVERING→RESUMED)
+│                               ClusterStateMachine (experimental, not used by train.py)
 │                               ElasticTrainerHarness
-│                               _largest_divisor_le (resharding math)
+│                               _largest_divisor_le (experimental, as above)
 │
 ├── pkg/telemetry/
 │   └── logger.py               StructuredLogger (thread-safe JSONL)
@@ -208,8 +209,8 @@ is verified by 2-rank `mp.spawn` tests.
 
 **Expert Parallelism (EP):**
 Each EP rank owns `E // ep_size` experts; remainder experts are assigned
-round-robin to the lowest-indexed EP ranks so resharding after a node drop
-never leaves any expert unowned. Token dispatch uses `all_to_all_single` on
+round-robin to the lowest-indexed EP ranks, so every expert has an owner.
+Token dispatch uses `all_to_all_single` on
 a dedicated high-priority CUDA stream (`_CommStream`, singleton per device
 index). The current stream waits for the dispatch before expert FFN compute starts,
 so the two are serialized: a profiler trace (2× L4, ep=2) shows no overlap. A CUDA event
@@ -322,40 +323,59 @@ The training thread pays only the D2H copy cost (~tens of ms per shard).
 All disk I/O and network I/O runs in the background. Atomic rename ensures
 every checkpoint on NVMe is either fully present or absent — no partial reads.
 
-After a node drop, `ElasticTrainerHarness.recover()` calls
-`AsyncCheckpointer.load()` which reads from the NVMe tier (fast, local) rather
-than S3 (slow, remote), keeping recovery time under 30 seconds even for large
-shards.
+After a restart, `train.py` asks `AsyncCheckpointer.latest_step()` for the newest
+complete step and loads it. `latest_step()` looks at the NVMe tier only, so a
+restart never reads from S3: on a node with an empty NVMe it begins at step 0,
+even if S3 holds checkpoints. `load()` can fetch a missing file from S3, but only
+for a step the caller names.
 
 ---
 
 ## Fault Recovery Sequence
 
+Recovery is a restart by torchrun. Nothing inside a running process repairs the
+job.
+
 ```
-Node death detected (SIGTERM or health_check timeout)
+A worker process dies
         │
         ▼
-ClusterStateMachine → RUNNING → DRAINING
-        │  (drain in-flight micro-batches from 1F1B pipeline)
+torchrun agent → SIGTERM to the other workers, SIGKILL after 30 s
+        │
         ▼
-AsyncCheckpointer → flush in-flight NVMe write
-        │  (wait for background thread; atomic rename guarantees integrity)
+torchrun agent → starts every rank again, if --max-restarts allows it
+        │  (same number of ranks; c10d or etcd rendezvous)
         ▼
-TorchElastic → restart dead rank, re-init process group
-        │  (c10d rendezvous or etcd; new world_size = old - dead_ranks)
+train.py → new process group, new model
+        │
         ▼
-ClusterStateMachine → DRAINING → RECOVERING
-        │  new_ep_size = _largest_divisor_le(E, new_world_size)
-        │  expert resharding: round-robin to surviving EP ranks
+AsyncCheckpointer.latest_step() → newest step that every rank wrote completely
+        │
         ▼
-AsyncCheckpointer → load(model, optimizer, latest_step, rank)
-        │  (reads from NVMe tier; ~seconds even at 7B param scale)
+AsyncCheckpointer.load(model, optimizer, step, rank)
+        │
         ▼
-ClusterStateMachine → RECOVERING → RESUMED
-        │  training continues with reduced world_size
-        ▼
-Background → S3 upload of post-recovery checkpoint
+Training continues at step + 1; the steps after the checkpoint run again
 ```
+
+**Limits:**
+
+- torchrun's default is `--max-restarts=0`: a dead worker then ends the job.
+  `scripts/launch.sh` and `deploy/k8s/training-job-multinode.yaml` set 10.
+  `deploy/k8s/training-job.yaml`, the docker-compose services, the command in the
+  Dockerfile and `moe train --nproc N` do not set it.
+- All ranks have to share `checkpoint.local_dir`. If each node has its own
+  directory, no step is complete there and a restart begins at step 0.
+- **A rank that hangs without exiting is found late.** torchrun only watches for
+  processes that exit. The other ranks notice when a collective they wait in
+  passes the process group's timeout; `train.py` sets none, so PyTorch's defaults
+  apply: 10 minutes for NCCL, 30 minutes for Gloo (torch 2.14.1). This comes from
+  PyTorch's source and documentation; a hung rank has not been tested here.
+- Up to v0.3.4 `train.py` also had its own health check every 50 steps. On NCCL it
+  could never pass, so it found no hung rank there and sent healthy jobs into a
+  recovery that broke them (`gpu_runs/results/health_t4x2-0bb1697.json`). On Gloo
+  (CPU only) it could notice, after 30 s, a rank stuck between two steps; such a
+  rank is now found after Gloo's timeout.
 
 ---
 
@@ -395,7 +415,6 @@ Every invariant is asserted at runtime AND has a dedicated test:
 | Weight normalisation: `w.sum(-1) ≈ 1` | `MoERouterFunction.forward()` | `test_kernels_numerics.py` |
 | No NaN in MoE layer output | `DistributedMoELayer.forward()` | `test_distributed_invariants.py` |
 | Config valid at load time | `MoEConfig.from_yaml()` | `test_config.py` (38 tests) |
-| Expert coverage after reshard | `ClusterStateMachine._reshard()` | `test_elastic_v02.py` |
 | Checkpoint retention | `AsyncCheckpointer._prune()` | `test_elastic.py` |
 
 ---
@@ -457,39 +476,22 @@ behaviour inline. When behaviour changes, update one place.
 The following diagrams use [Mermaid](https://mermaid.js.org/) syntax
 (rendered automatically on GitHub and most doc platforms).
 
-### Fault Recovery Sequence
+### Restart After a Dead Worker
 
 ```mermaid
 sequenceDiagram
-    participant TL as Training Loop
-    participant HM as HealthMonitor
-    participant SM as ClusterStateMachine
+    participant TE as torchrun agent
+    participant W as Workers (train.py)
     participant AC as AsyncCheckpointer
-    participant TE as TorchElastic
 
-    TL->>HM: health_check() every 50 steps
-    HM-->>TL: dead_ranks = [rank_3]
-
-    TL->>SM: transition(RUNNING → DRAINING)
-    SM-->>TL: drain in-flight micro-batches
-
-    TL->>AC: flush() — wait for NVMe write
-    AC-->>TL: NVMe checkpoint committed (atomic rename)
-
-    TL->>TE: signal rendezvous reset
-    TE->>TE: restart rank_3, re-init process group
-
-    TL->>SM: transition(DRAINING → RECOVERING)
-    SM->>SM: new_ep_size = _largest_divisor_le(E, new_world_size)
-    SM->>SM: reshard experts round-robin to surviving ranks
-
-    TL->>AC: load(model, optimizer, latest_step)
-    AC-->>TL: model loaded from NVMe tier (~seconds)
-
-    TL->>SM: transition(RECOVERING → RESUMED)
-    TL->>TL: training continues (reduced world_size)
-
-    Note over AC: Background: S3 upload of post-recovery checkpoint
+    Note over W: one worker dies
+    TE->>W: SIGTERM to the others, SIGKILL after 30 s
+    TE->>W: start every rank again (if --max-restarts allows it)
+    W->>W: new process group, new model
+    W->>AC: latest_step()
+    AC-->>W: newest step that every rank wrote completely
+    W->>AC: load(model, optimizer, step, rank)
+    W->>W: training continues at step + 1
 ```
 
 ### Async Two-Tier Checkpoint Sequence

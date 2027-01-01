@@ -14,7 +14,7 @@ Both drafts describe the codebase at v0.3.3 or earlier. On these points they no 
 | Sequence-parallel fusion | Backward all-gather replaced by a single all-reduce, validated at 2 ranks | The all-reduce was incorrect. The fused path for a replicated weight needs no collective at all (ADR-007) |
 | EP, TP and SP gradients | Not discussed | Gradients were wrong whenever any parallel dimension was > 1, until the October 2026 fixes (ADR-010). They now match a dense reference on CPU/Gloo in push CI. The October work also changed the training objective and made the router losses train the router (ADR-011) |
 | Capacity dropping | Applied per top-k slot; over-capacity slots get zero combine weight | Per expert across slots, slot-major, dropped before dispatch (ADR-011, F12) |
-| Test counts | Counts at the time of writing | See `README.md`, "Test Suite" |
+| Test counts | Counts at the time of writing | See `docs/status.md`, "Test counts" |
 
 The router-kernel speedups in the drafts are versus the CPU reference path; see the corrections below.
 

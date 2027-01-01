@@ -119,7 +119,8 @@ make chaos-a
 | `test_distributed_invariants.py` | 2 | 2 | Token conservation + backward NaN (4-process Gloo) — ✅ ADR-009 |
 | `test_moe_layer.py` | 0/2 | 18 | DistributedMoELayer per-token correctness (ADR-009) |
 | `test_elastic.py` | 0 | 7 | Async checkpointing core (NVMe + S3 mock) |
-| `test_elastic_v02.py` | 0 | 30 | Expert resharding after node drop |
+| `test_elastic_v02.py` | 0 | 30 | Checkpoint retention and resume; the experimental reshard plan, which nothing applies |
+| `test_false_recovery.py` | 2 | 1 | `train.py` on 2 Gloo ranks never sends a healthy job into recovery |
 | `test_mfu.py` | 0 | 6 | MFU formula correctness |
 | `test_mfu_v02.py` | 0 | 17 | `MFUAccountant` streaming tracker |
 | `test_telemetry.py` | 0 | 28 | `StructuredLogger` JSONL output; overlap ratio field |

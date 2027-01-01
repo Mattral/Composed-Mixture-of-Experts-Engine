@@ -173,9 +173,14 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 - EP all-to-alls run on a dedicated communication stream but are serialized with
   compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap
   (`6428f1a`). Chunked comm/compute pipelining is not implemented.
+- Recovery is a restart by torchrun with the same number of ranks. `train.py`
+  has no health check of its own, so a rank that hangs without exiting is found
+  only when a collective times out ([limits](docs/ARCHITECTURE.md#fault-recovery-sequence)).
 - Chaos A (node kill) has not been run with `train.py`; the results below are
   per backend, each with its time limit. `train.py` itself has one
-  kill-and-resume run on 4× T4 ([results](docs/evidence/train_evidence_results.md)). Detail:
+  kill-and-resume run on 4× T4 ([results](docs/evidence/train_evidence_results.md)),
+  one with a kill during a save and one with longer attempts
+  ([GPU runs](docs/status.md#gpu-runs-modal)). Detail:
   [`docs/status.md`](docs/status.md#chaos-scenario-a).
 
   ![Chaos scenario A](docs/figures/chaos_a.svg)
@@ -217,7 +222,7 @@ Planned work and priorities: [`roadmap.md`](roadmap.md).
 moe-engine/            installable package (pyproject.toml, train.py, Makefile)
   pkg/kernels/         Triton router, forward and analytic backward, CPU fallback
   pkg/distributed/     mesh, EP, TP, SP, PP, FSDP2, autograd collectives, grad sync
-  pkg/elastic/         async checkpointing, cluster state machine, recovery
+  pkg/elastic/         async checkpointing, resume after a torchrun restart
   pkg/telemetry/       structured logger and sinks
   configs/             smoke, default and large_scale YAML
   tests/               29 test files; counts in docs/status.md
