@@ -377,10 +377,10 @@ class DistributedMoELayer(nn.Module):
         # token goes to must not flip on bf16 rounding of the gate logits.
         with torch.autocast(device_type=flat.device.type, enabled=False):
             idx, weights, dispatch_cnt, *logits = self.router(flat.float())
+            self.aux_z_sum = self.aux_lb_sum = None
+            if self.aux_losses:
+                self.aux_z_sum, self.aux_lb_sum = self._aux_loss_sums(logits[0], idx)
         weights = weights.to(flat.dtype)
-        self.aux_z_sum = self.aux_lb_sum = None
-        if self.aux_losses:
-            self.aux_z_sum, self.aux_lb_sum = self._aux_loss_sums(logits[0], idx)
 
         # ---- Capacity-based token dropping (optional, off by default) ----
         # When enabled, each expert accepts at most

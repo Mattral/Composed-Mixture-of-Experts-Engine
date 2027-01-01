@@ -8,6 +8,7 @@ state stay float32; ``train_step`` runs the forward pass under
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -121,7 +122,7 @@ def _one_step(dtype: str):
 
 def test_bf16_config_keeps_float32_master_weights():
     model, opt, _, loss = _one_step("bfloat16")
-    assert loss == loss  # not NaN
+    assert math.isfinite(loss)
     for name, p in model.named_parameters():
         assert p.dtype == torch.float32, name
         assert p.grad is not None and p.grad.dtype == torch.float32, name
@@ -138,6 +139,34 @@ def test_bf16_config_computes_in_bf16():
 def test_float32_config_computes_in_float32():
     _, _, seen, _ = _one_step("float32")
     assert seen == {"expert": torch.float32, "lm_head": torch.float32}
+
+
+def _grads_after_one_step(dtype: str):
+    """One train_step (aux losses at their default weights, clipping on) from
+    the same initial weights and batches; returns the loss and the gradients."""
+    cfg = _tiny(dtype)
+    topo = _topo()
+    torch.manual_seed(0)
+    model = build_model(cfg, topo)
+    opt = torch.optim.SGD(model.parameters(), lr=0.0)
+    m = cfg.model
+    batches = [micro_batch(3, 0, a, topo, 4, m.sequence_length, m.vocab_size) for a in range(2)]
+    loss = train_step(model, opt, topo, batches, cfg)
+    return loss, {n: p.grad.detach().clone() for n, p in model.named_parameters()}
+
+
+def test_bf16_step_matches_float32_step():
+    """The real model and train_step: bf16 gradients within 3e-2 relative L2
+    error of the float32 gradients, and the losses within 1e-2 (bf16 unit
+    roundoff 2**-8 ~ 3.9e-3; a wrong scaling would give errors near 1)."""
+    loss32, g32 = _grads_after_one_step("float32")
+    loss16, g16 = _grads_after_one_step("bfloat16")
+    assert abs(loss16 - loss32) <= 1e-2 * abs(loss32), (loss16, loss32)
+    rel = {n: float((g16[n] - g32[n]).norm() / g32[n].norm()) for n in g32 if g32[n].norm() > 0}
+    assert rel, "no gradients compared"
+    worst = max(rel, key=rel.get)
+    assert rel[worst] <= 3e-2, (worst, rel[worst])
+    assert max(rel.values()) > 0.0  # bf16 really changed the numbers
 
 
 def test_small_update_survives_in_float32_but_not_in_bf16():

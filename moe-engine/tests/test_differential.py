@@ -1031,6 +1031,11 @@ def _layout_worker(rank: int, ws: int, cfg: dict) -> list:
     for mb in range(_LMB):
         with torch.autocast(device_type=DEVICE_TYPE, dtype=torch.bfloat16, enabled=amp):
             y = model(X[mb][mine])
+        if amp:
+            # Without this, a no-op autocast would pass at float32 accuracy.
+            checks.append(
+                check("fwd", "bf16 autocast active", y.dtype == torch.bfloat16, str(y.dtype))
+            )
         y = y.float()
         checks.append(compare("fwd", f"micro-batch {mb} output", y, y_ref[mb]))
         loss = _token_loss_sum(y, T[mb][mine], M[mb][mine])
@@ -1060,6 +1065,9 @@ def _layout_worker(rank: int, ws: int, cfg: dict) -> list:
         grad = _full(p.grad) if p.grad is not None else None
         checks.append(compare("grad", f"{n}.grad", grad, ref_grads[n]))
     torch.optim.SGD(model.parameters(), lr=LR).step()
+    # In the bf16 cases this check is weak (the weights dominate the norm, and
+    # the update is a few percent of them); the gradient checks above carry
+    # the signal there.
     for n, p in model.named_parameters():
         checks.append(compare("step", f"{n} after SGD step", _full(p.detach()), ref_after[n]))
     return checks

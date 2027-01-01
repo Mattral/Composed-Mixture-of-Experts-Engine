@@ -168,6 +168,7 @@ class ToyMoEModel(nn.Module):
         # the optimizer updates. ``model.dtype`` is the compute dtype, applied
         # by autocast around the forward pass (see ``compute_dtype``).
         dtype = torch.float32
+        compute_dtype(cfg)  # fails early for a dtype train_step cannot run
         H = m.hidden_dim
 
         self.embed = nn.Embedding(m.vocab_size, H, dtype=dtype)
