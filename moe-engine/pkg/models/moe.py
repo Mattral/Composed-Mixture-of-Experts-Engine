@@ -25,7 +25,7 @@ Public API
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Optional
 
 import torch
 import torch.nn as nn
@@ -48,11 +48,21 @@ def _get_register_model():
     return register_model
 
 
-_DTYPE_MAP: Dict[str, torch.dtype] = {
-    "float32": torch.float32,
-    "bfloat16": torch.bfloat16,
-    "float16": torch.float16,
-}
+def compute_dtype(cfg: MoEConfig) -> Optional[torch.dtype]:
+    """The autocast dtype for the forward pass, or ``None`` for float32.
+
+    ``bfloat16`` means: weights, gradients and optimizer state stay float32
+    (master weights), and the forward pass runs under
+    ``torch.autocast(dtype=torch.bfloat16)``, which computes matrix products
+    in bf16 and keeps reductions, softmax and the loss in float32. Routing
+    always runs in float32 (``DistributedMoELayer``). ``float16`` is not
+    supported: it would need loss scaling.
+    """
+    if cfg.model.dtype == "float32":
+        return None
+    if cfg.model.dtype == "bfloat16":
+        return torch.bfloat16
+    raise ValueError(f"model.dtype={cfg.model.dtype} is not supported for training")
 
 
 # ===========================================================================
@@ -154,7 +164,10 @@ class ToyMoEModel(nn.Module):
     def __init__(self, cfg: MoEConfig, topology: ParallelTopology):
         super().__init__()
         m = cfg.model
-        dtype = _DTYPE_MAP.get(m.dtype, torch.float32)
+        # Parameters are always stored in float32: they are the master weights
+        # the optimizer updates. ``model.dtype`` is the compute dtype, applied
+        # by autocast around the forward pass (see ``compute_dtype``).
+        dtype = torch.float32
         H = m.hidden_dim
 
         self.embed = nn.Embedding(m.vocab_size, H, dtype=dtype)

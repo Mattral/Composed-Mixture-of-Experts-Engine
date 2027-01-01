@@ -66,7 +66,7 @@ from pkg.elastic.fault_monitor import (
 from pkg.elastic.fault_monitor import (
     ElasticTrainerHarness,
 )
-from pkg.models.moe import build_model
+from pkg.models.moe import build_model, compute_dtype
 from pkg.telemetry.logger import StepRecord, StructuredLogger
 from pkg.utils.config import MoEConfig, load_config
 from pkg.utils.mfu import MFUAccountant, compute_moe_flops
@@ -171,23 +171,31 @@ def train_step(model, optimizer, topology, batches, cfg) -> float:
     """
     vocab = cfg.model.vocab_size
     z_w, lb_w = cfg.training.z_loss_weight, cfg.training.load_balance_weight
+    # bf16: the weights stay float32 (master weights); autocast runs the
+    # forward pass's matrix products in bf16. Backward runs outside it, and
+    # gradients arrive in the weights' dtype, float32.
+    amp_dtype = compute_dtype(cfg)
     optimizer.zero_grad(set_to_none=True)
     total_loss = 0.0
     local_tokens = 0
     for ids, targets in batches:
-        logits = model(ids)
-        ce_loss = torch.nn.functional.cross_entropy(
-            logits.view(-1, vocab).float(),
-            targets.view(-1),
-            reduction="sum",
-        )
+        with torch.autocast(
+            device_type=ids.device.type, dtype=amp_dtype, enabled=amp_dtype is not None
+        ):
+            logits = model(ids)
+            ce_loss = torch.nn.functional.cross_entropy(
+                logits.view(-1, vocab).float(),
+                targets.view(-1),
+                reduction="sum",
+            )
+            # Router auxiliary losses from every MoE layer (F5): tensor sums
+            # over this rank's tokens, normalised with the CE sum by
+            # finalize_grads.
+            loss = ce_loss
+            if z_w > 0.0 or lb_w > 0.0:
+                z_sum, lb_sum = collect_aux_losses(model)
+                loss = loss + z_w * z_sum + lb_w * lb_sum
         local_tokens += int((targets != -100).sum())  # cross_entropy's ignore_index
-        # Router auxiliary losses from every MoE layer (F5): tensor sums over
-        # this rank's tokens, normalised with the CE sum by finalize_grads.
-        loss = ce_loss
-        if z_w > 0.0 or lb_w > 0.0:
-            z_sum, lb_sum = collect_aux_losses(model)
-            loss = loss + z_w * z_sum + lb_w * lb_sum
         loss.backward()
         total_loss += float(ce_loss.detach().item())  # log CE only
 
@@ -223,21 +231,17 @@ def _get_lr(step: int, warmup_steps: int, max_steps: int, lr: float) -> float:
 def unsupported_dtype_reason(dtype: str) -> Optional[str]:
     """Why ``train.py`` refuses ``dtype``, or ``None`` if it can train in it.
 
-    Only float32 trains correctly today. With ``bfloat16`` or ``float16`` the
-    model is built in that dtype, so the weights, the gradients and the AdamW
-    state are all stored in it: there are no float32 master weights. With
-    data parallelism above 1, FSDP2 also stops at the first forward pass,
-    because the root unit then holds half-precision weights next to the
-    float32 norm weights.
+    ``float32`` and ``bfloat16`` train; with ``bfloat16`` the weights stay
+    float32 and autocast computes in bf16 (``pkg.models.moe.compute_dtype``).
+    ``float16`` is refused: without loss scaling, small gradients underflow
+    to zero in float16's narrow range.
     """
-    if dtype == "float32":
+    if dtype in ("float32", "bfloat16"):
         return None
     return (
-        f"model.dtype={dtype} is not supported by train.py yet: the weights, "
-        "gradients and optimizer state would be stored in "
-        f"{dtype} (no float32 master weights), and with data parallelism "
-        "above 1 FSDP2 stops at the first step. Set model.dtype: float32. "
-        "See 'Known limits' in README.md."
+        f"model.dtype={dtype} is not supported by train.py: float16 needs loss "
+        "scaling, which train.py does not have. Set model.dtype: bfloat16 or "
+        "float32. See 'Known limits' in README.md."
     )
 
 
@@ -350,11 +354,10 @@ def main() -> None:
     # Ranks may have initialised replicated params differently; make every
     # replica identical before FSDP2 wrapping and optimizer creation (F14-init).
     broadcast_replicated_params(model, topology)
-    model = apply_fsdp2(
-        model,
-        topology,
-        mixed_precision_dtype=(torch.bfloat16 if cfg.model.dtype == "bfloat16" else None),
-    )
+    # No FSDP2 mixed-precision dtype: parameters stay float32 in the
+    # all-gathers too, and bf16 compute comes from autocast in train_step, the
+    # same way at every layout (at dp = 1 there is no FSDP2 at all).
+    model = apply_fsdp2(model, topology)
 
     lr = cfg.training.learning_rate
     optimizer = torch.optim.AdamW(

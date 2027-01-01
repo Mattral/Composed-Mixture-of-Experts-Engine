@@ -96,6 +96,9 @@ from tests._differential import (  # noqa: E402
 
 pytestmark = pytest.mark.cpu
 
+# The float32 comparison; _layout_worker wraps it for its bf16 cases.
+_compare = compare
+
 SEED = 1234
 
 # Forced imbalance: expert 0 (always owned by EP rank 0) gets a gate column
@@ -850,6 +853,10 @@ _LMASK = ((7, 2, 5, 1), (3, 6, 0, 4))
 # Auxiliary-loss weights for the aux-* layouts: large enough that the router
 # gradient is dominated by them, so a wrong f_e or a TP double count shows.
 _W_Z, _W_LB = 0.05, 0.5
+# Relative L2 error allowed for the bf16 cases: bf16's unit roundoff is
+# 2**-8 (about 3.9e-3); 3e-2 is about 8 units. A wrong normalisation or a
+# missing reduction gives errors near 1.
+_BF16_REL = 3e-2
 
 
 class _LayoutModel(nn.Module):
@@ -1002,6 +1009,17 @@ def _layout_worker(rank: int, ws: int, cfg: dict) -> list:
     # divides by the global token count once per step (ADR-011).
     model = apply_fsdp2(model, topo)
     checks = []
+    # bf16 cases: the engine's forward runs under bf16 autocast on float32
+    # weights, against the float32 dense reference, at a relative tolerance
+    # (_BF16_REL) instead of the float32 allclose.
+    amp = bool(cfg.get("amp"))
+
+    def compare(kind, name, actual, expected):
+        res = _compare(kind, name, actual, expected)
+        if amp:
+            res["ok"] = res["rel"] <= _BF16_REL and "shape" not in res["note"]
+        return res
+
     collect_aux_losses = None
     if cfg.get("aux"):
         try:
@@ -1011,7 +1029,9 @@ def _layout_worker(rank: int, ws: int, cfg: dict) -> list:
                 checks.append(check(kind, "engine collect_aux_losses", False, repr(exc)))
     local_tokens = 0
     for mb in range(_LMB):
-        y = model(X[mb][mine])
+        with torch.autocast(device_type=DEVICE_TYPE, dtype=torch.bfloat16, enabled=amp):
+            y = model(X[mb][mine])
+        y = y.float()
         checks.append(compare("fwd", f"micro-batch {mb} output", y, y_ref[mb]))
         loss = _token_loss_sum(y, T[mb][mine], M[mb][mine])
         if collect_aux_losses is not None:
@@ -1074,6 +1094,15 @@ _LAYOUT_CASES = [
     ("clip-dp2-ep2", dict(dp=2, ep=2, tp=1, clip=True), (), (), ()),
     ("clip-dp2-sp2", dict(dp=2, ep=1, tp=2, clip=True), (), (), ()),
     ("clip-ep2-sp2", dict(dp=1, ep=2, tp=2, clip=True), (), (), ()),
+    # bf16 compute on float32 master weights (autocast), against the float32
+    # dense reference at _BF16_REL.
+    ("bf16-single", dict(dp=1, ep=1, tp=1, amp=True), (), (), ()),
+    ("bf16-dp2", dict(dp=2, ep=1, tp=1, amp=True), (), (), ()),
+    ("bf16-ep2", dict(dp=1, ep=2, tp=1, amp=True), (), (), ()),
+    ("bf16-sp2", dict(dp=1, ep=1, tp=2, amp=True), (), (), ()),
+    ("bf16-dp2-ep2", dict(dp=2, ep=2, tp=1, amp=True), (), (), ()),
+    ("bf16-dp2-sp2", dict(dp=2, ep=1, tp=2, amp=True), (), (), ()),
+    ("bf16-ep2-sp2", dict(dp=1, ep=2, tp=2, amp=True), (), (), ()),
 ]
 
 

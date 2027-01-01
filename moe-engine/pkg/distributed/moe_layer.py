@@ -373,7 +373,11 @@ class DistributedMoELayer(nn.Module):
 
         # ---- Router ----
         self.router.keep_logits = self.aux_losses
-        idx, weights, dispatch_cnt, *logits = self.router(flat)
+        # Routing runs in float32 even under bf16 autocast: which experts a
+        # token goes to must not flip on bf16 rounding of the gate logits.
+        with torch.autocast(device_type=flat.device.type, enabled=False):
+            idx, weights, dispatch_cnt, *logits = self.router(flat.float())
+        weights = weights.to(flat.dtype)
         self.aux_z_sum = self.aux_lb_sum = None
         if self.aux_losses:
             self.aux_z_sum, self.aux_lb_sum = self._aux_loss_sums(logits[0], idx)
@@ -459,7 +463,9 @@ class DistributedMoELayer(nn.Module):
             for i, eid in enumerate(self.local_expert_ids):
                 sel = received_expert_ids == eid
                 if sel.any():
-                    expert_out[sel] = self.experts[i](received[sel])
+                    # Under bf16 autocast the expert returns bf16; the
+                    # buffer keeps the dtype of the tokens it received.
+                    expert_out[sel] = self.experts[i](received[sel]).to(expert_out.dtype)
         if received.requires_grad and not expert_out.requires_grad:
             # No local expert ran: this rank received no tokens for its
             # experts. Keep expert_out in the autograd graph anyway, so this

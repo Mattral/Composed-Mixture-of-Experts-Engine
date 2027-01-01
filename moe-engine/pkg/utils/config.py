@@ -116,8 +116,9 @@ class ModelConfig(BaseModel):
     dtype: str = Field(
         "float32",
         description=(
-            "Training precision. train.py trains only float32 for now; it "
-            "refuses bfloat16 and float16 (no float32 master weights yet)."
+            "Training precision. float32, or bfloat16: float32 weights, "
+            "gradients and optimizer state with bf16 autocast in the forward "
+            "pass. train.py refuses float16 (no loss scaling)."
         ),
     )
 
