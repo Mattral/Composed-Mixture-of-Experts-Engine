@@ -828,9 +828,9 @@ def ep8_l40s(expected_sha: str) -> dict:
 
 
 # --------------------------------------------------------------------------
-# train.py for longer than the health check's 30 s grace period
+# train.py for longer than the 30 s grace period of its old health check
 # --------------------------------------------------------------------------
-GRACE_S = 30.0  # elastic.drop_grace_period_s in configs/evidence_t4.yaml
+GRACE_S = 30.0  # the old elastic.drop_grace_period_s
 LOG_COUNTS = (
     "monitored_barrier failed",
     "Rank drop",
@@ -868,11 +868,26 @@ def _segment(seg: list) -> dict:
         "records": len(steps),
         "every_step_once": steps == list(range(steps[0], steps[-1] + 1)),
         "seconds": round(seg[-1][2] - t0, 1),
-        # Multiples of 50 logged after the grace period: where the health check
-        # of train.py can misfire.
+        # Multiples of 50 logged after the grace period: where the old health
+        # check of train.py could misfire.
         "multiples_of_50_after_grace": sum(s % 50 == 0 and t - t0 > GRACE_S for s, _, t in seg),
         "loss_every_50": {s: v for s, v, _ in seg if s % 50 == 0},
     }
+
+
+def _checks(step: dict, segments: list, passed: bool) -> dict:
+    """The stage's verdict. ``status`` in the record only says that the stage
+    returned; a run too short to reach the old misfire does not pass."""
+    out = {
+        "run_passed": passed,
+        "every_step_once": bool(segments) and all(s["every_step_once"] for s in segments),
+        "long_enough": bool(segments)
+        and all(s["multiples_of_50_after_grace"] > 0 for s in segments),
+        "no_recovery_lines": not any(step["log_counts"][k] for k in LOG_COUNTS[:3]),
+    }
+    out["pass"] = all(out.values())
+    step["summary"] = f"pass={out['pass']} {out}"
+    return out
 
 
 def _run_health(steps: int = 2000, limit: int = 300) -> dict:
@@ -918,7 +933,6 @@ def _run_health(steps: int = 2000, limit: int = 300) -> dict:
             proc.wait()
     step = {"cmd": " ".join(cmd), "env": env, "rc": rc, "seconds": round(time.time() - t0, 1)}
     step.update(_train_log(out))
-    step["summary"] = str(step["log_counts"])
     ranks: dict = {}
     jsonl = Path("/tmp/moe-evidence/logs/step.jsonl")
     for ln in jsonl.read_text().splitlines() if jsonl.exists() else []:
@@ -927,11 +941,16 @@ def _run_health(steps: int = 2000, limit: int = 300) -> dict:
         except json.JSONDecodeError:
             continue  # a line cut off by a kill
         ranks.setdefault(r["rank"], []).append((r["step"], r["loss"], r["ts"]))
+    per_rank = {r: _segment(v) for r, v in sorted(ranks.items())}
+    done = len(per_rank) == torch.cuda.device_count() and all(
+        (s["first_step"], s["last_step"]) == (0, steps - 1) for s in per_rank.values()
+    )
     return {
         "env": _env_info(),
+        "checks": _checks(step, list(per_rank.values()), rc == 0 and done),
         "steps": [step],
         "max_steps": steps,
-        "per_rank": {r: _segment(v) for r, v in sorted(ranks.items())},
+        "per_rank": per_rank,
         "container_start_epoch": t_container,
         "container_s": round(time.time() - t_container, 1),
     }
@@ -954,14 +973,15 @@ def _run_kill_long(steps: int = 3000, ckpt: int = 1500) -> dict:
     step = _sh(cmd, timeout=780)
     if (work / "torchrun.out").exists():
         step.update(_train_log(work / "torchrun.out"))
-    res = None
+    res, checks = None, {"pass": False}
     if (work / "result.json").exists():
         res = json.loads((work / "result.json").read_text())
-        segs = res.pop("per_rank")
-        res["per_rank"] = {r: [_segment(x) for x in v if x] for r, v in segs.items()}
-        step["summary"] = " ".join(f"R{i}={res[f'R{i}_pass']}" for i in (1, 2, 3, 4))
+        res["per_rank"] = {r: [_segment(x) for x in v if x] for r, v in res["per_rank"].items()}
+        r1_to_r4 = all(res[f"R{i}_pass"] for i in (1, 2, 3, 4))
+        checks = _checks(step, [s for v in res["per_rank"].values() for s in v], r1_to_r4)
     return {
         "env": _env_info(),
+        "checks": checks,
         "steps": [step],
         "kill_resume": res,
         "container_start_epoch": t_container,
