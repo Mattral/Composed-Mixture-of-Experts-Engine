@@ -1,7 +1,8 @@
 # Modal cost ledger
 
-Estimates come from `modal_app.py` (per-second prices read 2026-12-01, and again
-on 2027-01-01 with no change; the same rates as `modal billing rates`). "Billed" is the settled amount from `modal billing report`, summed per
+Estimates come from `modal_app.py` (per-second prices read 2026-12-01, changed by
+2026-12-03, and read again on 2027-01-01 with no change since 2026-12-03; the same
+rates as `modal billing rates`). "Billed" is the settled amount from `modal billing report`, summed per
 app, checked on 2026-12-03 (runs before 2026-12-03), 2026-12-04 (runs on 2026-12-03), 2026-12-10 (runs on 2026-12-09)
 and 2026-12-11 (runs on 2026-12-04 and 2026-12-10; `results/billing_report_2026-12-01_to_2026-12-10.json` holds this
 project's lines of the report for 2026-12-01 to 2026-12-10). The workspace's bill also has apps of other projects, which

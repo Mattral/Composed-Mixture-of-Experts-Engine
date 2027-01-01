@@ -365,7 +365,11 @@ Training continues at step + 1; the steps after the checkpoint run again
   `deploy/k8s/training-job.yaml`, the docker-compose services, the command in the
   Dockerfile and `moe train --nproc N` do not set it.
 - All ranks have to share `checkpoint.local_dir`. If each node has its own
-  directory, no step is complete there and a restart begins at step 0.
+  directory, no step is complete there and a restart begins at step 0. The
+  Kubernetes jobs don't meet this yet: they mount their volume at `/mnt/ckpts`,
+  while `configs/default.yaml` writes to `/mnt/nvme/moe-engine/ckpts` and the
+  ConfigMap sets no `MOE_CHECKPOINT__LOCAL_DIR`, so their checkpoints stay in
+  the container.
 - **A rank that hangs without exiting is found late.** torchrun only watches for
   processes that exit. The other ranks notice when a collective they wait in
   passes the process group's timeout; `train.py` sets none, so PyTorch's defaults

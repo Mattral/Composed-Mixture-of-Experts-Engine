@@ -2,13 +2,14 @@
 # scripts/simulate_node_failure.sh
 #
 # Chaos test: pick 4 worker pods at random in the active TorchElastic run
-# and SIGKILL them. This script only kills; it checks nothing. What to look
-# for in the trainer logs:
-#   1. torchrun sees that a worker exited and stops the others.
-#   2. It starts every rank again, if --max-restarts allows it.
-#   3. Every rank loads the newest complete checkpoint from
-#      checkpoint.local_dir and logs "Resumed at step N".
-# The Kubernetes path of this script has not been run.
+# and delete them. This script only kills; it checks nothing. Deleting a pod
+# also kills its torchrun agent, so recovery depends on Kubernetes recreating
+# the pod and the agents meeting again in a new rendezvous. What to look for in
+# the trainer logs: every rank loads the newest complete checkpoint from
+# checkpoint.local_dir and logs "Resumed at step N".
+# Not run. Known problems: the default selector app=moe-engine matches no pod
+# of deploy/k8s (they use app=moe-training and app=moe-training-multinode; pass
+# -l), and the -r path's `pgrep -f "RANK=$r"` cannot see environment variables.
 #
 # Usage (Kubernetes):
 #   ./simulate_node_failure.sh                 # 4 random pods

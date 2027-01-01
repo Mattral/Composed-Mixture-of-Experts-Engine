@@ -312,7 +312,9 @@ The elastic checkpoint stack writes in two tiers:
 On resume, `train.py` looks for the newest complete step in the local tier only.
 If the node is replaced after a failure, copy the checkpoints back from the
 remote tier first; otherwise the job starts at step 0. With several nodes,
-`checkpoint.local_dir` has to be a directory that all of them share.
+`checkpoint.local_dir` has to be a directory that all of them share. The
+Kubernetes manifests mount that volume at `/mnt/ckpts` but leave `local_dir` at
+its `configs/default.yaml` value; set `MOE_CHECKPOINT__LOCAL_DIR=/mnt/ckpts`.
 
 **PVC sizing:** For a model with P parameters at bf16, each rank's shard is
 approximately `P / (dp_size × ep_size) × 2 bytes`. The PVC should hold at

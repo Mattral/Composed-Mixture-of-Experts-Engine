@@ -59,11 +59,11 @@ a restart on a node with an empty NVMe starts at step 0.
 **Positive:**
 - Training loop sees only the D2H copy cost, not the full I/O cost.
 - Atomic rename guarantees checkpoint integrity even under SIGKILL.
-- Fast recovery (seconds from NVMe vs minutes from S3).
+- Fast resume from NVMe (seconds, against minutes for a copy back from S3).
 - Scenario B (storage stall, 10s injected) passes at 100% — the queue drains without deadlock.
 
 **Negative / trade-offs:**
-- Recovery requires the same node (or a node with the same NVMe mount) to use the fast path.
+- A restart resumes only on the same node, or a node with the same NVMe mount.
 - If the NVMe node is permanently lost, its checkpoints have to be copied back
   from S3 by hand before the restart.
 - Background thread complexity adds a failure mode: if the background thread raises, it is logged and the run continues without checkpointing until the next interval.
@@ -74,4 +74,4 @@ a restart on a node with an empty NVMe starts at step 0.
 
 **Memory-mapped files**: Faster than O_DIRECT for small writes, but O_DIRECT avoids page cache pressure and is more predictable under sustained write load.
 
-**Single S3 tier**: Network latency is 10–100× higher than NVMe. Fast recovery path requires local tier.
+**Single S3 tier**: Network latency is 10–100× higher than NVMe, and resume reads the local tier.

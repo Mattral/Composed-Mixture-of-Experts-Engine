@@ -177,10 +177,10 @@ tokens, independent of the parallel layout (ADR-011). Detail:
   has no health check of its own, so a rank that hangs without exiting is found
   only when a collective times out ([limits](docs/ARCHITECTURE.md#fault-recovery-sequence)).
 - Chaos A (node kill) has not been run with `train.py`; the results below are
-  per backend, each with its time limit. `train.py` itself has one
-  kill-and-resume run on 4× T4 ([results](docs/evidence/train_evidence_results.md)),
-  one with a kill during a save and one with longer attempts
-  ([GPU runs](docs/status.md#gpu-runs-modal)). Detail:
+  per backend, each with its time limit. `train.py` itself has three
+  kill-and-resume runs on 4× T4, one run each: the first
+  ([results](docs/evidence/train_evidence_results.md)), one with a kill during a
+  save and one with longer attempts ([GPU runs](docs/status.md#gpu-runs-modal)). Detail:
   [`docs/status.md`](docs/status.md#chaos-scenario-a).
 
   ![Chaos scenario A](docs/figures/chaos_a.svg)

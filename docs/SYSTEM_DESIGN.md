@@ -332,7 +332,7 @@ literal) and `torch_version` for compatibility diagnostics.
   `retention`
 
 **`ElasticTrainerHarness`** — what `train.py` uses: `install_signal_handlers`,
-`checkpoint`, `shutdown`. It does not recover a job; torchrun restarts it
+`checkpoint`, `shutdown`, and `async_ckpt.latest_step()` and `load()` to resume. It does not recover a job; torchrun restarts it
 ([sequence and limits](ARCHITECTURE.md#fault-recovery-sequence)).
 
 **`ClusterStateMachine`** — experimental, not used by `train.py`.
