@@ -375,8 +375,6 @@ def main() -> None:
         s3_endpoint=os.environ.get("S3_ENDPOINT_URL"),
         retention=cfg.checkpoint.retention,
         async_workers=cfg.checkpoint.async_workers,
-        health_interval_s=cfg.elastic.health_check_interval_s,
-        drop_grace_s=cfg.elastic.drop_grace_period_s,
         min_nodes=cfg.elastic.min_nodes,
     )
     harness = ElasticTrainerHarness(el_cfg, topology)
@@ -390,7 +388,9 @@ def main() -> None:
         logging.info("Resumed at step %d", start_step)
 
     # ----------------------------------------------------------------
-    # Training loop.
+    # Training loop. It does not look for dead ranks: when a worker dies,
+    # torchrun restarts every rank (if --max-restarts allows it), and the lines
+    # above load the newest complete checkpoint.
     # ----------------------------------------------------------------
     max_steps = args.max_steps if args.max_steps is not None else cfg.training.max_steps
     warmup_steps = cfg.training.warmup_steps
@@ -514,12 +514,6 @@ def main() -> None:
 
         if step > 0 and step % cfg.training.ckpt_interval == 0:
             harness.checkpoint(model, optimizer, step)
-
-        if step > 0 and step % 50 == 0:
-            dead = harness.health_check()
-            if dead:
-                logging.warning("Rank drop: %s; entering recovery", dead)
-                topology = harness.recover(model, optimizer, num_experts=cfg.model.num_experts)
 
         if args.profile:
             profile_records.append(

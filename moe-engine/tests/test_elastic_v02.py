@@ -51,8 +51,6 @@ def test_elastic_config_fields():
         s3_endpoint="http://localhost:9000",
         retention=4,
         async_workers=2,
-        health_interval_s=3.0,
-        drop_grace_s=15.0,
         min_nodes=2,
     )
     assert cfg.local_ckpt_dir == "/tmp/ckpts"

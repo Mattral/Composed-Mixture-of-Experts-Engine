@@ -12,10 +12,15 @@ Components
   store (local NVMe → durable S3/MinIO) on background I/O threads. The
   training loop is *never* stalled on a save: snapshot tensors are detached,
   copied to pinned host memory, then enqueued.
-* `ClusterStateMachine` – tracks alive ranks via heartbeats; on a drop
-  triggers `evict → reshard → reload → resume`.
-* `ElasticTrainerHarness` – wires the above to TorchElastic so workers can
-  be added or removed from the run without operator intervention.
+* `ElasticTrainerHarness` – wires checkpointing and its signal handlers into
+  the training loop.
+* `ClusterStateMachine` – experimental, used by nothing but its unit tests: a
+  plan for spreading experts over fewer ranks.
+
+A dead worker is handled by torchrun, not here. With ``--max-restarts`` above 0
+(its default is 0) it restarts every rank, and each one loads the newest step
+that is complete in ``local_ckpt_dir``, which all ranks have to share. Resuming
+on fewer ranks is not implemented.
 
 Design target: keep a 10K-GPU run alive when nodes drop. At that scale a
 node drop every few minutes is expected. That scale has not been run.
@@ -40,7 +45,7 @@ from typing import Any, Callable, Dict, List, Optional
 import torch
 import torch.distributed as dist
 
-from pkg.distributed.parallel_mesh import ParallelTopology, build_topology
+from pkg.distributed.parallel_mesh import ParallelTopology
 
 # Enable NCCL async watchdogs. Setting these at module import guarantees
 # worker processes that simply `from pkg.elastic.fault_monitor import ...`
@@ -588,12 +593,14 @@ class _RankHealth:
 
 
 class ClusterStateMachine:
-    """Tracks rank liveness and orchestrates elastic recovery.
+    """Experimental: rank liveness and an expert → rank plan for fewer ranks.
 
-    Heartbeats are sent via a tiny `dist.barrier` with a short timeout. A
-    rank that fails to participate within the timeout is declared dead;
-    once we cross `min_nodes`, we issue an elastic-restart request to the
-    TorchElastic agent (or raise so the surrounding harness can do it).
+    ``train.py`` does not use this class. Nothing applies the plan to a model.
+
+    Do not act on ``heartbeat`` as it is. ``dist.monitored_barrier`` needs a
+    CPU-capable backend, so on an NCCL-only group it raises on every call, and
+    after ``drop_grace_s`` every rank is reported dead although all are alive.
+    It also cannot tell which rank failed: it updates all ranks or none.
     """
 
     PHASE_RUNNING = "running"
@@ -689,40 +696,6 @@ class ClusterStateMachine:
     def mark_resumed(self) -> None:
         self.phase = self.PHASE_RESUMED
 
-    def _rebalance_experts(
-        self,
-        active_ranks: List[int],
-        mesh: Optional[DeviceMesh],  # noqa: F821
-        num_experts: int,
-    ) -> Dict[int, List[int]]:
-        """Evenly redistribute experts across surviving ranks.
-
-        Returns a mapping from surviving process rank -> assigned global
-        expert ids. Round-robin assignment is used to keep the distribution
-        balanced and deterministic.
-        """
-        active_ranks = sorted(active_ranks)
-        if not active_ranks:
-            return {}
-        assignment: Dict[int, List[int]] = {r: [] for r in active_ranks}
-        for expert_id in range(num_experts):
-            target_rank = active_ranks[expert_id % len(active_ranks)]
-            assignment[target_rank].append(expert_id)
-        return assignment
-
-    def _on_rank_failure(self, dead_ranks: List[int]) -> None:
-        active_ranks = self.alive_ranks()
-        log.warning(
-            "rank failure detected, dead=%s active=%s",
-            dead_ranks,
-            active_ranks,
-        )
-        # Carrier: we do not have num_experts in this callback path, but
-        # the recovery flow will still invoke reshard on the surviving ranks.
-        # This callback is retained for future integration points where the
-        # harness can inject exact expert counts.
-        return
-
 
 # ==========================================================================
 # ElasticTrainerHarness – glues the pieces together.
@@ -734,29 +707,26 @@ class ElasticConfig:
     s3_endpoint: Optional[str] = None
     retention: int = 8
     async_workers: int = 4
-    health_interval_s: float = 5.0
-    drop_grace_s: float = 30.0
     min_nodes: int = 1
 
 
 class ElasticTrainerHarness:
-    """High-level driver wiring AsyncCheckpointer + ClusterStateMachine.
+    """Checkpointing for a training loop that torchrun restarts.
 
     Typical usage:
 
         harness = ElasticTrainerHarness(cfg, topology)
         harness.install_signal_handlers()
-        for step in range(...):
-            try:
-                loss = train_step(...)
-                if step % ckpt_every == 0:
-                    harness.checkpoint(model, optim, step)
-                if step % health_every == 0:
-                    dead = harness.health_check()
-                    if dead:
-                        harness.recover(model, optim)
-            except Exception:
-                harness.recover(model, optim)
+        latest = harness.async_ckpt.latest_step()
+        if latest is not None:
+            harness.async_ckpt.load(model, optim, latest, rank=topology.rank)
+        for step in range(0 if latest is None else latest + 1, max_steps):
+            loss = train_step(...)
+            if step % ckpt_every == 0:
+                harness.checkpoint(model, optim, step)
+        harness.shutdown()
+
+    Let an exception end the process, so that torchrun can restart every rank.
     """
 
     def __init__(self, cfg: ElasticConfig, topology: ParallelTopology):
@@ -793,13 +763,6 @@ class ElasticTrainerHarness:
             retention=cfg.retention,
             workers=cfg.async_workers,
         )
-        self.state = ClusterStateMachine(
-            topology=topology,
-            health_interval_s=cfg.health_interval_s,
-            drop_grace_s=cfg.drop_grace_s,
-            min_nodes=cfg.min_nodes,
-        )
-        self.state.register_on_drop(self.state._on_rank_failure)
         self._signals_installed = False
 
     def _init_etcd_rendezvous(self) -> None:
@@ -895,63 +858,13 @@ class ElasticTrainerHarness:
             },
         )
 
-    def health_check(self) -> List[int]:
-        return self.state.heartbeat()
-
-    def recover(
-        self,
-        model: torch.nn.Module,
-        optimizer: Optional[torch.optim.Optimizer],
-        num_experts: int,
-    ) -> ParallelTopology:
-        """Run the full evict → reshard → reload → resume flow."""
-        log.warning("entering recovery on rank=%d", self.topology.rank)
-        self.state.begin_recovery()
-
-        # Step 1: reset process group with the survivors. In a true
-        # TorchElastic launch the agent re-launches workers with the new
-        # `WORLD_SIZE` env var, so we just need to re-init.
-        if dist.is_initialized():
-            dist.destroy_process_group()
-        new_world = int(os.environ.get("WORLD_SIZE", str(self.topology.world_size)))
-        new_rank = int(os.environ.get("RANK", str(self.topology.rank)))
-        if new_world > 1:
-            dist.init_process_group(
-                backend="nccl" if torch.cuda.is_available() else "gloo",
-                world_size=new_world,
-                rank=new_rank,
-            )
-        # Step 2: recompute the topology. We preserve the ep_size factor as
-        # the largest divisor of `new_world` that is <= the old ep_size.
-        new_ep = _largest_divisor_le(new_world, self.topology.ep_size)
-        new_dp = new_world // new_ep
-        new_topo = build_topology(new_dp, new_ep)
-
-        # Step 3: compute the reshard plan and apply by reloading the latest
-        # checkpoint into a freshly constructed model whose ep layout matches
-        # `new_topo`. The harness publishes the assignment so model factories
-        # can read it.
-        active_ranks = self.state.alive_ranks()
-        _ = self.state._rebalance_experts(active_ranks, self.topology.mesh, num_experts)
-        _ = self.state.reshard(new_topo, num_experts)
-        latest = self.async_ckpt.latest_step()
-        if latest is not None:
-            self.async_ckpt.load(model, optimizer, latest, rank=new_topo.rank)
-            log.info("resumed from step=%d on new topology dp=%d ep=%d", latest, new_dp, new_ep)
-        else:
-            log.warning("no checkpoint found; starting from initial weights")
-
-        self.state.mark_resumed()
-        self.topology = new_topo
-        return new_topo
-
     def shutdown(self) -> None:
         self.async_ckpt.shutdown(drain=True)
 
 
 def _largest_divisor_le(n: int, k: int) -> int:
-    """Largest d <= k with d | n. Used to keep the ep factor as close to
-    its pre-failure value as possible after a node drop."""
+    """Largest d <= k with d | n. Experimental, as ``ClusterStateMachine``:
+    the ep size closest to the old one that fits a smaller world."""
     d = min(k, n)
     while d > 1 and (n % d) != 0:
         d -= 1
