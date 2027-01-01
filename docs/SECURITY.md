@@ -87,7 +87,7 @@ Every shard write produces a `.meta.json` file. As of schema version 2
   "hostname": "gpu-node-07.internal",
   "ts": 1748901234.56,
   "moe_engine_version": "0.3.4",
-  "torch_version": "2.6.0"
+  "torch_version": "2.14.1"
 }
 ```
 

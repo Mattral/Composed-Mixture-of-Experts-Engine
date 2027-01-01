@@ -23,7 +23,7 @@ x-moe-base: &moe-base
     dockerfile: deploy/docker/Dockerfile
     target: runtime
     args:
-      PYTORCH_VERSION: "2.6.0"
+      PYTORCH_VERSION: "2.14.1"
       CUDA_VERSION: "12.6"
   image: moe-engine:v0.3.4
   ipc: host          # required for NCCL shared memory

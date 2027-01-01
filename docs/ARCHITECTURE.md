@@ -33,7 +33,7 @@ decision flows from that premise. That scale has not been run.
 | **EP all-to-all (dispatch + combine)** | ✅ CPU differential job; NCCL on 2 and 4 T4 | `all_to_all_single` on Gloo in push CI, including a rank that receives no tokens. On NCCL the dedicated CUDA stream runs (ordering fixed in `fd594c9`); its overlap has not been timed. Counts and GPU runs: `docs/status.md`. |
 | **Comm/compute overlap** | ❌ None | EP all-to-alls run on a dedicated stream but are serialized with compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap. Chunked pipelining is not implemented |
 | **Comm/compute overlap ratio** | ✅ v0.3 | `dispatch_ms / expert_compute_ms`, a ratio of two latencies (it does not measure overlap); emitted in `collective` telemetry block |
-| **FSDP2 sharding** | ✅ CPU/Gloo, dp=2 (differential job) | `fully_shard` along DP axis; per-param DTensor; MixedPrecision. Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
+| **FSDP2 sharding** | ✅ CPU/Gloo, dp=2 (differential job) | `fully_shard` along DP axis; per-param DTensor; a `MixedPrecisionPolicy` is wired in, but `train.py` refuses bf16 (README, Known limits). Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
 | **Tensor Parallelism** | ✅ v0.2 | `ColumnParallelLinear` + `RowParallelLinear`; both `w_gate` and `w_up` ColumnParallel; `all_reduce` in RowParallel. tp=2 in the push differential job; `*_2rank` tests in the `test-multiprocess` push job (ADR-008) |
 | **Sequence Parallelism** | ✅ CPU/Gloo, sp=2 (differential job) | `scatter/gather_sequence_parallel`; active when `tp_size > 1`; non-divisible sequence lengths (ADR-007) |
 | **SP `next_weight` fusion** | ✅ CPU/Gloo, 2-rank (push CI) | A replicated weight applied to the local sequence shard needs zero collectives (ADR-007, which replaced the earlier "halves collectives" design). The `*_2rank` tests run in the `test-multiprocess` push job |
@@ -173,7 +173,7 @@ World = dp_size × tp_size × pp_size × ep_size
 
 **Data Parallelism (DP):**
 `apply_fsdp2()` wraps every non-MoE module with `fully_shard` along the `dp`
-mesh axis using PyTorch 2.5+ DTensor. Expert weights are explicitly excluded —
+mesh axis using PyTorch DTensor (tested on torch 2.14.1). Expert weights are explicitly excluded —
 they are already partitioned across the `ep` axis and must not be FSDP-wrapped
 a second time. `train.py` trains only `dtype=float32` for now and refuses
 `bfloat16` and `float16`: the model is built in the config dtype, so a

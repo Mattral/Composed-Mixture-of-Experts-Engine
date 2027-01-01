@@ -39,6 +39,10 @@ Counted on push CI run `47053707361` at commit `b2f8f78` (GitHub ubuntu-22.04, P
 
 The Tier-0 skips are the Triton GPU path and two CUDA-only tests in
 `test_gpu_portability.py`. The xfail is seed 2 in `test_routing_quality.py`.
+Since the bf16 refusal (after the run above), Tier-0 has a second xfail and the
+differential job a first one: strict expected failures that record that bf16
+has no float32 master weights and that FSDP2 stops with a bf16 model at dp=2
+(`test_supported_dtype.py`, `test_grad_sync.py`).
 
 ## Per-component evidence
 

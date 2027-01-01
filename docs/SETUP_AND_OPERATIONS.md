@@ -225,7 +225,7 @@ backend automatically based on this config value.
 ```bash
 # Build image (GPU, default target: runtime)
 docker build -f deploy/docker/Dockerfile -t moe-engine:v0.3.4 \
-  --build-arg PYTORCH_VERSION=2.6.0 --build-arg CUDA_VERSION=12.6 .
+  --build-arg PYTORCH_VERSION=2.14.1 --build-arg CUDA_VERSION=12.6 .
 
 # CPU smoke test (no GPU required)
 docker compose -f deploy/docker/docker-compose.yml run --rm smoke

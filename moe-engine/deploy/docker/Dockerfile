@@ -6,10 +6,11 @@
 #   pytorch/pytorch:<ver>-cuda<cuda_ver>-cudnn9-devel   ← build tools
 #   pytorch/pytorch:<ver>-cuda<cuda_ver>-cudnn9-runtime ← minimal runtime
 #
-# VERIFIED available tags (July 2026):
-#   pytorch/pytorch:2.6.0-cuda12.6-cudnn9-devel
-#   pytorch/pytorch:2.5.1-cuda12.1-cudnn9-devel
-#   pytorch/pytorch:2.4.0-cuda12.1-cudnn9-devel
+# Tags checked on Docker Hub (2027-01-02):
+#   pytorch/pytorch:2.14.1-cuda12.6-cudnn9-devel
+#   pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
+# requirements.txt needs torch>=2.14.1; an older base image would make pip
+# replace its torch with the newest release from PyPI.
 #
 # NOTE on CUDA version: the PyTorch Docker image CUDA version refers to the
 # CUDA toolkit bundled in the image, not the host driver version. The host
@@ -18,7 +19,7 @@
 #
 # Build (GPU, default):
 #   docker build -f deploy/docker/Dockerfile -t moe-engine:v0.3.4 \
-#       --build-arg PYTORCH_VERSION=2.6.0 \
+#       --build-arg PYTORCH_VERSION=2.14.1 \
 #       --build-arg CUDA_VERSION=12.6 .
 #
 # Build (CPU-only, for CI lint/test without GPU):
@@ -37,8 +38,8 @@
 # ============================================================
 
 # Versions — override at build time if needed:
-#   docker build --build-arg PYTORCH_VERSION=2.5.1 --build-arg CUDA_VERSION=12.1 .
-ARG PYTORCH_VERSION=2.6.0
+#   docker build --build-arg PYTORCH_VERSION=2.14.1 --build-arg CUDA_VERSION=12.6 .
+ARG PYTORCH_VERSION=2.14.1
 ARG CUDA_VERSION=12.6
 ARG PYTHON_VERSION=3.11
 
