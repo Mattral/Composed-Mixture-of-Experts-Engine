@@ -220,6 +220,9 @@ Assumes one store holding every rank's files. Details:
 
 **Not yet verified**, each with the kind of gap it is:
 
+- Training in bf16 or fp16: not supported. `train.py` refuses both, because
+  there are no float32 master weights yet and FSDP2 with dp > 1 stops at the
+  first step (seen on CPU, torch 2.14.1+cpu). Every shipped config is float32.
 - A TCPStore connect timeout at 4 ranks on Modal: a rank's store client
   could not reach rank 0's store within its connect timeout (30 s at
   `ed2e243` and `0bf8eec`, 120 s at `2e66221` and `fcd9582`, 60 s with one

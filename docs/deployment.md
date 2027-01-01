@@ -24,7 +24,7 @@
 ### Python packages (minimum)
 
 ```
-torch >= 2.5.0
+torch >= 2.14.1      # CI tests 2.14.1 (pinned) and the newest release
 triton >= 3.0.0       # GPU kernel path; CPU fallback always available
 numpy >= 1.26.0
 pyyaml >= 6.0.1

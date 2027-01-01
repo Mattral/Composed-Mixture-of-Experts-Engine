@@ -175,8 +175,12 @@ World = dp_size × tp_size × pp_size × ep_size
 `apply_fsdp2()` wraps every non-MoE module with `fully_shard` along the `dp`
 mesh axis using PyTorch 2.5+ DTensor. Expert weights are explicitly excluded —
 they are already partitioned across the `ep` axis and must not be FSDP-wrapped
-a second time. MixedPrecisionPolicy is applied when `dtype=bfloat16` to
-accumulate gradients in fp32 while computing in bf16.
+a second time. `train.py` trains only `dtype=float32` for now and refuses
+`bfloat16` and `float16`: the model is built in the config dtype, so a
+bf16 run would store weights, gradients and AdamW state in bf16, and with
+dp > 1 FSDP2 stops at the first forward pass because the root unit mixes
+bf16 weights with the fp32 norm weights. `MixedPrecisionPolicy` only sets
+the compute and reduce dtypes; it does not create fp32 master weights.
 
 **Tensor Parallelism (TP):**
 Expert FFN layers use `ColumnParallelLinear` (splits output features across

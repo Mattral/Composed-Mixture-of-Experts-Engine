@@ -8,7 +8,7 @@ every claim to a result file.**
 
 [![CI](https://github.com/Mattral/Composed-Mixture-of-Experts-Engine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mattral/Composed-Mixture-of-Experts-Engine/actions/workflows/ci.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.5%2B-ee4c2c.svg)](https://pytorch.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.14.1%2B-ee4c2c.svg)](https://pytorch.org/)
 [![Triton](https://img.shields.io/badge/Triton-3.x-9333ea.svg)](https://triton-lang.org/)
 
 </div>
@@ -17,7 +17,7 @@ every claim to a result file.**
 
 `moe-engine` is the systems layer an MoE model runs on, not a model:
 data/expert/tensor/sequence/pipeline parallelism, async checkpointing with
-elastic recovery, MoE telemetry, and an optional Triton router kernel. The design target is large GPU
+resume after a torchrun restart, MoE telemetry, and an optional Triton router kernel. The design target is large GPU
 clusters. Every number in this section comes from a committed result file
 (`gpu_runs/results/`, `docs/evidence/`) or a cited CI run. What has been measured:
 
@@ -168,6 +168,15 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 
 ## Known limits
 
+- `train.py` trains in float32 only. It refuses `bfloat16` and `float16`:
+  there are no float32 master weights yet (weights, gradients and AdamW
+  state would be stored in the half-precision dtype), and with dp > 1 FSDP2
+  stops at the first step. Every shipped config uses float32.
+- Tested with torch 2.14.1 (pinned in the differential, multi-process and
+  Chaos A CI jobs, and in the Modal GPU runs) and, in the other CI jobs, the newest
+  release: 2.16.0 on 2027-01-01 (push CI run `53150675002`).
+- The model has no attention layers: embedding, RMSNorm + MoE feed-forward
+  blocks and an LM head. Training data is random token ids or raw bytes.
 - Pipeline parallelism is tested with DP (dp=2 × pp=2), not with EP or TP,
   and `train.py` does not use it.
 - EP all-to-alls run on a dedicated communication stream but are serialized with
@@ -225,7 +234,7 @@ moe-engine/            installable package (pyproject.toml, train.py, Makefile)
   pkg/elastic/         async checkpointing, resume after a torchrun restart
   pkg/telemetry/       structured logger and sinks
   configs/             smoke, default and large_scale YAML
-  tests/               29 test files; counts in docs/status.md
+  tests/               32 test files; counts in docs/status.md
   benchmarks/          benchmark runner and committed GPU/CPU result JSON
   notebooks/           T4 and A100 reproduction notebooks
   deploy/              Dockerfile, compose, Kubernetes manifests
