@@ -126,7 +126,7 @@ WORKDIR /workspace/moe-engine
 
 RUN pip install --no-cache-dir --upgrade pip \
  && pip install --no-cache-dir \
-        "torch>=2.5.0" \
+        "torch>=2.14.1" \
         "pydantic>=2.0.0" \
         "pyyaml>=6.0.1" \
         "pytest>=8.0.0" \
