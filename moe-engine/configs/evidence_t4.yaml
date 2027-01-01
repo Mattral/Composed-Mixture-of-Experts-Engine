@@ -46,8 +46,6 @@ elastic:
   max_nodes: 1
   rdzv_backend: c10d
   rdzv_endpoint: localhost:29400
-  health_check_interval_s: 5
-  drop_grace_period_s: 30
 
 telemetry:
   log_dir: /tmp/moe-evidence/logs
