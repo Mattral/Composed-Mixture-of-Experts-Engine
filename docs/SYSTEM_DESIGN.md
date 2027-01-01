@@ -118,7 +118,7 @@ Cross-field validators enforce:
 - `warmup_steps < max_steps`
 - `min_nodes <= max_nodes`
 - `hidden_dim % 8 == 0`
-- `dtype ∈ {float32, bfloat16, float16}` (the config accepts all three; `train.py` trains only float32 and refuses the other two)
+- `dtype ∈ {float32, bfloat16, float16}` (the config accepts all three; `train.py` trains float32 and bfloat16, and refuses float16)
 - `remote_uri` starts with `s3://` or `file://`
 
 **`MoEConfig.from_yaml(path)`** — load + validate; raises

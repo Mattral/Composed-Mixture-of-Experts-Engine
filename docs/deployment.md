@@ -316,8 +316,8 @@ remote tier first; otherwise the job starts at step 0. With several nodes,
 Kubernetes manifests mount that volume at `/mnt/ckpts` but leave `local_dir` at
 its `configs/default.yaml` value; set `MOE_CHECKPOINT__LOCAL_DIR=/mnt/ckpts`.
 
-**PVC sizing:** A checkpoint holds the weights and the AdamW state. Training is
-float32 only, so that is about 12 bytes per parameter (4 for the weight, 8 for
+**PVC sizing:** A checkpoint holds the weights and the AdamW state. Both are
+float32, also with `model.dtype: bfloat16`, so that is about 12 bytes per parameter (4 for the weight, 8 for
 the two AdamW moments). For a model with P parameters, each rank's shard is
 approximately `P / (dp_size × ep_size) × 12 bytes`. The PVC should hold at
 least `retention × world_size × shard_size` bytes. For a 70B model at 128

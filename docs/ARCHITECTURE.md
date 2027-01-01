@@ -35,7 +35,7 @@ decision flows from that premise. That scale has not been run.
 | **EP all-to-all (dispatch + combine)** | ✅ CPU differential job; NCCL on 2× and 4× T4, 4× H100, 8× L4 | `all_to_all_single` on Gloo in push CI, including a rank that receives no tokens. On NCCL the dedicated CUDA stream runs (ordering fixed in `fd594c9`); a profiler trace shows 0 comm/compute overlap ([status.md](status.md)). Counts and GPU runs: `docs/status.md`. |
 | **Comm/compute overlap** | ❌ None | EP all-to-alls run on a dedicated stream but are serialized with compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap. Chunked pipelining is not implemented |
 | **Comm/compute overlap ratio** | ✅ v0.3 | `dispatch_ms / expert_compute_ms`, a ratio of two latencies (it does not measure overlap); emitted in `collective` telemetry block |
-| **FSDP2 sharding** | ✅ CPU/Gloo and NCCL, dp=2 and dp=4 | `fully_shard` along DP axis; per-param DTensor; a `MixedPrecisionPolicy` is wired in, but `train.py` refuses bf16 (README, Known limits). Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
+| **FSDP2 sharding** | ✅ CPU/Gloo and NCCL, dp=2 and dp=4 | `fully_shard` along DP axis; per-param DTensor; float32 parameters; bf16 compute comes from autocast in `train_step`, not from an FSDP2 mixed-precision dtype (see Precision below). Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
 | **Tensor Parallelism** | ✅ v0.2 | `ColumnParallelLinear` + `RowParallelLinear`; both `w_gate` and `w_up` ColumnParallel; `all_reduce` in RowParallel. tp=2 in the push differential job; `*_2rank` tests in the `test-multiprocess` push job (ADR-008) |
 | **Sequence Parallelism** | ✅ CPU/Gloo, sp=2 (differential job) | `scatter/gather_sequence_parallel`; active when `tp_size > 1`; non-divisible sequence lengths (ADR-007) |
 | **SP `next_weight` fusion** | ✅ CPU/Gloo, 2-rank (push CI) | A replicated weight applied to the local sequence shard needs zero collectives (ADR-007, which replaced the earlier "halves collectives" design). The `*_2rank` tests run in the `test-multiprocess` push job |
@@ -178,12 +178,23 @@ World = dp_size × tp_size × pp_size × ep_size
 `fully_shard` unit along the `dp` mesh axis using PyTorch DTensor (tested on
 torch 2.14.1). The root `fully_shard(model)` holds the remaining parameters,
 including the expert weights, so experts are sharded over the DP ranks that own
-the same experts (expert-data-parallel, ADR-011; `data_parallel.py`). `train.py` trains only `dtype=float32` for now and refuses
-`bfloat16` and `float16`: the model is built in the config dtype, so a
-bf16 run would store weights, gradients and AdamW state in bf16, and with
-dp > 1 FSDP2 stops at the first forward pass because the root unit mixes
-bf16 weights with the fp32 norm weights. `MixedPrecisionPolicy` only sets
-the compute and reduce dtypes; it does not create fp32 master weights.
+the same experts (expert-data-parallel, ADR-011; `data_parallel.py`).
+
+**Precision.** Parameters are always stored in float32: they are the master
+weights, and their gradients and the AdamW state are float32 too. With
+`model.dtype: bfloat16`, `train_step` runs the forward pass under
+`torch.autocast(dtype=torch.bfloat16)`: matrix products run in bf16, while
+softmax, the norms' statistics and the loss stay in float32. The residual
+stream stays float32 (embedding and RMSNorm outputs are float32), so EP
+all-to-alls carry float32; the TP all-reduce of the experts' partial outputs
+(`RowParallelLinear`) carries bf16, as their matrix product returns it.
+Routing runs with autocast off, on float32 input (fp64 on the CPU reference
+path), so top-k choices don't depend on bf16 rounding of the gate logits.
+`train.py` passes no FSDP2 mixed-precision dtype, so the same autocast applies
+at every layout, including dp = 1 where there is no FSDP2; the cost is float32
+all-gathers. (An FSDP2 `param_dtype` of bf16 would give bf16 compute only at
+dp > 1, and on torch 2.14.1 it would also cast the router and norms.)
+`float16` is refused: it would need loss scaling.
 
 **Tensor Parallelism (TP):**
 Expert FFN layers use `ColumnParallelLinear` (splits output features across
