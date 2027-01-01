@@ -18,6 +18,8 @@ this file; it is not a dependency of the `moe-engine` package.
 | `a100_router` | 1× A100-80GB | Kernel tests incl. Triton, router benchmark with GPU baselines: eager and Triton at fp32/fp16/bf16, `torch.compile` fp32 |
 | `h100_router` | 1× H100 | Router benchmark only, with the GPU baselines; 300 s hard timeout (about $0.35) |
 | `h100_triton` | 1× H100 | Kernel tests incl. Triton, router benchmark with the GPU baseline |
+| `health_t4x2` | 2× T4 | `train.py` for 2,000 steps with nobody killed: longer than the 30 s grace period of the health check; 420 s hard timeout (about $0.20) |
+| `kill_long_t4x4` | 4× T4 | `benchmarks/kill_resume.py`, 3,000 steps, rank 2 killed after step 1,510, so both attempts are longer than that grace period; 900 s hard timeout (about $0.70) |
 
 Each run writes `results/<stage>-<commit>.json`: commit, whether the
 `moe-engine/` tree had uncommitted changes, GPU type and count, backend,
