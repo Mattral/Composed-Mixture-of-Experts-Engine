@@ -32,7 +32,7 @@ def test_float32_is_accepted():
 
 
 @pytest.mark.parametrize("dtype", ["bfloat16", "float16"])
-def test_half_precision_is_refused_with_the_fix(dtype):
+def test_half_precision_is_refused_with_reason(dtype):
     reason = unsupported_dtype_reason(dtype)
     assert reason is not None
     assert dtype in reason
@@ -54,6 +54,7 @@ def test_there_are_shipped_configs():
 
 @pytest.mark.xfail(
     strict=True,
+    raises=AssertionError,
     reason=(
         "Known limit: with model.dtype=bfloat16 the model is built in bf16, so "
         "the weights the optimizer updates are bf16, not float32 master "

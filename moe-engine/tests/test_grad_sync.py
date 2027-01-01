@@ -308,8 +308,13 @@ def _bf16_model_dp2_worker(rank: int, ws: int, cfg: dict) -> list:
     return [check("bf16", "forward of a bf16 model under FSDP2 at dp=2", ok, detail)]
 
 
+class _KnownBf16FsdpLimit(Exception):
+    """Every rank stopped at FSDP2's uniform-dtype check, and nothing else."""
+
+
 @pytest.mark.xfail(
     strict=True,
+    raises=_KnownBf16FsdpLimit,
     reason=(
         "Known limit: the model is built in bf16 while RMSNorm weights stay "
         "fp32, and FSDP2 requires one stored dtype per unit, so the first "
@@ -318,7 +323,13 @@ def _bf16_model_dp2_worker(rank: int, ws: int, cfg: dict) -> list:
     ),
 )
 def test_bf16_model_under_fsdp2_dp2_forward():
-    _assert_ok(run_multiprocess(_bf16_model_dp2_worker, 2, {}), "bf16")
+    results = run_multiprocess(_bf16_model_dp2_worker, 2, {})
+    fails = failures_for(results, "bf16")
+    if len(fails) == len(results) and all("uniform original parameter dtype" in f for f in fails):
+        raise _KnownBf16FsdpLimit("\n".join(fails))
+    # Any other failure (an import error, a hang, a different exception) is
+    # a real failure, not the known limit.
+    _assert_ok(results, "bf16")
 
 
 def test_fsdp2_force_sum_api_present():
