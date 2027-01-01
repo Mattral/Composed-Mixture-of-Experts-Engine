@@ -125,7 +125,7 @@ class TestFromYaml:
         cfg = MoEConfig.from_yaml(_DEFAULT)
         assert cfg.model.hidden_dim == 4096
         assert cfg.model.num_experts == 64
-        assert cfg.model.dtype == "bfloat16"
+        assert cfg.model.dtype == "float32"
 
     def test_large_scale_yaml_loads(self):
         """large_scale.yaml must load and demonstrate fine-grained MoE (P2.2)."""

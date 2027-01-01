@@ -113,7 +113,13 @@ class ModelConfig(BaseModel):
     ffn_dim: int = Field(14336, description="Expert FFN intermediate dimension (F).")
     vocab_size: int = Field(128256, description="Vocabulary size.")
     sequence_length: int = Field(4096, description="Input sequence length (S).")
-    dtype: str = Field("bfloat16", description="Training precision.")
+    dtype: str = Field(
+        "float32",
+        description=(
+            "Training precision. train.py trains only float32 for now; it "
+            "refuses bfloat16 and float16 (no float32 master weights yet)."
+        ),
+    )
 
     @model_validator(mode="after")
     def _cross_validate(self) -> "ModelConfig":

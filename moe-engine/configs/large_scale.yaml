@@ -28,7 +28,7 @@ model:
                                  # 256 * 2048 ≈ 64 * 14336 * 0.57 (fine-grained trades width for count)
   vocab_size: 128256
   sequence_length: 4096
-  dtype: bfloat16
+  dtype: float32              # bfloat16 is refused by train.py for now (README, Known limits)
 
 training:
   global_batch_size: 4096
