@@ -1,0 +1,100 @@
+[default1]:[rank1]:[W101 12:28:00.974664458 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default2]:[rank2]:[W101 12:28:00.974113596 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default0]:[rank0]:[W101 12:28:00.973332873 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default3]:[rank3]:[W101 12:28:00.974992750 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default2]:2027-01-01 12:28:00,840 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default3]:2027-01-01 12:28:00,840 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default1]:2027-01-01 12:28:00,865 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default0]:2027-01-01 12:28:00,854 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default0]:2027-01-01 12:28:02,165 INFO root step=0 loss=5.8104 MFU=0.02% (smooth=0.02%) | 392 tok/s | step=1307.4ms | 0.00/8 TFLOPs
+[default0]:2027-01-01 12:28:04,785 INFO root step=50 loss=2.8393 MFU=0.40% (smooth=0.41%) | 10,104 tok/s | step=50.7ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:07,423 INFO root step=100 loss=2.6999 MFU=0.41% (smooth=0.41%) | 7,771 tok/s | step=65.9ms | 0.02/8 TFLOPs
+[default0]:2027-01-01 12:28:09,997 INFO root step=150 loss=2.6154 MFU=0.41% (smooth=0.42%) | 10,914 tok/s | step=46.9ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:12,560 INFO root step=200 loss=2.3627 MFU=0.41% (smooth=0.42%) | 11,185 tok/s | step=45.8ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:28:15,231 INFO root step=250 loss=2.4715 MFU=0.41% (smooth=0.41%) | 9,928 tok/s | step=51.6ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:17,931 INFO root step=300 loss=2.5498 MFU=0.41% (smooth=0.40%) | 10,843 tok/s | step=47.2ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:20,559 INFO root step=350 loss=2.5743 MFU=0.41% (smooth=0.41%) | 9,972 tok/s | step=51.3ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:23,139 INFO root step=400 loss=2.5366 MFU=0.41% (smooth=0.42%) | 11,197 tok/s | step=45.7ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:28:25,725 INFO root step=450 loss=2.1128 MFU=0.41% (smooth=0.42%) | 11,037 tok/s | step=46.4ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:28,348 INFO root step=500 loss=2.6581 MFU=0.41% (smooth=0.41%) | 11,065 tok/s | step=46.3ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:30,945 INFO root step=550 loss=2.3776 MFU=0.41% (smooth=0.42%) | 10,902 tok/s | step=47.0ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:33,626 INFO root step=600 loss=2.5733 MFU=0.41% (smooth=0.40%) | 8,064 tok/s | step=63.5ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:36,301 INFO root step=650 loss=2.3902 MFU=0.41% (smooth=0.41%) | 10,376 tok/s | step=49.3ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:39,007 INFO root step=700 loss=2.7271 MFU=0.41% (smooth=0.40%) | 10,225 tok/s | step=50.1ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:41,635 INFO root step=750 loss=2.4659 MFU=0.41% (smooth=0.41%) | 11,054 tok/s | step=46.3ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:44,240 INFO root step=800 loss=2.6427 MFU=0.41% (smooth=0.42%) | 10,911 tok/s | step=46.9ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:46,845 INFO root step=850 loss=2.5459 MFU=0.41% (smooth=0.42%) | 10,826 tok/s | step=47.3ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:49,399 INFO root step=900 loss=2.4671 MFU=0.41% (smooth=0.42%) | 10,506 tok/s | step=48.7ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:52,054 INFO root step=950 loss=2.5052 MFU=0.41% (smooth=0.41%) | 11,079 tok/s | step=46.2ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:54,649 INFO root step=1000 loss=2.2776 MFU=0.41% (smooth=0.42%) | 11,000 tok/s | step=46.5ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:57,280 INFO root step=1050 loss=2.6324 MFU=0.41% (smooth=0.41%) | 10,689 tok/s | step=47.9ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:28:59,919 INFO root step=1100 loss=2.6341 MFU=0.41% (smooth=0.41%) | 10,840 tok/s | step=47.2ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:29:02,467 INFO root step=1150 loss=2.3401 MFU=0.41% (smooth=0.43%) | 11,251 tok/s | step=45.5ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:29:05,093 INFO root step=1200 loss=2.4178 MFU=0.41% (smooth=0.41%) | 10,856 tok/s | step=47.2ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:29:07,713 INFO root step=1250 loss=2.4210 MFU=0.41% (smooth=0.41%) | 10,912 tok/s | step=46.9ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:29:10,249 INFO root step=1300 loss=2.4537 MFU=0.41% (smooth=0.43%) | 10,919 tok/s | step=46.9ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:29:12,814 INFO root step=1350 loss=2.4148 MFU=0.41% (smooth=0.42%) | 10,763 tok/s | step=47.6ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:29:15,491 INFO root step=1400 loss=2.6147 MFU=0.41% (smooth=0.40%) | 10,101 tok/s | step=50.7ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:29:18,139 INFO root step=1450 loss=2.5818 MFU=0.41% (smooth=0.41%) | 9,372 tok/s | step=54.6ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:29:21,755 INFO root step=1500 loss=2.5045 MFU=0.41% (smooth=0.39%) | 10,781 tok/s | step=47.5ms | 0.03/8 TFLOPs
+W0101 12:29:23.094000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 26 closing signal SIGTERM
+W0101 12:29:23.095000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 27 closing signal SIGTERM
+W0101 12:29:23.095000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 29 closing signal SIGTERM
+W0101 12:29:53.096000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1047] Unable to shutdown process 26 via 15, forcefully exiting via 9
+W0101 12:29:53.362000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1047] Unable to shutdown process 27 via 15, forcefully exiting via 9
+W0101 12:29:53.582000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1047] Unable to shutdown process 29 via 15, forcefully exiting via 9
+[default3]:[rank3]:[W101 12:29:53.833673622 TCPStore.cpp:125] [c10d] recvValue failed on SocketImpl(fd=26, addr=[localhost]:50709, remote=[localhost]:65294): Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+[default3]:Exception raised from recvBytes at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/Utils.hpp:790 (most recent call first):
+[default3]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x2b31446af60d in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default3]:frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b31446b05e2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default3]:frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x2b31446b0aa2 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default3]:frame #3: <unknown function> + 0x6940a6d (0x2b31f390ba6d in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+[default3]:frame #4: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x383 (0x2b31f3905263 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+[default3]:frame #5: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x43d (0x2b32039b39ad in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #6: <unknown function> + 0xd44a3 (0x2b3172ef34a3 in /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
+[default3]:frame #7: <unknown function> + 0x891f5 (0x2b31431741f5 in /usr/lib/x86_64-linux-gnu/libc.so.6)
+[default3]:frame #8: <unknown function> + 0x10989c (0x2b31431f489c in /usr/lib/x86_64-linux-gnu/libc.so.6)
+[default3]:
+[default3]:[rank3]:[W101 12:29:53.836977404 ProcessGroupNCCL.cpp:1893] [PG ID 0 PG GUID 0 Rank 3] TCPStore check for dump key "exception_dump" failed (store unavailable, not absent key). Cannot detect remote dump signals. A rank exiting outside NCCL without broadcasting is a separate case. Error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+E0101 12:29:53.995000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1002] failed (exitcode: -9) local_rank: 2 (pid: 28) of binary: /usr/local/bin/python
+[default1]:[rank1]:[W101 12:30:01.791651874 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default0]:[rank0]:[W101 12:30:01.818736308 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default2]:[rank2]:[W101 12:30:01.816923292 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default3]:[rank3]:[W101 12:30:01.792946089 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[default1]:2027-01-01 12:30:01,602 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default0]:2027-01-01 12:30:01,603 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default3]:2027-01-01 12:30:01,605 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default2]:2027-01-01 12:30:01,604 INFO moe_engine.elastic Using rendezvous backend: c10d
+[default1]:2027-01-01 12:30:01,969 INFO root Resumed at step 1501
+[default0]:2027-01-01 12:30:01,970 INFO root Resumed at step 1501
+[default2]:2027-01-01 12:30:01,963 INFO root Resumed at step 1501
+[default3]:2027-01-01 12:30:01,969 INFO root Resumed at step 1501
+[default0]:2027-01-01 12:30:05,195 INFO root step=1550 loss=2.5422 MFU=0.40% (smooth=0.40%) | 10,990 tok/s | step=46.6ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:07,842 INFO root step=1600 loss=2.5582 MFU=0.41% (smooth=0.41%) | 11,004 tok/s | step=46.5ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:10,539 INFO root step=1650 loss=2.6194 MFU=0.41% (smooth=0.41%) | 10,115 tok/s | step=50.6ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:13,274 INFO root step=1700 loss=2.4489 MFU=0.41% (smooth=0.40%) | 10,832 tok/s | step=47.3ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:15,921 INFO root step=1750 loss=2.5764 MFU=0.41% (smooth=0.41%) | 11,082 tok/s | step=46.2ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:18,528 INFO root step=1800 loss=2.5971 MFU=0.41% (smooth=0.42%) | 11,116 tok/s | step=46.1ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:21,000 INFO root step=1850 loss=2.2045 MFU=0.41% (smooth=0.44%) | 11,731 tok/s | step=43.6ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:23,517 INFO root step=1900 loss=2.4966 MFU=0.42% (smooth=0.43%) | 11,604 tok/s | step=44.1ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:26,083 INFO root step=1950 loss=2.5427 MFU=0.42% (smooth=0.42%) | 11,689 tok/s | step=43.8ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:28,621 INFO root step=2000 loss=2.6514 MFU=0.42% (smooth=0.43%) | 11,501 tok/s | step=44.5ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:31,220 INFO root step=2050 loss=2.3973 MFU=0.42% (smooth=0.42%) | 10,368 tok/s | step=49.4ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:33,778 INFO root step=2100 loss=2.2321 MFU=0.42% (smooth=0.43%) | 10,850 tok/s | step=47.2ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:36,308 INFO root step=2150 loss=2.5460 MFU=0.42% (smooth=0.43%) | 10,731 tok/s | step=47.7ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:38,835 INFO root step=2200 loss=2.4686 MFU=0.42% (smooth=0.43%) | 10,160 tok/s | step=50.4ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:41,514 INFO root step=2250 loss=2.3113 MFU=0.42% (smooth=0.41%) | 11,029 tok/s | step=46.4ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:44,072 INFO root step=2300 loss=2.4687 MFU=0.42% (smooth=0.42%) | 11,234 tok/s | step=45.6ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:46,633 INFO root step=2350 loss=2.4034 MFU=0.42% (smooth=0.42%) | 11,352 tok/s | step=45.1ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:49,202 INFO root step=2400 loss=2.3353 MFU=0.42% (smooth=0.42%) | 10,087 tok/s | step=50.8ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:30:51,787 INFO root step=2450 loss=2.6773 MFU=0.42% (smooth=0.42%) | 11,279 tok/s | step=45.4ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:54,353 INFO root step=2500 loss=2.5468 MFU=0.42% (smooth=0.42%) | 11,446 tok/s | step=44.7ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:56,904 INFO root step=2550 loss=2.3868 MFU=0.42% (smooth=0.43%) | 11,448 tok/s | step=44.7ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:30:59,413 INFO root step=2600 loss=2.5532 MFU=0.42% (smooth=0.43%) | 11,095 tok/s | step=46.1ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:31:01,942 INFO root step=2650 loss=2.5026 MFU=0.42% (smooth=0.43%) | 11,314 tok/s | step=45.3ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:31:04,474 INFO root step=2700 loss=2.4729 MFU=0.42% (smooth=0.43%) | 10,827 tok/s | step=47.3ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:31:07,114 INFO root step=2750 loss=2.5137 MFU=0.42% (smooth=0.41%) | 11,315 tok/s | step=45.2ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:31:09,767 INFO root step=2800 loss=2.6554 MFU=0.42% (smooth=0.41%) | 11,283 tok/s | step=45.4ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:31:12,493 INFO root step=2850 loss=2.6541 MFU=0.42% (smooth=0.40%) | 11,329 tok/s | step=45.2ms | 0.04/8 TFLOPs
+[default0]:2027-01-01 12:31:15,125 INFO root step=2900 loss=2.6428 MFU=0.42% (smooth=0.42%) | 10,997 tok/s | step=46.6ms | 0.03/8 TFLOPs
+[default0]:2027-01-01 12:31:17,587 INFO root step=2950 loss=2.7072 MFU=0.42% (smooth=0.44%) | 11,446 tok/s | step=44.7ms | 0.04/8 TFLOPs

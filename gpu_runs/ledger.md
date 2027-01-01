@@ -1,7 +1,8 @@
 # Modal cost ledger
 
-Estimates come from `modal_app.py` (per-second prices read 2026-12-01; the
-same rates as `modal billing rates`). "Billed" is the settled amount from `modal billing report`, summed per
+Estimates come from `modal_app.py` (per-second prices read 2026-12-01, changed by
+2026-12-03, and read again on 2027-01-01 with no change since 2026-12-03; the same
+rates as `modal billing rates`). "Billed" is the settled amount from `modal billing report`, summed per
 app, checked on 2026-12-03 (runs before 2026-12-03), 2026-12-04 (runs on 2026-12-03), 2026-12-10 (runs on 2026-12-09)
 and 2026-12-11 (runs on 2026-12-04 and 2026-12-10; `results/billing_report_2026-12-01_to_2026-12-10.json` holds this
 project's lines of the report for 2026-12-01 to 2026-12-10). The workspace's bill also has apps of other projects, which
@@ -44,10 +45,13 @@ are not listed here. Credits only; no charges beyond the monthly credits so far.
 | 2026-12-09 | No container started (stopped while queued): train_main_t4x4 at 93009ce (4× T4, launched 06:22:44 UTC, `--stop-after 1800`; the stop-loss cancelled the call and stopped the app at 1,810 s; `stop_loss.verified` true: app stopped, call RemoteError, 0 containers) | ap-aijyGtPmyvJIZHukUStSsU | queue only | $0.93 / $2.09 | $0 (no line for the app in the 2026-12-09 bill) | Not run |
 | 2026-12-09 | train_main_t4x4, commit 93009ce (third launch; PR #28 merge) | ap-VcvPuka8t81csROfTc59aT | 245 s wall clock (container started 5 s after launch; 236.2 s in the container) | $0.93 / $2.09 | $0.1879 | ran to completion; every step exit 0; every pre-registered rule passed (see `docs/evidence/train_evidence_results.md`) |
 | 2026-12-10 | torn_t4x4, commit c02a8f7 (PR #30 merge; separate app, no Volume) | ap-P7TBvRXUO8wFVRZyAKenMW | 264 s wall clock (87 s queued, 174.3 s in the container) | $0.19 / $0.65 | $0.1435 | ran to completion; T passed V and T1–T4, the control T_ctl failed T2 as required (see `docs/evidence/torn_checkpoint_results.md`) |
+| 2027-01-01 | health_t4x2 before the fix, commit 0bb1697 | ap-LKUWMxpfnQ5mpL8nHW6nnh | 148 s wall clock (14 s queued, 133.3 s in the container) | $0.07 / $0.20 | not settled | failed as expected: both healthy ranks reported dead at step 900, recovery, then exit code 1 |
+| 2027-01-01 | health_t4x2 after the fix, commit eb04127 | ap-OmwpiKXjVNNKBtStclB5QZ | 94 s wall clock (7.5 s queued, 86.6 s in the container) | $0.07 / $0.20 | not settled | passed: 2,000 steps, exit code 0, no recovery |
+| 2027-01-01 | kill_long_t4x4, commit a831769 | ap-2Y3pxIsHN2ko2GzIhe5tCm | 226 s wall clock (4.3 s queued, 221.2 s in the container) | $0.20 / $0.70 | not settled | passed: R1–R4; rank 2 killed after step 1,510, all ranks resumed at step 1,501 |
 
 Billed / expected on the rehearsals was 1.9× and 1.3×. The per-second
 formula applied to the actual elapsed time was within 5% of the bill; the
 expected durations were short. They were raised after these runs (see
 `STAGES` in `modal_app.py`).
 
-Running total billed: $11.46 (the sum of the Billed column, written by `gpu_runs/ledger_total.py`; by date: 2026-12-01 $0.55, 2026-12-02 $2.22, 2026-12-03 $7.86, 2026-12-04 $0.26, 2026-12-09 $0.42, 2026-12-10 $0.14). Every row is settled.
+Running total billed: $11.46 (the sum of the Billed column, written by `gpu_runs/ledger_total.py`; by date: 2026-12-01 $0.55, 2026-12-02 $2.22, 2026-12-03 $7.86, 2026-12-04 $0.26, 2026-12-09 $0.42, 2026-12-10 $0.14). Not settled, not in the total: 2027-01-01 ap-LKUWMxpfnQ5mpL8nHW6nnh; 2027-01-01 ap-OmwpiKXjVNNKBtStclB5QZ; 2027-01-01 ap-2Y3pxIsHN2ko2GzIhe5tCm.

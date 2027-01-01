@@ -96,8 +96,6 @@ elastic:
   max_nodes: 64
   rdzv_backend: c10d            # c10d (≤100 nodes) | etcd (>100 nodes)
   rdzv_endpoint: head-node:29500
-  health_check_interval_s: 5
-  drop_grace_period_s: 30
 
 telemetry:
   log_dir: /var/log/moe-engine

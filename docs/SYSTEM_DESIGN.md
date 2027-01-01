@@ -331,12 +331,13 @@ literal) and `torch_version` for compatibility diagnostics.
 - Retention pruning: after each commit, deletes steps older than
   `retention`
 
-**`ClusterStateMachine`** — rank health tracking: `RUNNING → DRAINING →
-RECOVERING → RESUMED`. `reshard(new_topo, num_experts)` computes
-expert→rank assignment using `_largest_divisor_le(E, new_ep_size)`.
+**`ElasticTrainerHarness`** — what `train.py` uses: `install_signal_handlers`,
+`checkpoint`, `shutdown`, and `async_ckpt.latest_step()` and `load()` to resume. It does not recover a job; torchrun restarts it
+([sequence and limits](ARCHITECTURE.md#fault-recovery-sequence)).
 
-**`ElasticTrainerHarness`** — top-level driver: `install_signal_handlers`,
-`checkpoint`, `health_check`, `recover`, `shutdown`.
+**`ClusterStateMachine`** — experimental, not used by `train.py`.
+`reshard(new_topo, num_experts)` computes an expert → rank plan that nothing
+applies. Its `heartbeat()` cannot work on an NCCL-only process group.
 
 ---
 

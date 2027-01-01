@@ -25,9 +25,10 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "gpu_runs" / "results"
 
-# Prices from `modal billing rates`, read 2026-12-03 (USD per second; the
-# 2026-12-01 figures were T4 0.000164, A100-80GB 0.000694, H100 0.001097).
-PRICE_DATE = "2026-12-03"
+# Prices from `modal billing rates`, read 2027-01-01, unchanged since
+# 2026-12-03 (USD per second; the 2026-12-01 figures were T4 0.000164,
+# A100-80GB 0.000694, H100 0.001097).
+PRICE_DATE = "2027-01-01"
 GPU_PER_S = {
     "T4": 0.54 / 3600,
     "L4": 0.74 / 3600,
@@ -119,6 +120,12 @@ STAGES = {
     "h100_kernels": ("H100", "H100", 1, 2.0, 16, 75, 45),
     # Router benchmark only, capped by its 300 s timeout (about $0.37).
     "h100_router": ("H100", "H100", 1, 2.0, 16, 300, 120),
+    # train.py for 2,000 steps with nobody killed, so the run is longer than the
+    # 30 s grace period of its old health check. Hard cap 420 s ($0.20).
+    "health_t4x2": ("T4:2", "T4", 2, 8.0, 32, 420, 150),
+    # benchmarks/kill_resume.py with both attempts longer than that grace
+    # period. Hard cap 900 s ($0.70).
+    "kill_long_t4x4": ("T4:4", "T4", 4, 8.0, 32, 900, 260),
 }
 
 
@@ -820,6 +827,178 @@ def ep8_l40s(expected_sha: str) -> dict:
     return _run_ep8("ep8_l40s", expected_sha)
 
 
+# --------------------------------------------------------------------------
+# train.py for longer than the 30 s grace period of its old health check
+# --------------------------------------------------------------------------
+GRACE_S = 30.0  # the old elastic.drop_grace_period_s
+LOG_COUNTS = (
+    "monitored_barrier failed",
+    "Rank drop",
+    "entering recovery on rank",
+    "resumed from step",
+    "no checkpoint found",
+    "Resumed at step",
+)
+
+
+def _train_log(path: Path) -> dict:
+    """Counts of the lines of interest, and the log without the per-step
+    lines (rank 0's step line is kept at every 50th step)."""
+    import re
+
+    text = path.read_text(errors="replace").replace("/root/moe-engine/", "")
+    kept = []
+    for ln in text.splitlines():
+        m = re.search(r" INFO root step=(\d+) ", ln)
+        if '"wall_clock_ms"' in ln or (m and int(m[1]) % 50):
+            continue
+        kept.append(ln)
+    return {
+        "log_counts": {k: sum(k in ln for ln in kept) for k in LOG_COUNTS},
+        "log": "\n".join(kept) + "\n",
+    }
+
+
+def _segment(seg: list) -> dict:
+    """One worker generation of one rank, from its [(step, loss, ts), ...]."""
+    steps, t0 = [s for s, _, _ in seg], seg[0][2]
+    return {
+        "first_step": steps[0],
+        "last_step": steps[-1],
+        "records": len(steps),
+        "every_step_once": steps == list(range(steps[0], steps[-1] + 1)),
+        "seconds": round(seg[-1][2] - t0, 1),
+        # Multiples of 50 logged after the grace period: where the old health
+        # check of train.py could misfire.
+        "multiples_of_50_after_grace": sum(s % 50 == 0 and t - t0 > GRACE_S for s, _, t in seg),
+        "loss_every_50": {s: v for s, v, _ in seg if s % 50 == 0},
+    }
+
+
+def _checks(step: dict, segments: list, passed: bool) -> dict:
+    """The stage's verdict. ``status`` in the record only says that the stage
+    returned; a run too short to reach the old misfire does not pass."""
+    out = {
+        "run_passed": passed,
+        "every_step_once": bool(segments) and all(s["every_step_once"] for s in segments),
+        "long_enough": bool(segments)
+        and all(s["multiples_of_50_after_grace"] > 0 for s in segments),
+        "no_recovery_lines": not any(step["log_counts"][k] for k in LOG_COUNTS[:3]),
+    }
+    out["pass"] = all(out.values())
+    step["summary"] = f"pass={out['pass']} {out}"
+    return out
+
+
+def _run_health(steps: int = 2000, limit: int = 300) -> dict:
+    """train.py under torchrun on every GPU of the container, no fault
+    injected. The output goes to a file, and on a timeout torchrun and its
+    workers are killed, so a hang still returns its log; SIGABRT first, because
+    PYTHONFAULTHANDLER then prints where each worker was."""
+    import os
+    import signal
+
+    import psutil
+    import torch
+
+    t_container = time.time()
+    print("[stage] container started", flush=True)
+    out = Path("/tmp/torchrun.out")
+    cmd = ["python", "-m", "torch.distributed.run", "--standalone", "--max-restarts=0"]
+    cmd += [f"--nproc-per-node={torch.cuda.device_count()}", "train.py", "--no-wandb"]
+    cmd += ["--config", "configs/evidence_t4.yaml", "--max-steps", str(steps)]
+    env = {
+        "TORCH_DISABLE_SHARE_RDZV_TCP_STORE": "1",  # as scripts/launch.sh sets it
+        "PYTHONFAULTHANDLER": "1",
+        "NCCL_DEBUG": "WARN",
+    }
+    t0 = time.time()
+    with out.open("w") as f:
+        proc = subprocess.Popen(
+            cmd, cwd=WD, env={**os.environ, **env}, stdout=f, stderr=subprocess.STDOUT
+        )
+        try:
+            rc = proc.wait(timeout=limit)
+        except subprocess.TimeoutExpired:
+            rc = "timeout"
+            torchrun = psutil.Process(proc.pid)
+            tree = [*torchrun.children(recursive=True), torchrun]
+            for sig in (signal.SIGABRT, signal.SIGKILL):
+                for p in tree:
+                    try:
+                        p.send_signal(sig)
+                    except psutil.NoSuchProcess:
+                        pass
+                time.sleep(5)
+            proc.wait()
+    step = {"cmd": " ".join(cmd), "env": env, "rc": rc, "seconds": round(time.time() - t0, 1)}
+    step.update(_train_log(out))
+    ranks: dict = {}
+    jsonl = Path("/tmp/moe-evidence/logs/step.jsonl")
+    for ln in jsonl.read_text().splitlines() if jsonl.exists() else []:
+        try:
+            r = json.loads(ln)
+        except json.JSONDecodeError:
+            continue  # a line cut off by a kill
+        ranks.setdefault(r["rank"], []).append((r["step"], r["loss"], r["ts"]))
+    per_rank = {r: _segment(v) for r, v in sorted(ranks.items())}
+    done = len(per_rank) == torch.cuda.device_count() and all(
+        (s["first_step"], s["last_step"]) == (0, steps - 1) for s in per_rank.values()
+    )
+    return {
+        "env": _env_info(),
+        "checks": _checks(step, list(per_rank.values()), rc == 0 and done),
+        "steps": [step],
+        "max_steps": steps,
+        "per_rank": per_rank,
+        "container_start_epoch": t_container,
+        "container_s": round(time.time() - t_container, 1),
+    }
+
+
+def _run_kill_long(steps: int = 3000, ckpt: int = 1500) -> dict:
+    """benchmarks/kill_resume.py with rank 2 killed 10 steps after a checkpoint
+    half-way: each attempt then runs 1,500 steps, longer than the grace period.
+    The training bytes are the package's own source files: this run checks the
+    restart and equal losses, not what the model learns."""
+    t_container = time.time()
+    print("[stage] container started", flush=True)
+    corpus, work = Path("/tmp/corpus"), Path("/tmp/K")
+    corpus.mkdir()
+    sources = sorted(Path(WD, "pkg").rglob("*.py"))
+    (corpus / "train.bin").write_bytes(b"".join(f.read_bytes() for f in sources))
+    cmd = ["python", "benchmarks/kill_resume.py", "run", "--config", "configs/evidence_t4.yaml"]
+    cmd += ["--corpus", str(corpus), "--workdir", str(work), "--steps", str(steps)]
+    cmd += ["--ckpt-step", str(ckpt), "--kill-step", str(ckpt + 10), "--timeout", "700"]
+    step = _sh(cmd, timeout=780)
+    if (work / "torchrun.out").exists():
+        step.update(_train_log(work / "torchrun.out"))
+    res, checks = None, {"pass": False}
+    if (work / "result.json").exists():
+        res = json.loads((work / "result.json").read_text())
+        res["per_rank"] = {r: [_segment(x) for x in v if x] for r, v in res["per_rank"].items()}
+        r1_to_r4 = all(res[f"R{i}_pass"] for i in (1, 2, 3, 4))
+        checks = _checks(step, [s for v in res["per_rank"].values() for s in v], r1_to_r4)
+    return {
+        "env": _env_info(),
+        "checks": checks,
+        "steps": [step],
+        "kill_resume": res,
+        "container_start_epoch": t_container,
+        "container_s": round(time.time() - t_container, 1),
+    }
+
+
+@app.function(**_opts("health_t4x2"))
+def health_t4x2() -> dict:
+    return _run_health()
+
+
+@app.function(**_opts("kill_long_t4x4"))
+def kill_long_t4x4() -> dict:
+    return _run_kill_long()
+
+
 FUNCTIONS = {
     "cpu_rehearsal": cpu_rehearsal,
     "t4_smoke": t4_smoke,
@@ -840,6 +1019,8 @@ FUNCTIONS = {
     "ep8_l4": ep8_l4,
     "ep8_l40s": ep8_l40s,
     "h100x4_rerun": h100x4_rerun,
+    "health_t4x2": health_t4x2,
+    "kill_long_t4x4": kill_long_t4x4,
 }
 
 
@@ -947,6 +1128,10 @@ def main(stage: str):
             path = RESULTS / f"{base}.step{i}.failed.log"
             path.write_text(step.pop("full_output"))
             step["full_output_file"] = path.name
+        if "log" in step:
+            path = RESULTS / f"{base}.step{i}.log"
+            path.write_text(step.pop("log"))
+            step["log_file"] = path.name
     out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"status={status} elapsed={elapsed:.0f}s (wall clock incl. image build and queue)")
     if payload:

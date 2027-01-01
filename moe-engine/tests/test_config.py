@@ -90,6 +90,7 @@ def _minimal_dict(**overrides) -> dict:
             "max_nodes": 4,
             "rdzv_backend": "c10d",
             "rdzv_endpoint": "localhost:29400",
+            # Removed settings: config files that still have them must load.
             "health_check_interval_s": 1.0,
             "drop_grace_period_s": 5.0,
         },

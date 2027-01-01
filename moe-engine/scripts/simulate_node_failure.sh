@@ -2,13 +2,14 @@
 # scripts/simulate_node_failure.sh
 #
 # Chaos test: pick 4 worker pods at random in the active TorchElastic run
-# and SIGKILL them. Confirms the elastic harness:
-#   1. Detects the loss via heartbeat / monitored_barrier timeout.
-#   2. Tears down the dead ranks.
-#   3. Re-rendezvouses surviving workers.
-#   4. Reshards experts via ClusterStateMachine.reshard.
-#   5. Reloads the latest async checkpoint from S3.
-#   6. Resumes training without operator intervention.
+# and delete them. This script only kills; it checks nothing. Deleting a pod
+# also kills its torchrun agent, so recovery depends on Kubernetes recreating
+# the pod and the agents meeting again in a new rendezvous. What to look for in
+# the trainer logs: every rank loads the newest complete checkpoint from
+# checkpoint.local_dir and logs "Resumed at step N".
+# Not run. Known problems: the default selector app=moe-engine matches no pod
+# of deploy/k8s (they use app=moe-training and app=moe-training-multinode; pass
+# -l), and the -r path's `pgrep -f "RANK=$r"` cannot see environment variables.
 #
 # Usage (Kubernetes):
 #   ./simulate_node_failure.sh                 # 4 random pods
@@ -52,4 +53,4 @@ echo "[chaos] killing $NUM_TO_KILL pods:" $PODS
 for pod in $PODS; do
   kubectl delete "$pod" --grace-period=0 --force --wait=false
 done
-echo "[chaos] kill sent. Watch for elastic recovery in the trainer logs."
+echo "[chaos] kill sent. Watch for 'Resumed at step' in the trainer logs."

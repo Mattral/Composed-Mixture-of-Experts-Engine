@@ -230,8 +230,6 @@ class ElasticConfig(BaseModel):
     max_nodes: int = Field(256)
     rdzv_backend: str = Field("c10d")
     rdzv_endpoint: str = Field("etcd-headless:2379")
-    health_check_interval_s: float = Field(5.0)
-    drop_grace_period_s: float = Field(30.0)
 
     @model_validator(mode="after")
     def _min_le_max(self) -> "ElasticConfig":

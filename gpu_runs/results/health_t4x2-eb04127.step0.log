@@ -1,0 +1,47 @@
+2027-01-01 12:24:27,064 WARNING root Config requested dp=2 ep=2 tp=1 pp=1 (product=4) but WORLD_SIZE=2; auto-reduced to dp=1 ep=2 tp=1 pp=1 (product=2). Set parallelism explicitly in the config or via env-var overrides if this isn't the topology you intended.
+2027-01-01 12:24:27,068 WARNING root Config requested dp=2 ep=2 tp=1 pp=1 (product=4) but WORLD_SIZE=2; auto-reduced to dp=1 ep=2 tp=1 pp=1 (product=2). Set parallelism explicitly in the config or via env-var overrides if this isn't the topology you intended.
+NCCL version 2.29.3+cuda12.9
+[rank1]:[W101 12:24:28.655018511 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank0]:[W101 12:24:28.655131606 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+2027-01-01 12:24:29,028 INFO moe_engine.elastic Using rendezvous backend: c10d
+2027-01-01 12:24:29,029 INFO moe_engine.elastic Using rendezvous backend: c10d
+2027-01-01 12:24:29,936 INFO root step=0 loss=5.6897 MFU=0.02% (smooth=0.02%) | 568 tok/s | step=902.2ms | 0.00/8 TFLOPs
+2027-01-01 12:24:31,658 INFO root step=50 loss=5.6634 MFU=0.63% (smooth=0.64%) | 16,939 tok/s | step=30.2ms | 0.05/8 TFLOPs
+2027-01-01 12:24:33,422 INFO root step=100 loss=5.6484 MFU=0.63% (smooth=0.63%) | 16,671 tok/s | step=30.7ms | 0.05/8 TFLOPs
+2027-01-01 12:24:35,105 INFO root step=150 loss=5.6017 MFU=0.64% (smooth=0.66%) | 16,981 tok/s | step=30.2ms | 0.05/8 TFLOPs
+2027-01-01 12:24:36,824 INFO root step=200 loss=5.6021 MFU=0.64% (smooth=0.65%) | 17,347 tok/s | step=29.5ms | 0.05/8 TFLOPs
+2027-01-01 12:24:38,540 INFO root step=250 loss=5.5721 MFU=0.64% (smooth=0.65%) | 16,518 tok/s | step=31.0ms | 0.05/8 TFLOPs
+2027-01-01 12:24:40,323 INFO root step=300 loss=5.5895 MFU=0.64% (smooth=0.63%) | 16,445 tok/s | step=31.1ms | 0.05/8 TFLOPs
+2027-01-01 12:24:42,088 INFO root step=350 loss=5.5736 MFU=0.64% (smooth=0.63%) | 16,507 tok/s | step=31.0ms | 0.05/8 TFLOPs
+2027-01-01 12:24:43,772 INFO root step=400 loss=5.5744 MFU=0.64% (smooth=0.66%) | 16,712 tok/s | step=30.6ms | 0.05/8 TFLOPs
+2027-01-01 12:24:45,545 INFO root step=450 loss=5.5702 MFU=0.64% (smooth=0.63%) | 16,959 tok/s | step=30.2ms | 0.05/8 TFLOPs
+2027-01-01 12:24:47,297 INFO root step=500 loss=5.5675 MFU=0.64% (smooth=0.64%) | 17,856 tok/s | step=28.7ms | 0.06/8 TFLOPs
+2027-01-01 12:24:49,007 INFO root step=550 loss=5.5667 MFU=0.64% (smooth=0.66%) | 16,369 tok/s | step=31.3ms | 0.05/8 TFLOPs
+2027-01-01 12:24:50,803 INFO root step=600 loss=5.5713 MFU=0.64% (smooth=0.62%) | 17,556 tok/s | step=29.2ms | 0.06/8 TFLOPs
+2027-01-01 12:24:52,530 INFO root step=650 loss=5.5652 MFU=0.64% (smooth=0.65%) | 17,408 tok/s | step=29.4ms | 0.05/8 TFLOPs
+2027-01-01 12:24:54,342 INFO root step=700 loss=5.5662 MFU=0.64% (smooth=0.62%) | 17,497 tok/s | step=29.3ms | 0.06/8 TFLOPs
+2027-01-01 12:24:56,078 INFO root step=750 loss=5.5691 MFU=0.64% (smooth=0.65%) | 16,705 tok/s | step=30.6ms | 0.05/8 TFLOPs
+2027-01-01 12:24:57,827 INFO root step=800 loss=5.5460 MFU=0.64% (smooth=0.64%) | 17,268 tok/s | step=29.7ms | 0.05/8 TFLOPs
+2027-01-01 12:24:59,632 INFO root step=850 loss=5.5518 MFU=0.64% (smooth=0.62%) | 14,303 tok/s | step=35.8ms | 0.05/8 TFLOPs
+2027-01-01 12:25:01,430 INFO root step=900 loss=5.5515 MFU=0.64% (smooth=0.64%) | 16,486 tok/s | step=31.1ms | 0.05/8 TFLOPs
+2027-01-01 12:25:03,180 INFO root step=950 loss=5.5559 MFU=0.64% (smooth=0.64%) | 17,128 tok/s | step=29.9ms | 0.05/8 TFLOPs
+2027-01-01 12:25:04,919 INFO root step=1000 loss=5.5515 MFU=0.64% (smooth=0.64%) | 16,567 tok/s | step=30.9ms | 0.05/8 TFLOPs
+2027-01-01 12:25:06,649 INFO root step=1050 loss=5.5477 MFU=0.64% (smooth=0.65%) | 17,610 tok/s | step=29.1ms | 0.06/8 TFLOPs
+2027-01-01 12:25:08,437 INFO root step=1100 loss=5.5539 MFU=0.64% (smooth=0.63%) | 16,636 tok/s | step=30.8ms | 0.05/8 TFLOPs
+2027-01-01 12:25:10,202 INFO root step=1150 loss=5.5417 MFU=0.64% (smooth=0.64%) | 16,854 tok/s | step=30.4ms | 0.05/8 TFLOPs
+2027-01-01 12:25:12,031 INFO root step=1200 loss=5.5624 MFU=0.64% (smooth=0.62%) | 17,305 tok/s | step=29.6ms | 0.05/8 TFLOPs
+2027-01-01 12:25:13,738 INFO root step=1250 loss=5.5498 MFU=0.64% (smooth=0.66%) | 17,546 tok/s | step=29.2ms | 0.06/8 TFLOPs
+2027-01-01 12:25:15,483 INFO root step=1300 loss=5.5518 MFU=0.64% (smooth=0.64%) | 15,997 tok/s | step=32.0ms | 0.05/8 TFLOPs
+2027-01-01 12:25:17,330 INFO root step=1350 loss=5.5545 MFU=0.64% (smooth=0.61%) | 16,584 tok/s | step=30.9ms | 0.05/8 TFLOPs
+2027-01-01 12:25:19,278 INFO root step=1400 loss=5.5571 MFU=0.64% (smooth=0.57%) | 13,795 tok/s | step=37.1ms | 0.04/8 TFLOPs
+2027-01-01 12:25:21,276 INFO root step=1450 loss=5.5418 MFU=0.63% (smooth=0.56%) | 15,297 tok/s | step=33.5ms | 0.05/8 TFLOPs
+2027-01-01 12:25:23,251 INFO root step=1500 loss=5.5509 MFU=0.63% (smooth=0.57%) | 14,353 tok/s | step=35.7ms | 0.05/8 TFLOPs
+2027-01-01 12:25:25,142 INFO root step=1550 loss=5.5545 MFU=0.63% (smooth=0.60%) | 15,252 tok/s | step=33.6ms | 0.05/8 TFLOPs
+2027-01-01 12:25:27,163 INFO root step=1600 loss=5.5537 MFU=0.63% (smooth=0.55%) | 13,926 tok/s | step=36.8ms | 0.04/8 TFLOPs
+2027-01-01 12:25:29,128 INFO root step=1650 loss=5.5599 MFU=0.63% (smooth=0.57%) | 15,517 tok/s | step=33.0ms | 0.05/8 TFLOPs
+2027-01-01 12:25:31,002 INFO root step=1700 loss=5.5455 MFU=0.63% (smooth=0.60%) | 14,560 tok/s | step=35.2ms | 0.05/8 TFLOPs
+2027-01-01 12:25:32,883 INFO root step=1750 loss=5.5500 MFU=0.62% (smooth=0.60%) | 16,212 tok/s | step=31.6ms | 0.05/8 TFLOPs
+2027-01-01 12:25:34,782 INFO root step=1800 loss=5.5475 MFU=0.62% (smooth=0.60%) | 15,793 tok/s | step=32.4ms | 0.05/8 TFLOPs
+2027-01-01 12:25:36,704 INFO root step=1850 loss=5.5563 MFU=0.62% (smooth=0.59%) | 15,899 tok/s | step=32.2ms | 0.05/8 TFLOPs
+2027-01-01 12:25:38,549 INFO root step=1900 loss=5.5475 MFU=0.62% (smooth=0.61%) | 15,567 tok/s | step=32.9ms | 0.05/8 TFLOPs
+2027-01-01 12:25:40,469 INFO root step=1950 loss=5.5503 MFU=0.62% (smooth=0.59%) | 14,075 tok/s | step=36.4ms | 0.04/8 TFLOPs

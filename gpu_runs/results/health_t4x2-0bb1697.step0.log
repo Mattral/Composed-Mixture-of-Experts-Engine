@@ -1,0 +1,165 @@
+2027-01-01 12:06:22,776 WARNING root Config requested dp=2 ep=2 tp=1 pp=1 (product=4) but WORLD_SIZE=2; auto-reduced to dp=1 ep=2 tp=1 pp=1 (product=2). Set parallelism explicitly in the config or via env-var overrides if this isn't the topology you intended.
+2027-01-01 12:06:22,783 WARNING root Config requested dp=2 ep=2 tp=1 pp=1 (product=4) but WORLD_SIZE=2; auto-reduced to dp=1 ep=2 tp=1 pp=1 (product=2). Set parallelism explicitly in the config or via env-var overrides if this isn't the topology you intended.
+NCCL version 2.29.3+cuda12.9
+[rank1]:[W101 12:06:24.714847538 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[rank0]:[W101 12:06:24.714861795 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+2027-01-01 12:06:24,415 INFO moe_engine.elastic Using rendezvous backend: c10d
+2027-01-01 12:06:24,416 INFO moe_engine.elastic Using rendezvous backend: c10d
+2027-01-01 12:06:25,353 INFO root step=0 loss=5.7111 MFU=0.02% (smooth=0.02%) | 549 tok/s | step=932.5ms | 0.00/8 TFLOPs
+2027-01-01 12:06:26,991 INFO root step=50 loss=5.6927 MFU=0.65% (smooth=0.67%) | 17,214 tok/s | step=29.7ms | 0.05/8 TFLOPs
+2027-01-01 12:06:27,030 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:27,030 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:28,661 INFO root step=100 loss=5.6581 MFU=0.66% (smooth=0.67%) | 17,779 tok/s | step=28.8ms | 0.06/8 TFLOPs
+2027-01-01 12:06:28,683 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:28,691 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:30,291 INFO root step=150 loss=5.6073 MFU=0.67% (smooth=0.68%) | 17,173 tok/s | step=29.8ms | 0.05/8 TFLOPs
+2027-01-01 12:06:30,315 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:30,318 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:31,920 INFO root step=200 loss=5.5835 MFU=0.67% (smooth=0.68%) | 16,789 tok/s | step=30.5ms | 0.05/8 TFLOPs
+2027-01-01 12:06:31,938 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:31,940 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:33,522 INFO root step=250 loss=5.5711 MFU=0.67% (smooth=0.69%) | 18,075 tok/s | step=28.3ms | 0.06/8 TFLOPs
+2027-01-01 12:06:33,540 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:33,551 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:35,187 INFO root step=300 loss=5.5834 MFU=0.67% (smooth=0.67%) | 17,366 tok/s | step=29.5ms | 0.05/8 TFLOPs
+2027-01-01 12:06:35,207 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:35,216 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:36,856 INFO root step=350 loss=5.5683 MFU=0.67% (smooth=0.67%) | 17,405 tok/s | step=29.4ms | 0.05/8 TFLOPs
+2027-01-01 12:06:36,874 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:36,878 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:38,509 INFO root step=400 loss=5.5513 MFU=0.67% (smooth=0.67%) | 17,738 tok/s | step=28.9ms | 0.06/8 TFLOPs
+2027-01-01 12:06:38,534 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:38,545 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:40,205 INFO root step=450 loss=5.5839 MFU=0.67% (smooth=0.66%) | 16,662 tok/s | step=30.7ms | 0.05/8 TFLOPs
+2027-01-01 12:06:40,228 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:40,236 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:41,893 INFO root step=500 loss=5.5492 MFU=0.67% (smooth=0.66%) | 17,353 tok/s | step=29.5ms | 0.05/8 TFLOPs
+2027-01-01 12:06:41,912 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:41,914 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:43,549 INFO root step=550 loss=5.5686 MFU=0.67% (smooth=0.67%) | 16,488 tok/s | step=31.1ms | 0.05/8 TFLOPs
+2027-01-01 12:06:43,567 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:43,579 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:45,203 INFO root step=600 loss=5.5720 MFU=0.67% (smooth=0.67%) | 18,208 tok/s | step=28.1ms | 0.06/8 TFLOPs
+2027-01-01 12:06:45,225 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:45,233 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:46,837 INFO root step=650 loss=5.5526 MFU=0.67% (smooth=0.68%) | 18,256 tok/s | step=28.0ms | 0.06/8 TFLOPs
+2027-01-01 12:06:46,858 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:46,859 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:48,491 INFO root step=700 loss=5.5638 MFU=0.67% (smooth=0.67%) | 16,078 tok/s | step=31.8ms | 0.05/8 TFLOPs
+2027-01-01 12:06:48,516 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:48,522 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:50,202 INFO root step=750 loss=5.5517 MFU=0.67% (smooth=0.66%) | 18,068 tok/s | step=28.3ms | 0.06/8 TFLOPs
+2027-01-01 12:06:50,221 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:50,232 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:52,005 INFO root step=800 loss=5.5560 MFU=0.67% (smooth=0.62%) | 16,141 tok/s | step=31.7ms | 0.05/8 TFLOPs
+2027-01-01 12:06:52,027 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:52,031 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:54,070 INFO root step=850 loss=5.5509 MFU=0.66% (smooth=0.55%) | 17,762 tok/s | step=28.8ms | 0.06/8 TFLOPs
+2027-01-01 12:06:54,096 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:54,102 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:55,905 INFO root step=900 loss=5.5531 MFU=0.66% (smooth=0.61%) | 15,210 tok/s | step=33.7ms | 0.05/8 TFLOPs
+2027-01-01 12:06:55,930 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:55,930 WARNING moe_engine.elastic rank failure detected, dead=[0, 1] active=[]
+2027-01-01 12:06:55,930 WARNING root Rank drop: [0, 1]; entering recovery
+2027-01-01 12:06:55,931 WARNING moe_engine.elastic entering recovery on rank=1
+2027-01-01 12:06:55,940 WARNING moe_engine.elastic monitored_barrier failed: monitored_barrier requires a group with a CPU-capable backend (e.g. GLOO).
+2027-01-01 12:06:55,941 WARNING moe_engine.elastic rank failure detected, dead=[0, 1] active=[]
+2027-01-01 12:06:55,941 WARNING root Rank drop: [0, 1]; entering recovery
+2027-01-01 12:06:55,942 WARNING moe_engine.elastic entering recovery on rank=0
+2027-01-01 12:06:56,173 INFO moe_engine.elastic resumed from step=900 on new topology dp=1 ep=2
+2027-01-01 12:06:56,189 INFO moe_engine.elastic resumed from step=900 on new topology dp=1 ep=2
+
+[2027-01-01 12:07:55] modal:26:26 [1] os/linux.cc:200 NCCL WARN ncclOsSocketPollConnect: connect to 172.20.1.166<60704> returned Connection refused, exceeded error retry count after 35 attempts
+[rank1]: [rank1]: Traceback (most recent call last):
+[rank1]: [rank1]:   File "train.py", line 582, in <module>
+[rank1]: [rank1]:     main()
+[rank1]: [rank1]:   File "train.py", line 419, in main
+[rank1]: [rank1]:     total_loss = train_step(model, optimizer, topology, batches, cfg)
+[rank1]: [rank1]:                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "train.py", line 176, in train_step
+[rank1]: [rank1]:     logits = model(ids)
+[rank1]: [rank1]:              ^^^^^^^^^^
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+[rank1]: [rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+[rank1]: [rank1]:     return forward_call(*args, **kwargs)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "pkg/models/moe.py", line 197, in forward
+[rank1]: [rank1]:     x = blk(x)
+[rank1]: [rank1]:         ^^^^^^
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+[rank1]: [rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+[rank1]: [rank1]:     return forward_call(*args, **kwargs)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "pkg/models/moe.py", line 132, in forward
+[rank1]: [rank1]:     return x + self.moe(self.norm(x))
+[rank1]: [rank1]:                ^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+[rank1]: [rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+[rank1]: [rank1]:     return forward_call(*args, **kwargs)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "pkg/distributed/moe_layer.py", line 379, in forward
+[rank1]: [rank1]:     self.aux_z_sum, self.aux_lb_sum = self._aux_loss_sums(logits[0], idx)
+[rank1]: [rank1]:                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "pkg/distributed/moe_layer.py", line 525, in _aux_loss_sums
+[rank1]: [rank1]:     stats = sum_over_data_ranks(stats, self.topology)
+[rank1]: [rank1]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "pkg/distributed/grad_sync.py", line 206, in sum_over_data_ranks
+[rank1]: [rank1]:     dist.all_reduce(t, op=dist.ReduceOp.SUM, group=ep_group)
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+[rank1]: [rank1]:     return func(*args, **kwargs)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]:   File "/usr/local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py", line 3906, in all_reduce
+[rank1]: [rank1]:     work = group.allreduce([tensor], opts)
+[rank1]: [rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: [rank1]: torch.distributed.DistBackendError: NCCL error in: /__w/pytorch/pytorch/torch/csrc/distributed/c10d/NCCLUtils.cpp:92, remote process exited or there was a network error, NCCL version 2.29.3
+[rank1]: [rank1]: ncclRemoteError: A call failed possibly due to a network error or a remote process exiting prematurely.
+[rank1]: [rank1]: Last error:
+[rank1]: [rank1]: ncclOsSocketPollConnect: connect to 172.20.1.166<60704> returned Connection refused, exceeded error retry count after 35 attempts
+W0101 12:07:57.262000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 25 closing signal SIGTERM
+W0101 12:08:27.263000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1047] Unable to shutdown process 25 via 15, forcefully exiting via 9
+E0101 12:08:27.583000 13 site-packages/torch/distributed/elastic/multiprocessing/api.py:1002] failed (exitcode: 1) local_rank: 1 (pid: 26) of binary: /usr/local/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 1142, in <module>
+    main()
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 380, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 1138, in main
+    run(args)
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/run.py", line 1129, in run
+    elastic_launch(
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 197, in __call__
+    return launch_agent(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 386, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+train.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2027-01-01_12:08:27
+  host      : localhost
+  rank      : 0 (local_rank: 0)
+  exitcode  : -9 (pid: 25)  (SIGKILL)
+  error_file: <N/A>
+  traceback : Signal 9 (SIGKILL) received by PID 25
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2027-01-01_12:07:57
+  host      : localhost
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 26) 
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
