@@ -21,7 +21,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import statistics
 import subprocess
 import sys
 import time
@@ -46,11 +45,30 @@ IGNORE = [
 ]
 # The three CI test jobs of .github/workflows/ci.yml, same files and selection.
 JOBS = {
-    "tier0": ["tests/", *IGNORE, "-m", "cpu", "-k", "not (2rank or multiprocess or distributed_invariants)"],
-    "multiprocess": ["tests/", *IGNORE, "-m", "cpu", "-k", "2rank or multiprocess or distributed_invariants",
-                     "--timeout=300"],
-    "differential": ["tests/test_differential.py", "tests/test_comm_ops.py", "tests/test_grad_sync.py",
-                     "tests/test_train_step.py", "--timeout=600"],
+    "tier0": [
+        "tests/",
+        *IGNORE,
+        "-m",
+        "cpu",
+        "-k",
+        "not (2rank or multiprocess or distributed_invariants)",
+    ],
+    "multiprocess": [
+        "tests/",
+        *IGNORE,
+        "-m",
+        "cpu",
+        "-k",
+        "2rank or multiprocess or distributed_invariants",
+        "--timeout=300",
+    ],
+    "differential": [
+        "tests/test_differential.py",
+        "tests/test_comm_ops.py",
+        "tests/test_grad_sync.py",
+        "tests/test_train_step.py",
+        "--timeout=600",
+    ],
 }
 
 
@@ -76,8 +94,9 @@ def _run(cmd, log: Path, env=None, cwd=ENGINE, timeout=None) -> int:
         f.write("$ " + " ".join(cmd) + "\n")
         f.flush()
         try:
-            rc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=env, cwd=cwd,
-                                timeout=timeout).returncode
+            rc = subprocess.run(
+                cmd, stdout=f, stderr=subprocess.STDOUT, env=env, cwd=cwd, timeout=timeout
+            ).returncode
         except subprocess.TimeoutExpired:
             rc = -999
         f.write(f"\n# exit {rc} after {time.time() - t0:.1f} s\n")
@@ -89,7 +108,9 @@ def _env(mutant: "str | None", reach: "Path | None") -> dict:
     env.pop("MOE_MUTANT", None)
     if mutant:
         env["MOE_MUTANT"] = mutant
-        env["PYTHONPATH"] = str(ENGINE / "tests" / "mutants") + os.pathsep + env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            str(ENGINE / "tests" / "mutants") + os.pathsep + env.get("PYTHONPATH", "")
+        )
         env["MOE_MUTANT_REACH_DIR"] = str(reach)
     return env
 
@@ -115,8 +136,21 @@ def run_tests(out: Path, tag: str, mutant=None) -> None:
         reach = out / tag / f"reach-{job}"
         xml = out / tag / f"junit-{job}.xml"
         xml.parent.mkdir(parents=True, exist_ok=True)
-        _run([PY, "-m", "pytest", *args, "-q", "-p", "no:cacheprovider", "--tb=line",
-              f"--junitxml={xml}"], out / tag / f"{job}.log", env=_env(mutant, reach))
+        _run(
+            [
+                PY,
+                "-m",
+                "pytest",
+                *args,
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                "--tb=line",
+                f"--junitxml={xml}",
+            ],
+            out / tag / f"{job}.log",
+            env=_env(mutant, reach),
+        )
 
 
 def run_train(out: Path, tag: str, seed: int, mutant=None, extra=()) -> Path:
@@ -124,10 +158,29 @@ def run_train(out: Path, tag: str, seed: int, mutant=None, extra=()) -> Path:
     cfg = _config(out, seed, tag)
     js = out / tag / f"dist-s{seed}.json"
     js.parent.mkdir(parents=True, exist_ok=True)
-    _run([TORCHRUN, "--standalone", "--nproc_per_node=4", "benchmarks/train_evidence.py", "dist",
-          "--config", str(cfg), "--corpus", str(corpus), "--steps", str(STEPS), "--out", str(js),
-          "--init-out", str(out / tag / f"init-s{seed}.pt"), *extra],
-         out / tag / f"dist-s{seed}.log", env=_env(mutant, out / tag / "reach-train"), timeout=1800)
+    _run(
+        [
+            TORCHRUN,
+            "--standalone",
+            "--nproc_per_node=4",
+            "benchmarks/train_evidence.py",
+            "dist",
+            "--config",
+            str(cfg),
+            "--corpus",
+            str(corpus),
+            "--steps",
+            str(STEPS),
+            "--out",
+            str(js),
+            "--init-out",
+            str(out / tag / f"init-s{seed}.pt"),
+            *extra,
+        ],
+        out / tag / f"dist-s{seed}.log",
+        env=_env(mutant, out / tag / "reach-train"),
+        timeout=1800,
+    )
     return js
 
 
@@ -139,10 +192,30 @@ def baseline(out: Path) -> None:
     cfg = _config(out, s0, "baseline")
     init = out / "baseline" / f"init-s{s0}.pt"
     for order in ("fwd", "rev"):
-        _run([TORCHRUN, "--standalone", "--nproc_per_node=1", "benchmarks/train_evidence.py", "ref",
-              "--config", str(cfg), "--corpus", str(corpus), "--steps", str(STEPS), "--init", str(init),
-              "--order", order, "--out", str(out / "baseline" / f"ref-{order}-s{s0}.json")],
-             out / "baseline" / f"ref-{order}-s{s0}.log", env=_env(None, None), timeout=1800)
+        _run(
+            [
+                TORCHRUN,
+                "--standalone",
+                "--nproc_per_node=1",
+                "benchmarks/train_evidence.py",
+                "ref",
+                "--config",
+                str(cfg),
+                "--corpus",
+                str(corpus),
+                "--steps",
+                str(STEPS),
+                "--init",
+                str(init),
+                "--order",
+                order,
+                "--out",
+                str(out / "baseline" / f"ref-{order}-s{s0}.json"),
+            ],
+            out / "baseline" / f"ref-{order}-s{s0}.log",
+            env=_env(None, None),
+            timeout=1800,
+        )
     # M0, the control: expert outputs x 1.05 in dist only.
     run_train(out, "M0", s0, extra=("--expert-scale", "1.05"))
 
@@ -212,24 +285,58 @@ def report(out: Path) -> dict:
         if js.exists():
             row["reach"]["train"] = _reach(d / "reach-train", tag)
             v = out / tag / "verdict.json"
-            _run([PY, "benchmarks/train_evidence.py", "verdict", "--dist", str(js), "--ref", str(ref),
-                  "--ref-rev", str(base / f"ref-rev-s{s0}.json"),
-                  "--control", str(out / "M0" / f"dist-s{s0}.json"), "--out", str(v)],
-                 out / tag / "verdict.log")
+            _run(
+                [
+                    PY,
+                    "benchmarks/train_evidence.py",
+                    "verdict",
+                    "--dist",
+                    str(js),
+                    "--ref",
+                    str(ref),
+                    "--ref-rev",
+                    str(base / f"ref-rev-s{s0}.json"),
+                    "--control",
+                    str(out / "M0" / f"dist-s{s0}.json"),
+                    "--out",
+                    str(v),
+                ],
+                out / tag / "verdict.log",
+            )
             vd = json.loads(v.read_text()) if v.exists() else {}
             loss = json.loads(js.read_text())["loss"]
             m = _last(js)
-            row["C6"] = {"P1_pass": vd.get("P1_pass"), "P2_pass": vd.get("P2_pass"),
-                         "first_step_over_P1": next((i for i, (a, b) in enumerate(
-                             zip(loss, json.loads(ref.read_text())["loss"])) if abs(a - b) > 1e-4), None)}
-            row["C7"] = {"abs_diff_last20": abs(m - ref_mean), "seed_spread": spread,
-                         "caught": abs(m - ref_mean) > spread if spread is not None else None}
+            row["C6"] = {
+                "P1_pass": vd.get("P1_pass"),
+                "P2_pass": vd.get("P2_pass"),
+                "first_step_over_P1": next(
+                    (
+                        i
+                        for i, (a, b) in enumerate(zip(loss, json.loads(ref.read_text())["loss"]))
+                        if abs(a - b) > 1e-4
+                    ),
+                    None,
+                ),
+            }
+            row["C7"] = {
+                "abs_diff_last20": abs(m - ref_mean),
+                "seed_spread": spread,
+                "caught": abs(m - ref_mean) > spread if spread is not None else None,
+            }
             finite = all(x == x and abs(x) != float("inf") for x in loss)
-            row["C8"] = {"last20": m, "threshold": entropy,
-                         "caught": (not finite) or (entropy is not None and not m < entropy)}
+            row["C8"] = {
+                "last20": m,
+                "threshold": entropy,
+                "caught": (not finite) or (entropy is not None and not m < entropy),
+            }
         rows[tag] = row
-    result = {"seeds": SEEDS, "seed_last20_means": seed_means, "seed_spread": spread,
-              "ref_last20": ref_mean, "rows": rows}
+    result = {
+        "seeds": SEEDS,
+        "seed_last20_means": seed_means,
+        "seed_spread": spread,
+        "ref_last20": ref_mean,
+        "rows": rows,
+    }
     (out / "matrix.json").write_text(json.dumps(result, indent=1))
     return result
 
