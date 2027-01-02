@@ -89,3 +89,88 @@ these ten.
 CPU and Gloo only; the smoke model and the byte corpus of
 `train_evidence_prereg.md`; 300 steps. A bug caught here on a toy model may be
 harder to see on a large one, and the reverse.
+
+## Amendment 1 (2027-01-02, before any mutant has run)
+
+Written after a review of this file; no mutant, baseline or check has run.
+
+**A1. Reference.** Each mutant patches engine code. The dense references of
+C2 to C5 are written inside the tests and do not call the patched functions;
+C6 to C8 compare with `train_evidence.py ref`, which runs the same engine code
+on one process, so a mutant that also acts on one process reaches the
+reference too. This matches how the original bugs behaved:
+
+| ID | Reaches the one-process reference? |
+|---|---|
+| M0 | No (`--expert-scale` is applied in `dist` only, as in the original control) |
+| M1, M2, M7, M9 | No (EP, TP or SP collectives only) |
+| M3 | Yes (F5 affected every layout, one process included) |
+| M4 | No (at one rank the local norm is the global norm) |
+| M5 | No (one process has one replica) |
+| M6 | No (TP only) |
+| M8 | Partly: the per-micro-batch part applies on one process with gradient accumulation, as F22 did |
+| M10 | No (at one rank the local fractions are the global ones) |
+| O1 | Yes (the optimizer is built the same way in `ref`) |
+| O2 | No (needs dp > 1 with tp > 1) |
+
+Where the reference gets the same bug, C6 to C8 compare two runs that share
+it, and a pass there is reported as "shared with the reference", not as
+"escaped".
+
+**A2. Reached.** A mutant counts as escaped from a check only if, in that
+exact run, it changed something. Each patch records, per process, whether its
+code ran and whether its result differed from the unpatched result on the same
+input (for M5: whether any replicated parameter differs across ranks after
+construction). A run where it changed nothing is written "not reached". This
+record is separate from C1 to C8 and is committed with them. For example, C2
+runs no backward pass, so M1 (wrong backward only) is "not reached" there.
+
+**A3. Tests written after the bug.** M1 to M10 each have a regression test
+written after the original bug was fixed (named in `test_differential.py`,
+`test_grad_sync.py`, `test_router_losses.py`, `test_train_step.py`; F2 by the TP
+cases of `test_differential.py`; M10 by its `aux-*` layout cases). That biases
+C1 to C5 toward catching them. Two outside bugs with no test written for them
+in this repo are added:
+
+| ID | Bug | Source |
+|---|---|---|
+| O1 | The optimizer is built on the parameters before FSDP2 wraps the model, so it updates tensors the model no longer uses | TTrace Table 1 #9, "ZeRO: parameter update failure" (Megatron-LM issue 663, "loss can not decrease") |
+| O2 | The TP all-reduce of `RowParallelLinear`'s output runs over the DP group in place of the TP group | TTrace Table 1 #7, "TP: wrong ... communication group" (wrong-communication class) |
+
+A third, FSDP2 units run in a different order on different ranks
+(pytorch/pytorch#210490), is not added: it needs a model whose layers run in
+a rank-dependent order, which this engine never does. It is a limit.
+
+**A4. Predictions, replacing P-a to P-d.** Counts are over M1 to M10, O1 and
+O2, and only over the pairs marked reached (A2); M0 is the control and is not
+counted.
+
+- P-a: C2 to C5 together catch every reached mutant among M1 to M10,
+  including M4 (C5 runs with clipping active, `clip=0.05`) and M10 (the `aux-*`
+  layout cases of C2 to C4). They miss O1 (no test builds the optimizer the way
+  `train.py` does).
+- P-b: C6 catches every reached mutant that does not reach the reference (A1),
+  most by step 1.
+- P-c: C7 catches at most half of the reached mutants that do not reach the
+  reference.
+- P-d: C8 catches at most 2 of the reached mutants; O1 is one of them.
+- P-e (unchanged): M0 is caught by C2, C3, C4 and C6.
+
+**A5. Stop rule, replacing the one above.** The old rule could not fire: C6 to
+C8 cannot reach M2, M6 and M9, and C2 cannot reach M1. New rule: after the
+first five mutants (M1, M4, M7, M8, M10, in that order), if C7 and C8 each catch
+every mutant they reach, the loose checks are as good as the strict ones on
+this corpus: that is reported as the result and the corpus is not extended.
+
+**A6. C7's bound.** The seed spread of 3 seeds is a weak bound. It becomes the
+spread over 10 seeds of the unmutated run, and for every mutant the actual
+difference |mean last-20 loss − reference| is reported next to it, so a reader
+can apply another bound. This bound is chosen here; it is not torchtitan's
+criterion, which this file does not reproduce.
+
+**A7. M5's source.** TTrace Table 1 #6 ("SP: router weights not synchronized",
+Megatron-LM issue 599) is classed there as missing communication with wrong
+gradients: under sequence parallelism the router's partial gradients were not
+summed over the TP group. That is the class of M9 (and of F21's SP part), not
+M5. M5's source is F14-init only; the TTrace #6 reference moves to M9, and
+TTrace #12 ("SP: layernorm weights not synchronized") is the same class.
