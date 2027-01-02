@@ -78,8 +78,10 @@ def apply_fsdp2(
     topology : ParallelTopology
         Provides the DP mesh and dp_size.
     mixed_precision_dtype : Optional[torch.dtype]
-        If provided (e.g. torch.bfloat16), applies mixed-precision policy
-        with full-precision gradient reduction.
+        If provided (e.g. torch.bfloat16), applies FSDP2's mixed-precision
+        policy with full-precision gradient reduction. ``train.py`` does not
+        use it: it would apply only at dp > 1 and, on torch 2.14.1, also cast
+        the router and norm parameters. bf16 there comes from autocast.
 
     Returns
     -------

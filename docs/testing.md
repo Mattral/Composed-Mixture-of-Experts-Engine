@@ -208,10 +208,8 @@ codebase and is present in the original repo's CI. It does not reflect a bug
 in the refactored code.
 
 Status: **non-blocking**. Marked `xfail(strict=False)` with the mechanism
-documented inline; it is one of the 2 xfailed in the Tier-0 summary, not one of the passed, when counting
-stable tests. The other is `test_bf16_config_keeps_float32_master_weights` in
-`test_supported_dtype.py`, a strict expected failure that records that bf16
-configs have no float32 master weights yet. Tracked as a known issue.
+documented inline; it is the 1 xfailed in the Tier-0 summary, not one of the passed, when counting
+stable tests. Tracked as a known issue.
 
 ### Multi-process tests (`2rank`, `multiprocess`, `distributed_invariants`)
 

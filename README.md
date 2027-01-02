@@ -170,10 +170,13 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 
 ## Known limits
 
-- `train.py` trains in float32 only. It refuses `bfloat16` and `float16`:
-  there are no float32 master weights yet (weights, gradients and AdamW
-  state would be stored in the half-precision dtype), and with dp > 1 FSDP2
-  stops at the first step. Every shipped config uses float32.
+- bf16 is checked on CPU only. With `model.dtype: bfloat16`, weights,
+  gradients and AdamW state stay float32 and the forward pass runs under
+  bf16 autocast; routing runs in float32. On CPU/Gloo the seven bf16
+  layout cases of the differential test (single, dp2, ep2, sp2 and their
+  pairs) match the float32 dense reference within a relative error of 3e-2. No bf16 run on a GPU yet. FSDP2
+  all-gathers move float32, twice the bytes of bf16. `float16` is refused (no
+  loss scaling). Every shipped config uses float32.
 - Tested with torch 2.14.1 (pinned in the differential, multi-process and
   Chaos A CI jobs, and in the Modal GPU runs) and, in the other CI jobs that
   install torch, the newest release: 2.16.0 on 2027-01-01 (push CI run `53150675002`).

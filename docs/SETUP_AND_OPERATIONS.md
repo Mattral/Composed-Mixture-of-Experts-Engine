@@ -64,7 +64,7 @@ model:
   vocab_size: 128256        # vocabulary size
   sequence_length: 4096     # tokens per sample
   capacity_factor: 1.25     # expert buffer capacity (overflow tokens dropped)
-  dtype: float32            # float32 only in train.py for now; bfloat16 and float16 are refused
+  dtype: float32            # float32 | bfloat16 (float32 weights, bf16 autocast; CPU-checked only); float16 is refused
 
 training:
   global_batch_size: 4096   # total tokens per step across all ranks

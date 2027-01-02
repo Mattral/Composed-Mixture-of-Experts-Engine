@@ -22,6 +22,7 @@ job, not Tier-0.
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -270,22 +271,24 @@ def test_apply_fsdp2_fp32_trains_at_dp2():
 
 
 def _bf16_model_dp2_worker(rank: int, ws: int, cfg: dict) -> list:
-    """train.py's model path with model.dtype=bfloat16 at dp=2: build_model,
-    then apply_fsdp2 with the bf16 mixed-precision dtype, then one forward."""
+    """train.py's model and step with model.dtype=bfloat16 at dp=2 under
+    FSDP2: the local shards of every parameter, gradient and AdamW state stay
+    float32, the LM head computes in bf16, and the loss is finite."""
     from pkg.distributed.data_parallel import apply_fsdp2
     from pkg.models.moe import build_model
     from pkg.utils.config import MoEConfig
+    from train import micro_batch, train_step
 
     mcfg = MoEConfig.from_dict(
         {
             "model": {
                 "hidden_dim": 16,
-                "num_layers": 1,
-                "num_experts": 2,
-                "top_k": 1,
+                "num_layers": 2,
+                "num_experts": 4,
+                "top_k": 2,
                 "ffn_dim": 32,
                 "vocab_size": 32,
-                "sequence_length": 4,
+                "sequence_length": 8,
                 "dtype": "bfloat16",
             },
             "parallelism": {
@@ -298,38 +301,41 @@ def _bf16_model_dp2_worker(rank: int, ws: int, cfg: dict) -> list:
     )
     topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type=DEVICE_TYPE)
     torch.manual_seed(0)
-    model = apply_fsdp2(build_model(mcfg, topo), topo, mixed_precision_dtype=torch.bfloat16)
-    tokens = torch.randint(0, 32, (2, 4), generator=gen(rank))
-    try:
-        model(tokens.to(topo.device))
-        ok, detail = True, ""
-    except AssertionError as exc:
-        ok, detail = False, str(exc)[:200]
-    return [check("bf16", "forward of a bf16 model under FSDP2 at dp=2", ok, detail)]
+    model = apply_fsdp2(build_model(mcfg, topo), topo)
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    seen = {}
+    model.lm_head.register_forward_hook(lambda m, i, o: seen.__setitem__("lm_head", o.dtype))
+    m = mcfg.model
+    batches = [
+        tuple(t.to(topo.device) for t in micro_batch(3, 0, a, topo, 2, 8, m.vocab_size))
+        for a in range(2)
+    ]
+    loss = train_step(model, opt, topo, batches, mcfg)
+
+    def local(t):
+        return t.to_local() if hasattr(t, "to_local") else t
+
+    bad = []
+    for name, p in model.named_parameters():
+        dtypes = [local(p).dtype, local(p.grad).dtype if p.grad is not None else None]
+        st = opt.state[p]
+        dtypes += [local(st["exp_avg"]).dtype, local(st["exp_avg_sq"]).dtype]
+        if any(d != torch.float32 for d in dtypes):
+            bad.append(f"{name}: {dtypes}")
+    return [
+        check(
+            "bf16", "every parameter, gradient and AdamW state is float32", not bad, "; ".join(bad)
+        ),
+        check("bf16", "LM head computes in bf16", seen.get("lm_head") == torch.bfloat16, str(seen)),
+        check("bf16", "loss is finite", math.isfinite(loss), f"loss={loss}"),
+    ]
 
 
-class _KnownBf16FsdpLimit(Exception):
-    """Every rank stopped at FSDP2's uniform-dtype check, and nothing else."""
-
-
-@pytest.mark.xfail(
-    strict=True,
-    raises=_KnownBf16FsdpLimit,
-    reason=(
-        "Known limit: the model is built in bf16 while RMSNorm weights stay "
-        "fp32, and FSDP2 requires one stored dtype per unit, so the first "
-        "forward raises. train.py refuses bf16 until float32 master weights "
-        "exist; the fix must turn this test into a pass."
-    ),
-)
-def test_bf16_model_under_fsdp2_dp2_forward():
-    results = run_multiprocess(_bf16_model_dp2_worker, 2, {})
-    fails = failures_for(results, "bf16")
-    if len(fails) == len(results) and all("uniform original parameter dtype" in f for f in fails):
-        raise _KnownBf16FsdpLimit("\n".join(fails))
-    # Any other failure (an import error, a hang, a different exception) is
-    # a real failure, not the known limit.
-    _assert_ok(results, "bf16")
+def test_bf16_model_under_fsdp2_dp2_keeps_float32_master_weights():
+    """With bf16 the stored parameters are float32, so FSDP2 sees one dtype
+    per unit (before the fix: bf16 weights next to float32 norm weights, and
+    FSDP2 stopped at the first forward pass)."""
+    _assert_ok(run_multiprocess(_bf16_model_dp2_worker, 2, {}), "bf16")
 
 
 def test_fsdp2_force_sum_api_present():

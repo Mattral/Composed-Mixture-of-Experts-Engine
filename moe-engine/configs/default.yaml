@@ -10,7 +10,7 @@ model:
   ffn_dim: 14336
   vocab_size: 128256
   sequence_length: 4096
-  dtype: float32              # bfloat16 is refused by train.py for now (README, Known limits)
+  dtype: float32              # bfloat16 is checked on CPU only so far (README, Known limits)
 
 training:
   global_batch_size: 4096
