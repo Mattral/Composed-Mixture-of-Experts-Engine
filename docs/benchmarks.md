@@ -44,10 +44,10 @@ for r in json.load(open('benchmarks/gpu_results.json')):
 
 **What each run does:**
 
-1. **Warmup** — 3 iterations discarded to eliminate JIT compilation
-   (`triton.jit`) and CUDA graph capture from the measured time.
-2. **Measurement** — 20 timed iterations using `time.perf_counter()` on CPU
-   or CUDA events on GPU (higher accuracy, includes kernel synchronisation).
+1. **Warmup** — 3 iterations discarded to keep JIT compilation (`triton.jit`)
+   out of the measured time.
+2. **Measurement** — 20 timed iterations using `time.perf_counter()`, with
+   `torch.cuda.synchronize()` after each iteration on GPU.
 3. **Statistics** — mean and standard deviation of per-iteration latency.
 4. **Throughput** — `N / batch_ms_mean × 1000` tokens/sec derived from mean.
 5. **MFU estimate** — rough fraction of H100 SXM5 peak (989 TFLOPS BF16).
@@ -72,7 +72,8 @@ torchrun --standalone --nproc_per_node=4 \
 # → rank 0 writes benchmarks/run_<unix_ts>_rank0.json
 ```
 
-The profile JSON contains:
+The profile JSON has this shape. The values below are illustrative, not
+measured:
 
 ```json
 {
@@ -138,6 +139,11 @@ token, the effective FLOPs are a fraction `K/E` of what a dense model would
 compute. Omitting this factor produces artificially inflated MFU numbers that
 do not reflect actual hardware utilisation.
 
+Current limit: `train.py` uses `compute_moe_flops` (below), which adds
+attention FLOPs (`4H² + 4HS` per layer) although `ToyMoEModel` has no
+attention, so the MFU `train.py` reports counts FLOPs the model does not run.
+No MFU result is claimed in this repo.
+
 When activation recompute (`torch.utils.checkpoint`) is enabled, multiply the
 total FLOPs by 1.5× (3× forward instead of 2× — two forwards and one backward
 with each at 1× FLOPs).
@@ -196,26 +202,17 @@ Interpretation at `N=2048, E=64, K=2` (64 tokens per expert when balanced):
 | 1.5–2.0 | Significant imbalance | Add `z_loss_weight ≥ 1e-3` to loss |
 | > 2.0 | Routing collapse | Strong z-loss; check gate weight init |
 
-In the v0.3.2 T4 validation run at H=4096, E=64, K=2, N=2048:
-`expert_load_imbalance ≈ 1.08` — within the normal random variation range.
-
 **`router_z_loss = mean(log(Σ_e exp(logit_e))²)`**
 
 The auxiliary regularisation loss from Switch Transformer. It penalises large
 gate logit magnitudes, which correlates with concentrated (imbalanced) routing.
 Small logits → nearly-uniform softmax → more balanced expert assignment.
 
-This is emitted as a telemetry signal every step, not automatically added to
-your training loss. To use it:
-
-```python
-# In your training loop:
-z_loss_weight = 1e-3  # typical starting value; tune on your model
-loss = ce_loss + z_loss_weight * step_record.routing["router_z_loss"]
-```
-
-Typical z-loss values with random initialisation: `2.5–4.0`. After training
-stabilises with z-loss penalty: `0.5–1.5`.
+`train.py` adds the tensor z-loss and the Switch load-balancing loss from every
+MoE layer to the training loss when their weights are > 0
+(`training.z_loss_weight`, default 0.0; `training.load_balance_weight`,
+default 0.01; `collect_aux_losses` in `train.py`, ADR-011). The
+`routing.router_z_loss` value in telemetry is a logged float for monitoring.
 
 ---
 
@@ -228,10 +225,8 @@ Measured with real CUDA events on the dedicated EP CUDA stream
 recorded immediately before `dist.all_to_all_single` and the stop event
 immediately after. Values reflect only the collective duration.
 
-On a real multi-GPU node at `ep_size=8` with NVLink:
-- Typical dispatch: 0.3–0.8 ms (highly configuration-dependent)
-- Typical combine: 0.3–0.8 ms
-- At `ep_size=1`: always 0.0 ms (no collective issued)
+At `ep_size=1` both are always 0.0 ms (no collective issued). No multi-GPU
+latency values are recorded here.
 
 **`expert_compute_ms`** (v0.3)
 
@@ -252,7 +247,8 @@ host waits on its completion event, before expert compute or the combine
 uses the result. Communication and compute are therefore serialized. Chunked
 comm/compute pipelining is not implemented.
 
-**Target values on H100 SXM5, EP=8, NVLink:**
+**Targets (not measured)** — H100 SXM5, EP=8, NVLink. This section and the
+"What good looks like" table below are targets; none has been measured here.
 
 | Metric | Target |
 |--------|--------|
@@ -274,14 +270,7 @@ If `dispatch_ms > 2 ms` at EP=8, investigate:
 
 where `batch_tokens = micro_batch_size × sequence_length × gradient_accumulation_steps`.
 
-For reference (published or publicly estimated numbers):
-
-| System | GPUs | tokens/sec | Notes |
-|--------|-----:|------------|-------|
-| GPT-3 (175B dense) | 1024 × A100 | ~150K | OpenAI 2020 estimate |
-| PaLM (540B dense)  | 6144 × TPUv4 | ~280K | Google 2022 |
-| Mixtral 8×7B (MoE) | 32 × H100 | ~200K | Estimated |
-| moe-engine target  | 64 × H100 | ≥ 300K | v0.4 goal |
+No `train.py` throughput has been measured on GPU here.
 
 ---
 
@@ -291,7 +280,6 @@ For reference (published or publicly estimated numbers):
 
 The first 5–15 training steps include:
 - Triton kernel JIT compilation (`triton.jit` caches after first call)
-- CUDA graph capture (if enabled)
 - Optimizer state allocation (first `optimizer.step()`)
 - NCCL algorithm selection (first collective call)
 
@@ -336,7 +324,7 @@ to within 2%.
 CPU reference path MFU is always near 0% (no CUDA hardware). GPU MFU should
 be compared between configurations on the same hardware, or against published
 numbers on the same GPU model. T4 MFU numbers are not comparable to H100 MFU
-numbers — the T4's 65 TFLOPS BF16 peak is 15× lower than the H100.
+numbers — the T4's 65 TFLOPS FP16 peak is about 15× lower than the H100's BF16 peak.
 
 ### 6. Token conservation is a correctness check, not a performance metric
 
@@ -398,7 +386,7 @@ Illustrative values; they are not measurements.
 }
 ```
 
-### What "good" looks like on a single H100 node (8 GPUs, NVLink)
+### What "good" looks like on a single H100 node (8 GPUs, NVLink) — targets (not measured)
 
 Target configuration: `H=4096, E=64, K=2, F=14336, B=8, S=4096, EP=8, TP=1, DP=1`.
 
@@ -447,8 +435,8 @@ deterministic and fast. Real GPU throughput numbers require at least Tier 1.
 
 ## T4 GPU Validation Results (June 2026)
 
-The June 2026 T4 validation confirmed the Triton kernel is functionally correct
-at production-like shapes. These numbers are in `moe-engine/benchmarks/BENCHMARKS.md`.
+The June 2026 T4 run was a single-T4 check of the Triton kernel at the four
+router shapes below. These numbers are in `moe-engine/benchmarks/BENCHMARKS.md`.
 
 80.1× versus the CPU reference path at N=4096, H=2048, E=64, K=4 on the T4 host. It is not a kernel speedup: on a T4 in December 2026, eager PyTorch on the same GPU was faster than the Triton kernel at every shape (`RESULTS.md`, "Router Kernel — GPU baseline"). The CPU baseline in this table is 0.056 M tok/s, which differs from the A100 table's 0.183 M tok/s.
 
@@ -459,7 +447,7 @@ at production-like shapes. These numbers are in `moe-engine/benchmarks/BENCHMARK
 | N=2048, H=1024, E=64, K=2 | 0.236 | 4.832 | 20.4× |
 | N=4096, H=2048, E=64, K=4 | 0.056 | 4.454 | 80.1× |
 
-These numbers are from a single T4 card (65 TFLOPS BF16 peak). An estimated T4→H100 multiplier of ~15×, from the ratio of the stated peak BF16 TFLOPS (65 on T4, 989 on H100 SXM5), is not a measurement. H100 has not been run.
+These numbers are from a single T4 card (65 TFLOPS FP16 peak). On one H100 (December 2026, `gpu_runs/results/h100_router-9eb9d14.json`) the Triton kernel reached 0.61×, 0.53×, 0.52× and 0.44× of eager PyTorch's fp32 throughput at these four shapes (`RESULTS.md`, "Router Kernel — GPU baseline (H100)").
 
 Reproduce with the T4 validation notebook:
 ```
@@ -481,4 +469,5 @@ If you run a benchmark on real hardware, contribute the results to
 6. **Caveats:** numa binding, CPU affinity, any non-default environment settings
 
 All GPU numbers in `BENCHMARKS.md` currently come from the T4 validation run.
-Single-GPU A100 router cells in `RESULTS.md` are the rounded `tokens_per_sec` values from `moe-engine/benchmarks/gpu_results_a100.json` (forward 56.0× at N=4096, CPU 0.183 M tok/s; forward+backward 38.4×). Multi-node and 8+ GPU runs remain open.
+Single-GPU A100 router cells in `RESULTS.md` are the rounded `tokens_per_sec` values from `moe-engine/benchmarks/gpu_results_a100.json` (forward 56.0× at N=4096, CPU 0.183 M tok/s; forward+backward 38.4×). Multi-GPU runs (NCCL, one node, 2, 4 and 8 GPUs) are correctness and recovery runs with no
+throughput numbers ([status.md](status.md)); no multi-node run.

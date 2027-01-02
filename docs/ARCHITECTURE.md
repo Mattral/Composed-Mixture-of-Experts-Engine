@@ -7,13 +7,15 @@
 
 ## Purpose
 
-`moe-engine` is a research-grade training runtime for large Mixture-of-Experts
-language models. The design target is large clusters. It is not a model
+`moe-engine` is a research-grade training runtime for Mixture-of-Experts
+models. It is tested on a small test model without attention layers
+(`ToyMoEModel`). The design target is large clusters. It is not a model
 definition. It is the infrastructure layer: distribution, checkpointing, and
 recovery code.
 
-Validation is currently single-GPU (T4, A100) and 2-rank CPU. Multi-node and
-8+ GPU runs remain open.
+Validation: CPU/Gloo in push CI; NCCL on one node with 2, 4 and 8 GPUs (8 GPUs:
+EP tests only); single-GPU kernel tests on T4, A100 and H100. No multi-node run.
+Details: [status.md](status.md).
 
 The design premise: at the target scale, nodes die continuously. Every design
 decision flows from that premise. That scale has not been run.
@@ -30,26 +32,26 @@ decision flows from that premise. That scale has not been run.
 | **Expert load imbalance metric** | ✅ v0.2 | `max_load / mean_load` tracked per step; logged to telemetry |
 | **Router auxiliary losses** | ✅ push CI | Tensor-valued z-loss and Switch load-balancing loss from every MoE layer (ADR-011, F5); before M2 the z-loss was a detached float that did not train the router. `test_router_losses.py`, differential `aux-*` layouts |
 | **DP+EP device mesh** | ✅ CI-verified (CPU suite) | `init_device_mesh` (PyTorch 2.5+); degenerate 1-rank fallback |
-| **EP all-to-all (dispatch + combine)** | ✅ CPU differential job; NCCL on 2 and 4 T4 | `all_to_all_single` on Gloo in push CI, including a rank that receives no tokens. On NCCL the dedicated CUDA stream runs (ordering fixed in `fd594c9`); its overlap has not been timed. Counts and GPU runs: `docs/status.md`. |
+| **EP all-to-all (dispatch + combine)** | ✅ CPU differential job; NCCL on 2× and 4× T4, 4× H100, 8× L4 | `all_to_all_single` on Gloo in push CI, including a rank that receives no tokens. On NCCL the dedicated CUDA stream runs (ordering fixed in `fd594c9`); a profiler trace shows 0 comm/compute overlap ([status.md](status.md)). Counts and GPU runs: `docs/status.md`. |
 | **Comm/compute overlap** | ❌ None | EP all-to-alls run on a dedicated stream but are serialized with compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap. Chunked pipelining is not implemented |
 | **Comm/compute overlap ratio** | ✅ v0.3 | `dispatch_ms / expert_compute_ms`, a ratio of two latencies (it does not measure overlap); emitted in `collective` telemetry block |
-| **FSDP2 sharding** | ✅ CPU/Gloo, dp=2 (differential job) | `fully_shard` along DP axis; per-param DTensor; a `MixedPrecisionPolicy` is wired in, but `train.py` refuses bf16 (README, Known limits). Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
+| **FSDP2 sharding** | ✅ CPU/Gloo and NCCL, dp=2 and dp=4 | `fully_shard` along DP axis; per-param DTensor; a `MixedPrecisionPolicy` is wired in, but `train.py` refuses bf16 (README, Known limits). Expert weights are sharded over DP too (expert-data-parallel, ADR-011); gradients are summed over DP |
 | **Tensor Parallelism** | ✅ v0.2 | `ColumnParallelLinear` + `RowParallelLinear`; both `w_gate` and `w_up` ColumnParallel; `all_reduce` in RowParallel. tp=2 in the push differential job; `*_2rank` tests in the `test-multiprocess` push job (ADR-008) |
 | **Sequence Parallelism** | ✅ CPU/Gloo, sp=2 (differential job) | `scatter/gather_sequence_parallel`; active when `tp_size > 1`; non-divisible sequence lengths (ADR-007) |
 | **SP `next_weight` fusion** | ✅ CPU/Gloo, 2-rank (push CI) | A replicated weight applied to the local sequence shard needs zero collectives (ADR-007, which replaced the earlier "halves collectives" design). The `*_2rank` tests run in the `test-multiprocess` push job |
 | **Pipeline Parallelism (single-process)** | ✅ push CI | `PipelineStage` + 1F1B schedule; warmup/steady/drain phases; 25 single-process tests in `test_pipeline_parallel.py` |
 | **Pipeline Parallelism (multi-process)** | ✅ CPU/Gloo, push CI | `run_1f1b_distributed`; `dist.send`/`dist.recv` on PP group; activation header with stage, micro-batch, dtype and shape. Outputs and every stage's gradients match a dense reference at 2 and 3 stages and at dp=2 × pp=2 (`test-multiprocess` job). Not combined with EP/TP or `train.py` |
-| **MFU accounting** | ✅ v0.2 | MoE-sparse formula: `(K/E)×P_expert`; `MFUAccountant` streaming tracker |
+| **MFU accounting** | ✅ v0.2 | MoE-sparse formula: `(K/E)×P_expert`; `MFUAccountant` streaming tracker. The FLOP count `train.py` uses (`compute_moe_flops`) adds attention FLOPs (`4H² + 4HS` per layer) that `ToyMoEModel`, which has no attention, does not run. No MFU result is claimed |
 | **Real CUDA telemetry** | ✅ v0.2 | CUDA events on dispatch + combine; `memory_stats()` peak GB |
 | **WandB integration** | ✅ v0.3 | `WandBSink`; active when `WANDB_API_KEY` set; `--wandb-project` flag; `log_config()` records hyperparameters |
 | **Pydantic MoEConfig** | ✅ v0.3.2 | Validated hierarchical config; env-var overrides; `ConfigValidationError` with field paths |
-| **Async two-tier checkpointing** | ✅ CI-verified (CPU suite) | Pinned host → NVMe (O_DIRECT, 256 MB chunks, atomic rename) → S3 |
+| **Async two-tier checkpointing** | ✅ CI-verified (CPU suite) | State dict copied to CPU and serialized in the caller's thread; background threads write NVMe (256 MB chunks, O_DIRECT tried, atomic rename), then S3 (one `put_object` per file) or `file://` |
 | **Recovery after a dead worker** | ✅ Manual runs | torchrun restarts every rank and each one loads the newest complete checkpoint; see [Fault Recovery Sequence](#fault-recovery-sequence). Runs: [status.md](status.md#gpu-runs-modal). Resuming on fewer ranks is not implemented. |
 | **Expert reshard plan** | Experimental; unit tests in push CI | `ClusterStateMachine.reshard()` computes an expert → rank plan for fewer ranks. Nothing applies it. |
-| **Etcd rendezvous** | ✅ v0.2 | `ElasticTrainerHarness` backend selector; c10d (<100 nodes) / etcd (>100) |
-| **Prometheus metrics** | ✅ v0.3 | Optional in-process `/metrics` endpoint; 10 gauges (incl. `expert_compute_ms`, `comm_compute_overlap_ratio`) |
-| **Docker + docker-compose** | ✅ v0.2 | Multi-stage image; 1/4/8-GPU compose targets; monitoring stack. The Docker CI job is `workflow_dispatch` only; runs: [status.md](status.md). |
-| **Kubernetes manifests** | ✅ v0.2 | Single-node Job + multi-node Indexed Job; PVC; etcd rendezvous |
+| **Etcd rendezvous** | Not run | torchrun does the rendezvous; `scripts/launch.sh` passes `--rdzv_backend` from `RDZV_BACKEND` or the config's `elastic.rdzv_backend`. `ElasticTrainerHarness` reads the `RDZV_BACKEND` environment variable and, for `etcd`, only records the rendezvous epoch. etcd has not been run |
+| **Prometheus metrics** | ✅ v0.3 | Optional in-process `/metrics` endpoint; 15 gauges (incl. `expert_compute_ms`, `comm_compute_overlap_ratio`) |
+| **Docker + docker-compose** | Not run | Multi-stage image; 1/4/8-GPU compose targets and a monitoring stack, as launch examples (not run). The Docker CI job is `workflow_dispatch` only; runs: [status.md](status.md). |
+| **Kubernetes manifests** | Not run | Launch examples (not run): single-node Job, multi-node Indexed Job with etcd rendezvous, PVC |
 | **Benchmark suite** | ✅ v0.2 | `benchmarks/run_benchmark.py`; CPU+GPU sweeps; JSON/CSV output |
 | **Chaos: storage stall (Scenario B)** | Manual | 10s injected stall. The Chaos job is `workflow_dispatch` only; runs: [status.md](status.md). |
 | **Chaos: node kill + recovery (Scenario A)** | Manual | Scenario A results and their limits are in [status.md](status.md#chaos-scenario-a). Not a push CI job. |
@@ -118,7 +120,7 @@ train.py
 │   │                           ├── last_expert_compute_ms
 │   │                           └── last_overlap_ratio = dispatch_ms / compute_ms
 │   │
-│   └── parallel_mesh.py        ← backward-compat shim only (68 lines)
+│   └── parallel_mesh.py        ← backward-compat shim only (78 lines)
 │                               re-exports everything above; new code should not import here
 │
 ├── pkg/models/
@@ -153,7 +155,7 @@ train.py
 │   └── simulate_node_failure.sh  Manual chaos injection helper
 │
 └── notebooks/
-    └── moe_engine_v032_T4_validation.ipynb   Full T4 GPU validation (13 sections)
+    └── moe_engine_v032_T4_validation.ipynb   June 2026 T4 run (historical; needs a zip that is not in the repo)
 ```
 
 ---
@@ -172,10 +174,11 @@ World = dp_size × tp_size × pp_size × ep_size
 ```
 
 **Data Parallelism (DP):**
-`apply_fsdp2()` wraps every non-MoE module with `fully_shard` along the `dp`
-mesh axis using PyTorch DTensor (tested on torch 2.14.1). Expert weights are explicitly excluded —
-they are already partitioned across the `ep` axis and must not be FSDP-wrapped
-a second time. `train.py` trains only `dtype=float32` for now and refuses
+`apply_fsdp2()` makes each router and each `nn.Linear` / `nn.LayerNorm` its own
+`fully_shard` unit along the `dp` mesh axis using PyTorch DTensor (tested on
+torch 2.14.1). The root `fully_shard(model)` holds the remaining parameters,
+including the expert weights, so experts are sharded over the DP ranks that own
+the same experts (expert-data-parallel, ADR-011; `data_parallel.py`). `train.py` trains only `dtype=float32` for now and refuses
 `bfloat16` and `float16`: the model is built in the config dtype, so a
 bf16 run would store weights, gradients and AdamW state in bf16, and with
 dp > 1 FSDP2 stops at the first forward pass because the root unit mixes
@@ -193,23 +196,23 @@ occurs in shard space `[..., F // tp_size]` before `w_down` (RowParallel)
 — ColumnParallel for both gate and up, RowParallel for down — and matches the
 Megatron-LM convention. Sequence Parallelism (SP) activates automatically at
 `tp_size > 1` via `scatter_to_sequence_parallel` (scatter forward, gather
-backward). In v0.3 the backward all-gather is fused with the subsequent
-projection matmul via the `next_weight` parameter, halving the number of
-collectives per SP layer.
+backward). With the `next_weight` parameter, a replicated weight is applied to
+the local sequence shard with zero collectives (ADR-007).
 
 **Pipeline Parallelism (PP):**
 `PipelineStage` encapsulates a single pipeline stage's compute and communication.
 `run_1f1b(micro_batches)` implements the three-phase 1F1B schedule in
-single-process mode — used by the 13-test unit test suite and as a fast path
+single-process mode — used by the single-process tests in
+`test_pipeline_parallel.py` (count: [status.md](status.md)) and as a fast path
 when `pp_size == 1`. `run_1f1b_distributed(micro_batches, loss_fn)` — **v0.3** —
 implements the full multi-process 1F1B schedule with real `dist.send` /
 `dist.recv` on the PP process group axis. Each inter-stage transfer uses
-activation tagging: a 2-element `int64` header `[stage_id, mb_index]` is sent
-immediately before the activation tensor so receivers can match micro-batches
+activation tagging: an `int64` header with the stage, micro-batch index, dtype
+and shape is sent immediately before the activation tensor so receivers can match micro-batches
 correctly across restarts or reordering. The three phases are Warmup (issue
 `p-1` forwards without backward), Steady-state (one forward + one backward per
 clock tick), and Drain (issue remaining backwards). Multi-process correctness
-is verified by 2-rank `mp.spawn` tests.
+is checked at 2 and 3 stages and at dp=2 × pp=2 (`test_pp_multiprocess_*`).
 
 **Expert Parallelism (EP):**
 Each EP rank owns `E // ep_size` experts; remainder experts are assigned
@@ -243,8 +246,8 @@ The router kernel (`_router_fwd_kernel`) is a single Triton JIT kernel that fuse
 All four operations execute in a single pass over the gating dimension, with
 `(BLOCK_N=64, BLOCK_E=64)` tiles held in L1/SRAM (~49 KiB for H=1024).
 Global loads are coalesced on the contiguous `H` dimension. Top-K uses
-in-SRAM selection sort (K iterations, O(K×E)), which outperforms bitonic
-sort for K ∈ {1,2,4} at the block sizes used here.
+in-SRAM selection sort (K iterations, O(K×E)), chosen over bitonic sort for
+K ∈ {1,2,4}; the two have not been timed against each other.
 
 `K` is declared `tl.constexpr` in both the forward and backward kernel
 signatures — this was a v0.3.2 bug fix. Without `constexpr`, `tl.static_range`
@@ -254,8 +257,8 @@ causing a `CompilationError` that is not reproducible on CPU.
 The backward kernel (`_router_bwd_kernel`) propagates `grad_w → grad_p → grad_l`
 using the analytic softmax Jacobian:
 `grad_l_i = p_i × (grad_p_i − Σⱼ(grad_p_j × p_j))`.
-Validated against the fp64 PyTorch reference at `atol=rtol=1e-5` across 30
-`(H, E, K)` configurations in `tests/test_kernels_numerics.py`.
+Validated against the fp64 PyTorch reference at `atol=rtol=1e-5` in
+`tests/test_kernels_numerics.py` (case count: [status.md](status.md)).
 
 On CPU or without Triton, `_reference_route_fp64` provides the identical
 computation in fp64 PyTorch — used as the ground truth for all numeric tests.
@@ -306,25 +309,31 @@ Training thread (foreground)
      │  optimizer.step()
      │  harness.checkpoint(model, optimizer, step)
      ▼
- AsyncCheckpointer.save()  ─── non-blocking, returns immediately
+ AsyncCheckpointer.save()  ─── runs in the caller's thread:
+     │    ├── copy the state dict to CPU (DCP with cpu_offload, or .detach().cpu())
+     │    ├── serialize with torch.save into an in-memory buffer
+     │    ├── build the .meta.json fields
+     │    └── put the job on a bounded queue (waits if the queue is full)
      │
-     ▼ (background thread pool, async_workers=4 default)
+     ▼ (background threads, async_workers=4 default)
      │
      ├── Tier 1: LocalNVMeAdapter
-     │    ├── D2H copy of model state dict to pinned host RAM
-     │    ├── serialize to temp file (.tmp suffix)
-     │    ├── fsync (O_DIRECT on Linux; fallback to buffered on other OS)
+     │    ├── write <file>.tmp in 256 MB chunks (O_DIRECT tried; buffered fallback)
+     │    ├── fsync
      │    ├── atomic rename: .tmp → final path
-     │    └── prune oldest checkpoints (retain last `retention` steps)
+     │    └── the same for .meta.json
      │
-     └── Tier 2: S3Adapter (background, after Tier 1 completes)
-          ├── boto3 multipart upload (or local file copy for file:// URIs)
-          ├── write .meta.json (step, rank, ts, hostname, shard_hash)
-          └── prune remote (keep last `retention` remote commits)
+     ├── Tier 2 (same thread, after Tier 1): S3Adapter or file://
+     │    ├── S3: one boto3 put_object per file; file://: the Tier 1 writes
+     │    └── .pt and .meta.json (schema_version, step, rank, hostname, ts,
+     │        moe_engine_version, torch_version, world_size, dp_size, ep_size)
+     │
+     └── prune each tier (keep the `retention` newest complete steps)
 ```
 
-The training thread pays only the D2H copy cost (~tens of ms per shard).
-All disk I/O and network I/O runs in the background. Atomic rename ensures
+The training thread pays for the CPU copy and the serialization; `save()`
+records its own duration as `infra.async_ckpt_commit_ms`. All disk I/O and
+network I/O runs in the background. Atomic rename ensures
 every checkpoint on NVMe is either fully present or absent — no partial reads.
 
 After a restart, `train.py` asks `AsyncCheckpointer.latest_step()` for the newest
@@ -348,7 +357,7 @@ torchrun agent → SIGTERM to the other workers, SIGKILL after 30 s
         │
         ▼
 torchrun agent → starts every rank again, if --max-restarts allows it
-        │  (same number of ranks; c10d or etcd rendezvous)
+        │  (same number of ranks; torchrun's rendezvous)
         ▼
 train.py → new process group, new model
         │
@@ -366,8 +375,11 @@ Training continues at step + 1; the steps after the checkpoint run again
 
 - torchrun's default is `--max-restarts=0`: a dead worker then ends the job.
   `scripts/launch.sh` and `deploy/k8s/training-job-multinode.yaml` set 10.
-  `deploy/k8s/training-job.yaml`, the docker-compose services, the command in the
-  Dockerfile and `moe train --nproc N` do not set it.
+  `deploy/k8s/training-job.yaml`, the docker-compose services and the command in
+  the Dockerfile do not set it.
+- `moe train --nproc N` (N > 1) builds a torchrun command that passes the Python
+  interpreter as the training script, so it does not start (known limit, see
+  `scripts/cli.py`). Run torchrun directly.
 - All ranks have to share `checkpoint.local_dir`. If each node has its own
   directory, no step is complete there and a restart begins at step 0. The
   Kubernetes jobs don't meet this yet: they mount their volume at `/mnt/ckpts`,
@@ -395,7 +407,7 @@ Every training step emits one `StepRecord` to three sinks simultaneously:
 |---|---|---|
 | JSONL file | newline-delimited JSON | all fields; thread-safe via `RLock`; rank 0 |
 | TensorBoard | scalar summaries | `SummaryWriter`; rank 0 only |
-| Prometheus | gauges on `/metrics` | optional; port configurable; 10 gauges |
+| Prometheus | gauges on `/metrics` | optional; port configurable; 15 gauges |
 
 WandB sink (v0.3): active when `WANDB_API_KEY` is set; all numeric fields logged
 under section prefixes (`collective/dispatch_ms`, `routing/z_loss`, etc.).
@@ -413,17 +425,18 @@ v0.2 `routing` telemetry fields:
 
 ## Key Design Invariants
 
-Every invariant is asserted at runtime AND has a dedicated test:
+Each invariant below has a test; those with a location in the middle column are
+also asserted at runtime:
 
 | Invariant | Where enforced | Test |
 |-----------|---------------|------|
 | Token conservation: `sum(dispatch_cnt) == N×K` | `MoERouter.forward()` | `test_kernels.py::test_token_conservation` |
-| No NaN in router output | `MoERouterFunction.forward()` | `test_kernels.py::test_no_nan_in_indices` |
-| Index validity: `idx ∈ [0, E)` | `MoERouterFunction.forward()` | `test_kernels.py::test_index_validity` |
-| Weight normalisation: `w.sum(-1) ≈ 1` | `MoERouterFunction.forward()` | `test_kernels_numerics.py` |
+| No NaN in expert indices | `MoERouter.forward()` | `test_router.py::test_no_nan_in_outputs`, `test_properties.py::test_no_nan_property` |
+| Index validity: `idx ∈ [0, E)` | `MoERouter.forward()` | `test_properties.py::test_index_validity_property` |
+| Weight normalisation: `w.sum(-1) ≈ 1` | not asserted at runtime | `test_kernels.py::test_combine_weights_sum_to_one`, `test_kernels_numerics.py` |
 | No NaN in MoE layer output | `DistributedMoELayer.forward()` | `test_distributed_invariants.py` |
 | Config valid at load time | `MoEConfig.from_yaml()` | `test_config.py` (38 tests) |
-| Checkpoint retention | `AsyncCheckpointer._prune()` | `test_elastic.py` |
+| Checkpoint retention | `AsyncCheckpointer._prune()` | `test_elastic.py::test_async_checkpointer_retention` |
 
 ---
 
@@ -431,15 +444,21 @@ Every invariant is asserted at runtime AND has a dedicated test:
 
 Per MOE_instructions v2.1: no file in `pkg/distributed/` should exceed ~450 lines.
 
+Line counts from `wc -l` on 2027-01-02:
+
 | Module | Lines | Status |
 |--------|------:|--------|
-| `mesh.py` | 316 | ✅ |
-| `tensor_parallel.py` | 308 | ✅ |
-| `expert_parallel.py` | 231 | ✅ |
-| `pipeline_parallel.py` | 378 | ✅ |
-| `data_parallel.py` | 101 | ✅ |
-| `moe_layer.py` | ~290 | ✅ |
-| `parallel_mesh.py` (shim) | 68 | ✅ |
+| `mesh.py` | 342 | ✅ |
+| `tensor_parallel.py` | 261 | ✅ |
+| `sequence_parallel.py` | 256 | ✅ |
+| `expert_parallel.py` | 272 | ✅ |
+| `pipeline_parallel.py` | 442 | ✅ |
+| `data_parallel.py` | 157 | ✅ |
+| `grad_sync.py` | 333 | ✅ |
+| `comm_ops.py` | 230 | ✅ |
+| `router.py` | 242 | ✅ |
+| `moe_layer.py` | 568 | Over the ~450-line budget |
+| `parallel_mesh.py` (shim) | 78 | ✅ |
 
 Each module is independently importable and testable without a GPU.
 
@@ -448,9 +467,13 @@ Each module is independently importable and testable without a GPU.
 ## Design Principles
 
 **Measure, don't estimate.**
-All telemetry values come from real measurements: CUDA events for collective
+Timing and memory telemetry come from measurements: CUDA events for collective
 latency, `torch.cuda.memory_stats()` for peak memory, `time.perf_counter()` for
-CPU-path timing, actual elapsed wall-clock time for step duration.
+CPU-path timing, actual elapsed wall-clock time for step duration. Current
+limits: `train.py` reads `dispatch_counts` from `RouterProfile`, which has no
+such field, so its `dead_expert_count`, `active_experts` and
+`routing_efficiency` are always 0, E and 1.0; and its MFU counts attention
+FLOPs the model does not run.
 The T4 router table in RESULTS.md comes from `moe-engine/benchmarks/gpu_results_t4.json`.
 Claims marked not yet validated are not measurements. The A100 table cells in the README are the rounded `tokens_per_sec` values from `moe-engine/benchmarks/gpu_results_a100.json`.
 
@@ -513,19 +536,19 @@ sequenceDiagram
     participant BG as Background Thread
 
     TL->>AC: save(model, optimizer, step=500)
-    AC-->>TL: returns immediately (non-blocking)
+    AC-->>TL: returns after the CPU copy and serialization
 
     TL->>TL: step 501, 502, ... (training continues)
 
     AC->>BG: enqueue I/O task
-    BG->>NVMe: D2H copy → serialize → write .tmp
-    NVMe->>NVMe: fsync (O_DIRECT)
+    BG->>NVMe: write .tmp (256 MB chunks, O_DIRECT tried)
+    NVMe->>NVMe: fsync
     NVMe->>NVMe: atomic rename .tmp → ckpt_500.pt
     NVMe->>NVMe: prune oldest (retain last N)
     BG-->>AC: Tier-1 commit complete
 
-    BG->>S3: multipart upload ckpt_500.pt
-    S3->>S3: write .meta.json (step, rank, ts, hash)
+    BG->>S3: put_object ckpt_500.pt
+    S3->>S3: write .meta.json (step, rank, ts, versions, world_size)
     S3->>S3: prune remote (retain last N)
     BG-->>AC: Tier-2 commit complete (durable)
 ```

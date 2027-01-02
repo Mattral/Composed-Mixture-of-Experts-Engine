@@ -4,8 +4,9 @@
 **Last updated:** July 2026
 
 moe-engine is a research-grade runtime for Mixture-of-Experts training.
-Validation is currently single-GPU (T4, A100) and 2-rank CPU. Multi-node and
-8+ GPU runs remain open. Contributions should improve correctness, observability,
+Validation: CPU/Gloo in push CI; NCCL on one node with 2, 4 and 8 GPUs (8 GPUs:
+EP tests only); single-GPU kernel tests on T4, A100 and H100. No multi-node run.
+Details: [status.md](status.md). Contributions should improve correctness, observability,
 reproducibility, or operational resilience — or reduce the structural and DX
 debt identified in MOE instructions v2.1.
 
@@ -14,8 +15,9 @@ debt identified in MOE instructions v2.1.
 ## Getting started in 5 minutes (no GPU required)
 
 ```bash
-# 1. Clone the repository (or unzip moe_engine_v032_final.zip)
-cd moe-engine/
+# 1. Clone the repository
+git clone https://github.com/Mattral/Composed-Mixture-of-Experts-Engine
+cd Composed-Mixture-of-Experts-Engine/moe-engine/
 
 # 2. Install in editable mode with dev dependencies
 pip install -e ".[dev]"
@@ -70,10 +72,11 @@ python scripts/cli.py info   # environment summary for PR description
 
 ### If you modified Triton kernels
 
-Run the T4 Colab notebook (minimum Sections 0–4):
-`moe-engine/notebooks/moe_engine_v032_T4_validation.ipynb`
-
-Attach the output of Section 2 (codebase verification) and Section 4 (smoke test) to the PR.
+Run the GPU kernel tests, for example with the `t4_smoke` stage of
+`gpu_runs/modal_app.py` (see `gpu_runs/README.md`), and attach the result file
+to the PR. The June 2026 T4 notebook
+(`moe-engine/notebooks/moe_engine_v032_T4_validation.ipynb`) needs a zip that
+is not in the repository, so it cannot be re-run from a checkout.
 
 ---
 
@@ -87,7 +90,7 @@ Attach the output of Section 2 (codebase verification) and Section 4 (smoke test
 - `__all__` on all packages
 - Markers (`@pytest.mark.cpu/gpu/chaos`)
 - Makefile, CLI, validate_config.py
-- Real GPU numbers in all docs
+- GPU numbers in `RESULTS.md` and `docs/status.md`, with their result files
 
 ### P1 — In progress
 
@@ -97,16 +100,14 @@ Attach the output of Section 2 (codebase verification) and Section 4 (smoke test
 - Pre-commit hooks ✅
 - Limited Hardware Guide ✅
 - CI updated to use `-m cpu` ✅
-- Property-based tests (Hypothesis) — **open**
-- Model registry/factory pattern — **open**
+- Property-based tests (Hypothesis) ✅
+- Model registry/factory pattern ✅ (`pkg/models/registry.py`; `train.py` does not use it yet)
 
 ### P2 — Planned
 
-- Fix Chaos Scenario A (replace Gloo with NCCL in chaos harness)
-- Real 8-GPU benchmark data
+- 8-GPU throughput data (the 8-GPU runs so far are EP correctness tests)
 - Nsight/CUPTI roofline integration
 - Expert capacity overflow re-routing
-- Non-divisible sequence lengths in SP
 
 See [`roadmap.md`](../roadmap.md) for the full plan.
 
@@ -139,7 +140,7 @@ Minimum coverage expectations:
 - New config fields: add to `tests/test_config.py`
 - New distributed primitives: add to relevant test file, test at `ep_size=1`
 - New CLI commands: test via `scripts/cli.py` import + function call
-- New Triton kernel changes: T4 notebook Section 2 check + smoke test
+- New Triton kernel changes: GPU kernel tests (see "If you modified Triton kernels") + smoke test
 
 ### Invariant checking
 
@@ -213,7 +214,7 @@ multiple processes. See tests/test_mock_dist.py for examples.
 - [ ] ARCHITECTURE.md updated if new module added
 - [ ] ADR added if significant design decision made
 - [ ] RESULTS.md updated if numbers changed
-- [ ] T4 notebook run if Triton/GPU paths modified
+- [ ] GPU kernel tests run if Triton/GPU paths modified
 - [ ] Commit message follows format above
 ```
 
@@ -232,5 +233,5 @@ See [`docs/adr/README.md`](adr/README.md) for the ADR index and template.
 ## Getting help
 
 - Open an issue on GitHub describing the problem, your environment (`python scripts/cli.py info`), and the exact error.
-- For Triton/GPU issues, attach the output of `python scripts/cli.py info` and the T4 notebook Section 2 (codebase verification).
+- For Triton/GPU issues, attach the output of `python scripts/cli.py info` and the GPU kernel test output.
 - For test failures, attach the full `pytest --tb=long` output.

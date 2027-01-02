@@ -184,6 +184,9 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 - EP all-to-alls run on a dedicated communication stream but are serialized with
   compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap
   (`6428f1a`). Chunked comm/compute pipelining is not implemented.
+- `moe train --nproc N` with N > 1 does not start (it passes the Python
+  interpreter to torchrun as the script); run torchrun directly
+  ([quickstart](docs/quickstart.md)).
 - Recovery is a restart by torchrun with the same number of ranks. `train.py`
   has no health check of its own, so a rank that hangs without exiting is found
   only when a collective times out ([limits](docs/ARCHITECTURE.md#fault-recovery-sequence)).

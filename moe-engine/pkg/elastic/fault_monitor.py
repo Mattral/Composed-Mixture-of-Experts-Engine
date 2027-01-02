@@ -10,8 +10,8 @@ Components
   `S3Adapter` (boto3) implementations.
 * `AsyncCheckpointer` – streams `SHARDED_STATE_DICT` snapshots to a two-tier
   store (local NVMe → durable S3/MinIO) on background I/O threads. The
-  training loop is *never* stalled on a save: snapshot tensors are detached,
-  copied to pinned host memory, then enqueued.
+  training thread copies the state dict to CPU and serializes it; the file
+  and S3 writes then run on the background threads.
 * `ElasticTrainerHarness` – wires checkpointing and its signal handlers into
   the training loop.
 * `ClusterStateMachine` – experimental, used by nothing but its unit tests: a
@@ -22,8 +22,8 @@ A dead worker is handled by torchrun, not here. With ``--max-restarts`` above 0
 that is complete in ``local_ckpt_dir``, which all ranks have to share. Resuming
 on fewer ranks is not implemented.
 
-Design target: keep a 10K-GPU run alive when nodes drop. At that scale a
-node drop every few minutes is expected. That scale has not been run.
+Design target: keep a run on a very large cluster alive when nodes drop, where
+a node drop every few minutes is expected. That scale has not been run.
 """
 
 from __future__ import annotations

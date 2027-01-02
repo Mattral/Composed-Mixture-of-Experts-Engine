@@ -47,9 +47,9 @@ correctly-worded ADR, a plausible-looking `.to(device=...)` call
 somewhere in the file) without actually *being* the fix in the place that
 matters. Section 3.1 of the project handoff — the `K: tl.constexpr`
 bug (ADR-001) and the Pydantic silent-validation-fallback bug (ADR-003)
-— are both the same shape of problem. This one was self-inflicted by the
-project's own documentation, not an external dependency, which makes it
-worth being equally honest about.
+— are both the same shape of problem. This one came from the project's own
+documentation, not from an external dependency, and is recorded here in the
+same way.
 
 ## Decision
 
@@ -87,7 +87,7 @@ worth being equally honest about.
      caught this gap on day one, had it existed before ADR-005 was
      written.
    - A `@pytest.mark.gpu` test
-     (`test_reference_route_fp64_cross_device_real_hardware`), honestly
+     (`test_reference_route_fp64_cross_device_real_hardware`),
      skipped without 2+ CUDA devices, that constructs a genuine
      cross-device call and confirms it no longer raises. This has not yet
      been run on real hardware — 2+ GPU access is Handoff Section 7.3's

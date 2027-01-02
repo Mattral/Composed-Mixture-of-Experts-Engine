@@ -205,7 +205,8 @@ minimum tile size defect and a `used_triton` telemetry bug
 ([ADR-005](docs/adr/ADR-005-gpu-architecture-portability.md)). Cells are the
 `tokens_per_sec` values in `moe-engine/benchmarks/gpu_results_a100.json`,
 rounded to 3 decimals. Speedup is versus the CPU reference path on the A100
-host; there is no GPU baseline comparison. Reproduce with
+host; this July run had no GPU baseline (the December A100 baseline is in the
+section above). Reproduce with
 `moe-engine/notebooks/moe_engine_A100_validation.ipynb`.
 
 Forward:

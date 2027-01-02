@@ -85,8 +85,7 @@ For these, use the T4 notebook (Section "Tier 1" below).
 
 ## Tier 1: Single T4 GPU (Google Colab free tier)
 
-**Cost:** Free.  
-**Setup time:** ~5 minutes (upload zip, run cells 0–2 of the notebook).
+**Cost:** Free on Colab; Modal bills per second (`gpu_runs/ledger.md`).
 
 ### When to use
 
@@ -97,25 +96,36 @@ For these, use the T4 notebook (Section "Tier 1" below).
 
 ### Setup
 
-1. Open `moe-engine/notebooks/moe_engine_v032_T4_validation.ipynb` in Google Colab.
-2. `Runtime → Change runtime type → T4 GPU → Save`.
-3. Upload `moe_engine_v032_final.zip` using the Files panel.
-4. Run cells 0–3: environment check, install, codebase verification, smoke test.
+Install from git on the GPU machine:
 
-This takes ~5 minutes and confirms that the Triton kernel compiles and runs on
-real GPU hardware.
+```bash
+git clone https://github.com/Mattral/Composed-Mixture-of-Experts-Engine
+cd Composed-Mixture-of-Experts-Engine/moe-engine
+pip install -e ".[dev]"
+pytest tests/test_kernels.py tests/test_kernels_numerics.py tests/test_gpu_portability.py -m "cpu or gpu" -x
+python train.py --config configs/smoke.yaml --smoke
+```
+
+These are the kernel-test and smoke steps of the `t4_smoke` stage in
+`gpu_runs/modal_app.py`, which runs them on a Modal T4. The June 2026 notebook
+`moe-engine/notebooks/moe_engine_v032_T4_validation.ipynb` needs a zip that is
+not in the repository, so it cannot be re-run from a checkout.
 
 ### What T4 validation covers
 
 - Triton kernel compilation at H ∈ {256, 512, 1024, 2048}, E ∈ {16, 32, 64}, K ∈ {2, 4}
 - Token conservation sweep: `violations=0/100` on CUDA
 - `router_fwd` and `router_fwd_bwd` throughput at all benchmark configs
-- Full `DistributedMoELayer` forward at production-scale shapes (H=4096, E=64)
-- Chaos Scenario A and B pass rates
+- `DistributedMoELayer` forward against a dense baseline at small shapes
+  (H ≤ 512; `RESULTS.md`)
+
+These are single-T4 kernel and layer checks. The June notebook also ran Chaos
+Scenario B, which is a CPU/Gloo test; the chaos runs were CPU/Gloo, except the
+NCCL Chaos A runs on 4× T4 listed in [status.md](status.md).
 
 ### Interpreting T4 numbers
 
-T4 peak is 65 TFLOPS BF16. MFU will be very low. This is expected — T4 is an inference card, not a training accelerator. The T4 run checks correctness and speedup versus the CPU reference path. There is no GPU baseline comparison yet. It is not an absolute production MFU result.
+T4 peak is 65 TFLOPS FP16 (8.1 TFLOPS FP32; no bf16 tensor cores). MFU will be very low. This is expected — T4 is an inference card, not a training accelerator. The T4 run checks correctness and speed versus the CPU reference path. Against eager PyTorch on the same GPU the Triton kernel is slower (0.20–0.86× across T4, A100 and H100; `RESULTS.md`), so eager PyTorch is the default on GPU. It is not an MFU result.
 
 The H100 SXM5 figures cited as targets (989 TFLOPS BF16, ~40–55% MFU at `H=4096, B=8, S=4096, EP=8`) have not been measured in this repo. See `docs/benchmarks.md`.
 
@@ -133,8 +143,8 @@ torchrun --standalone --nproc_per_node=4 \
   --max-steps 20 --smoke --profile
 ```
 
-This tests the EP all-to-alls, TP bandwidth, PP scheduling, and FSDP2 at
-`world_size=4`. Not required for most development.
+This runs the parallel axes `train.py` uses (DP via FSDP2, EP, TP, SP) at
+`world_size=4`; `train.py` does not use PP. Not required for most development.
 
 ---
 
@@ -169,13 +179,13 @@ Use this checklist when developing a new feature without cluster access:
 ## Which files are safe to modify without GPU access
 
 **Safe (CPU-testable):**
-- `pkg/utils/config.py` — config system (34 CPU tests)
+- `pkg/utils/config.py` — config system (`test_config.py`)
 - `pkg/distributed/mesh.py` — topology math (CPU tests)
-- `pkg/distributed/pipeline_parallel.py` — 1F1B scheduling (13 CPU tests)
+- `pkg/distributed/pipeline_parallel.py` — 1F1B scheduling (`test_pipeline_parallel.py`)
 - `pkg/distributed/data_parallel.py` — FSDP2 wrappers (unit testable at dp=1)
-- `pkg/elastic/fault_monitor.py` — checkpointing (17 CPU tests)
-- `pkg/telemetry/logger.py` — telemetry (22 CPU tests)
-- `pkg/utils/mfu.py` — MFU math (21 CPU tests)
+- `pkg/elastic/fault_monitor.py` — checkpointing (`test_elastic.py`, `test_elastic_v02.py`, `test_torn_checkpoint.py`)
+- `pkg/telemetry/logger.py` — telemetry (`test_telemetry.py`)
+- `pkg/utils/mfu.py` — MFU math (`test_mfu.py`, `test_mfu_v02.py`)
 - `pkg/models/moe.py` — model architecture (smoke test)
 - `docs/`, `tests/`, `configs/` — all CPU-testable
 
@@ -215,8 +225,10 @@ are not marked with `gpu` or `chaos`. But they will be excluded from
 `pytest -m cpu` if they have no marker at all when `--strict-markers` is set.
 Always add `pytestmark = pytest.mark.cpu` after imports.
 
-**Mistake: Testing with `ep_size > 1` on CPU**
+**Pitfall: Testing with `ep_size > 1` in a single process**
 
-Real `ep_size > 1` requires `dist.init_process_group`. Use `MockDistEnv` from
-`tests/mock_dist.py` for single-process multi-rank simulation, or use
-`ep_size=1` (which is the no-op path). See `tests/test_mock_dist.py` for examples.
+Real `ep_size > 1` requires `dist.init_process_group`. On CPU, the Gloo tests
+in `test_differential.py` run ep=2, 4 and 8 across processes; see that file for
+the harness. For single-process multi-rank simulation,
+use `MockDistEnv` from `tests/mock_dist.py` (examples in `tests/test_mock_dist.py`),
+or use `ep_size=1` (the no-op path).

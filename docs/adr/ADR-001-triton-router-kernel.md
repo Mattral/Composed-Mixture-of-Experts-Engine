@@ -1,6 +1,6 @@
 # ADR-001: Fused Triton Router Kernel
 
-**Status:** Accepted  
+**Status:** Accepted; superseded in part: eager PyTorch is the default GPU router and the Triton kernel is opt-in (RESULTS.md, December 2026).  
 **Date:** June 2026  
 **Deciders:** Min Htet Myet  
 **Supersedes:** —  
@@ -37,8 +37,8 @@ tile [N, E] → (1) logits = tokens @ gate_w
 ```
 
 Tile size: `BLOCK_N=64, BLOCK_E=64`, held in L1/SRAM (~49 KiB for float32).
-Top-K uses in-SRAM selection sort (K iterations, O(K×E)) which outperforms
-bitonic sort for K ∈ {1,2,4}.
+Top-K uses in-SRAM selection sort (K iterations, O(K×E)), chosen over bitonic
+sort for K ∈ {1,2,4}; the two have not been timed against each other.
 
 `K` is declared `tl.constexpr` in both kernels so `tl.static_range(K)` can
 be unrolled at compile time. This was discovered as a v0.3.2 bug fix:
@@ -52,9 +52,9 @@ serves as ground truth for numerical correctness testing at `atol=rtol=1e-5`.
 
 **Positive:**
 - Single HBM pass for the entire routing computation.
-- 80.1× versus the CPU reference path at N=4096, H=2048 (T4 validation). There is no GPU baseline comparison yet.
+- 80.1× versus the CPU reference path at N=4096, H=2048 (T4 validation). Against eager PyTorch on the same GPU the kernel is slower: 0.20–0.86× of eager's throughput on T4, A100 and H100 (RESULTS.md, December 2026).
 - Analytically correct backward via `MoERouterFunction` (autograd.Function).
-- Validated against fp64 reference across 30 `(H, E, K)` configurations.
+- Validated against the fp64 reference (case count: [status.md](../status.md)).
 
 **Negative / trade-offs:**
 - Triton must be installed; falls back to fp64 reference on CPU or without Triton.
@@ -65,4 +65,4 @@ serves as ground truth for numerical correctness testing at `atol=rtol=1e-5`.
 
 **torch.compile**: Profile showed inconsistent fusion of softmax + top-K across PyTorch 2.x versions. The renormalization step was never fused with top-K in any tested configuration.
 
-**Custom CUDA C++**: Would require a separate CUDA compilation step, breaking the pure-Python install path. Triton achieves equivalent performance with dramatically lower maintenance burden.
+**Custom CUDA C++**: Would require a separate CUDA compilation step, breaking the pure-Python install path. Triton has a lower maintenance burden; a CUDA C++ kernel was not written, so the two have not been compared.

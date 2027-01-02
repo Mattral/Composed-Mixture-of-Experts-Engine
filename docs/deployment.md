@@ -7,15 +7,15 @@
 
 ## Supported Deployment Modes
 
-| Mode | Use case | Entry point |
+| Mode | Status | Entry point |
 |---|---|---|
-| CPU single-process | Development, CI, smoke testing | `python train.py --smoke` |
-| Single-node multi-GPU | Integration testing, small runs | `torchrun --standalone` |
-| Multi-node (c10d rendezvous) | ≤ 100 nodes | `scripts/launch.sh` + c10d |
-| Multi-node (etcd rendezvous) | > 100 nodes / production | `scripts/launch.sh` + etcd |
-| Docker (single-node) | Reproducible smoke + integration | `docker compose run` |
-| Kubernetes (single-node Job) | Cloud GPU clusters | `deploy/k8s/training-job.yaml` |
-| Kubernetes (multi-node Indexed Job) | 16-node+ production | `deploy/k8s/training-job-multinode.yaml` |
+| CPU single-process | Run (smoke test, CI) | `python train.py --smoke` |
+| Single-node multi-GPU | Run on up to 4 GPUs with `train.py` ([status.md](status.md)) | `torchrun --standalone` |
+| Multi-node (c10d rendezvous) | Launch example (not run) | `scripts/launch.sh` + c10d |
+| Multi-node (etcd rendezvous) | Launch example (not run) | `scripts/launch.sh` + etcd |
+| Docker (single-node) | Launch example (not run) | `docker compose run` |
+| Kubernetes (single-node Job) | Launch example (not run) | `deploy/k8s/training-job.yaml` |
+| Kubernetes (multi-node Indexed Job) | Launch example (not run) | `deploy/k8s/training-job-multinode.yaml` |
 
 ---
 
@@ -47,7 +47,7 @@ prometheus-client      # /metrics endpoint (--prometheus-port)
 | NVMe storage | Recommended | Local checkpoint staging; HDD works but is slower |
 | Rendezvous endpoint | Multi-node only | c10d: head-node TCP; etcd: dedicated service |
 | S3 / object storage | No | Remote checkpoint durability tier |
-| etcd | > 100 nodes only | `elastic.rdzv_backend: etcd` in config |
+| etcd | Only for etcd rendezvous (not run) | torchrun `--rdzv_backend=etcd` (`scripts/launch.sh` takes it from `RDZV_BACKEND` or `elastic.rdzv_backend`) |
 
 ---
 
@@ -149,11 +149,12 @@ docker build -f deploy/docker/Dockerfile -t moe-engine:v0.3.4-cpu \
 
 The `Dockerfile` uses a three-stage build:
 - **`builder`:** full `pytorch/pytorch:*-devel` image; installs all Python
-  deps including Triton; pre-compiles the Triton router kernel if a GPU is
-  available at build time (populates the Triton cache so the first training
-  step doesn't pay JIT compile latency).
+  deps including Triton; runs one `MoERouter` forward if a GPU is available at
+  build time. The router's default backend on CUDA is eager PyTorch, so this
+  step does not compile the Triton kernel; the Triton kernel compiles on first
+  use when `MOE_ROUTER_BACKEND=triton` is set.
 - **`runtime`:** minimal `pytorch/pytorch:*-runtime` image with only
-  installed packages, the pre-compiled Triton cache, and source copied in.
+  installed packages, the builder's `/root/.triton` directory, and source copied in.
 - **`runtime-cpu`:** `python:3.11-slim` (no CUDA toolkit); used by CI to
   smoke-test the installed package without pulling a multi-GB GPU image.
   Default command runs the Tier-0 CPU test suite.
@@ -216,7 +217,7 @@ The Job spec (`deploy/k8s/training-job.yaml`):
 - Exposes Prometheus metrics on container port 9102.
 - Has a liveness probe: `python -c "import torch; torch.zeros(1)"`.
 
-### Multi-node Indexed Job (16 nodes × 8 GPUs = 128 GPUs)
+### Multi-node Indexed Job (launch example, not run)
 
 ```bash
 kubectl apply -f deploy/k8s/training-job-multinode.yaml
@@ -224,8 +225,8 @@ kubectl apply -f deploy/k8s/training-job-multinode.yaml
 
 The multi-node Job (`training-job-multinode.yaml`):
 - Uses `completionMode: Indexed` so each pod gets a stable index.
-- Runs `torchrun --nnodes=16 --nproc_per_node=8` with etcd rendezvous at
-  `etcd-headless.moe-engine:2379`.
+- The manifest runs `torchrun --nnodes=16 --nproc_per_node=8` with etcd
+  rendezvous at `etcd-headless.moe-engine:2379`; adjust both for your cluster.
 - `--max_restarts=10` allows TorchElastic to restart failed pods up to 10 times.
 - The PVC is `ReadWriteMany` (requires EFS/GlusterFS/Longhorn — set
   `storageClassName` in `pvc.yaml` appropriately for your cluster).
@@ -250,9 +251,9 @@ checkpointing is used.
 `configs/default.yaml` is a production-scale shape (H=4096, E=64, dp=8, ep=8). That configuration has not been run.
 
 ```bash
-# 32-node, 8 GPU/node = 256 GPUs total
-NUM_NODES=32 \
-GPUS_PER_NODE=8 \
+# Launch example (not run); set NUM_NODES and GPUS_PER_NODE for your cluster
+NUM_NODES=<nodes> \
+GPUS_PER_NODE=<gpus per node> \
 RDZV_ENDPOINT=head-node:29500 \
 RDZV_ID=moe-run-001 \
 MAX_RESTARTS=10 \
@@ -263,40 +264,38 @@ AWS_SECRET_ACCESS_KEY=<secret> \
 bash scripts/launch.sh
 ```
 
-For > 100 nodes, switch to etcd rendezvous:
+To use etcd rendezvous (not run here):
 
 ```bash
-# In configs/default.yaml:
-elastic:
-  rdzv_backend: etcd
-  rdzv_endpoint: etcd.internal:2379
+RDZV_BACKEND=etcd RDZV_ENDPOINT=etcd.internal:2379 ... bash scripts/launch.sh
 ```
 
-`ElasticTrainerHarness` reads `rdzv_backend` from config and selects the
-appropriate TorchElastic handler automatically.
+torchrun does the rendezvous. `scripts/launch.sh` passes `--rdzv_backend` from
+`RDZV_BACKEND`, or from the config's `elastic.rdzv_backend` when that variable
+is unset, and `--rdzv_endpoint` from `RDZV_ENDPOINT` (`elastic.rdzv_endpoint`
+is not read). `ElasticTrainerHarness` reads only the `RDZV_BACKEND` environment
+variable; for `etcd` it records the rendezvous epoch for logging.
 
 ---
 
 ## Rendezvous Backends
 
-### c10d (default, ≤ 100 nodes)
+### c10d (default)
 
 - Uses a TCP store on the head node.
 - No external dependency.
-- `connectFullMesh` scales as O(N²) — not suitable above ~100 nodes.
-- After a rank failure, re-formation is subject to the Gloo socket race
-  (see `roadmap.md §Known Deficiencies`). Use `CHAOS_FAULT_TOLERANT=1` and
-  `MAX_RESTARTS` tuned to your node kill rate.
+- After a rank failure, torchrun's default shared rendezvous store can keep the
+  dead workers' process-group keys, and the restarted workers may fail to form
+  their group. Set `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1` (the shipped
+  launchers do); see [status.md](status.md#chaos-scenario-a).
 
-### etcd (> 100 nodes / production)
+### etcd (not run)
 
-- Distributed key-value store; handles rendezvous durably across restarts.
-- `ElasticTrainerHarness._init_etcd_rendezvous` creates an etcd-backed
-  `DynamicRendezvousHandler` with epoch tracking.
+- Distributed key-value store outside the job.
+- When `RDZV_BACKEND=etcd`, `ElasticTrainerHarness._init_etcd_rendezvous` reads
+  the rendezvous epoch for logging; torchrun does the rendezvous itself.
 - Deploy etcd as a StatefulSet or use a managed etcd service.
-- Point `elastic.rdzv_endpoint` at the etcd client endpoint (`host:2379`).
-- TorchElastic's etcd backend handles node joins and departures atomically —
-  no Gloo socket race.
+- Point `RDZV_ENDPOINT` at the etcd client endpoint (`host:2379`).
 
 ---
 
@@ -304,10 +303,10 @@ appropriate TorchElastic handler automatically.
 
 The elastic checkpoint stack writes in two tiers:
 
-| Tier | Path | Performance | Durability |
-|---|---|---|---|
-| Local NVMe | `checkpoint.local_dir` | 3–7 GB/s sequential | Node-local |
-| Remote S3/MinIO | `checkpoint.remote_uri` | ~1 GB/s network | Durable |
+| Tier | Path | Durability |
+|---|---|---|
+| Local NVMe | `checkpoint.local_dir` | Node-local |
+| Remote S3/MinIO | `checkpoint.remote_uri` | Durable |
 
 On resume, `train.py` looks for the newest complete step in the local tier only.
 If the node is replaced after a failure, copy the checkpoints back from the

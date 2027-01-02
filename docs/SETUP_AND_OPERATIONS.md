@@ -94,7 +94,7 @@ checkpoint:
 elastic:
   min_nodes: 4
   max_nodes: 64
-  rdzv_backend: c10d            # c10d (≤100 nodes) | etcd (>100 nodes)
+  rdzv_backend: c10d            # c10d | etcd; scripts/launch.sh passes it to torchrun (etcd not run)
   rdzv_endpoint: head-node:29500
 
 telemetry:
@@ -160,7 +160,8 @@ pytest tests/test_properties.py -v
 # Numerics-only (Triton vs fp64 reference, 31 cases):
 python tests/run_numerics_tests.py
 
-# Reproduce any number in RESULTS.md or BENCHMARKS.md:
+# Re-check the token-conservation sweep, the config checks, and the CPU and
+# single-GPU router numbers:
 python scripts/reproduce.py --target all --report /tmp/repro.json
 
 # Benchmark suite (CPU sweep):
@@ -202,8 +203,8 @@ torchrun --standalone --nproc_per_node=8 \
 Use `scripts/launch.sh` which wraps `torchrun`:
 
 ```bash
-NUM_NODES=16 \
-GPUS_PER_NODE=8 \
+NUM_NODES=<nodes> \
+GPUS_PER_NODE=<gpus per node> \
 RDZV_ENDPOINT=head-node:29500 \
 RDZV_ID=moe-run-001 \
 MAX_RESTARTS=10 \
@@ -214,9 +215,11 @@ AWS_SECRET_ACCESS_KEY=<secret> \
 bash scripts/launch.sh
 ```
 
-For >100 nodes, set `elastic.rdzv_backend: etcd` in your config and point
-`RDZV_ENDPOINT` at your etcd cluster. `ElasticTrainerHarness` selects the
-backend automatically based on this config value.
+This is a launch example; no multi-node run is recorded. For etcd rendezvous
+(not run), set `RDZV_BACKEND=etcd` (or `elastic.rdzv_backend: etcd` in the
+config) and point `RDZV_ENDPOINT` at your etcd cluster. `scripts/launch.sh`
+passes both to torchrun, which does the rendezvous; `ElasticTrainerHarness`
+reads only the `RDZV_BACKEND` environment variable.
 
 ---
 
@@ -254,11 +257,11 @@ kubectl apply -f deploy/k8s/configmap.yaml
 kubectl apply -f deploy/k8s/training-job.yaml
 kubectl logs -n moe-engine -l job-name=moe-training -f
 
-# Multi-node (16 × 8GPU = 128 GPUs total) with etcd rendezvous
+# Multi-node Indexed Job with etcd rendezvous (launch example, not run)
 kubectl apply -f deploy/k8s/training-job-multinode.yaml
 
-# Monitor (Prometheus scrapes :9102/metrics from training pods)
-kubectl port-forward -n moe-engine svc/prometheus 9090:9090
+# Metrics: the training pod exposes :9102/metrics. The manifests do not
+# deploy Prometheus; point your own Prometheus at that port.
 ```
 
 For S3 credentials, create a secret before applying jobs:
@@ -274,14 +277,17 @@ kubectl create secret generic moe-engine-s3 -n moe-engine \
 
 ## Checkpointing and Recovery
 
-Checkpoints are written asynchronously in the background. The training thread
-blocks only for the D2H copy of the parameter shard. The background thread:
+Checkpoint files are written in the background. The training thread copies the
+state dict to CPU and serializes it (`AsyncCheckpointer.save()`), then queues
+it. A background thread:
 
-1. Writes 256 MB chunks to `checkpoint.local_dir` (NVMe) with `O_DIRECT`.
-2. Atomically renames `tmp_<step>_<rank>` → `step=<N>/rank=<R>.pt`.
-3. Writes `.meta.json` with step, rank, timestamp, hostname.
-4. Copies shard to `checkpoint.remote_uri` (S3 or file://).
-5. Prunes checkpoints older than `retention` steps.
+1. Writes 256 MB chunks to `checkpoint.local_dir` (NVMe), trying `O_DIRECT`
+   and falling back to buffered writes, then `fsync`.
+2. Atomically renames `step=<N>/rank=<R>.pt.tmp` → `step=<N>/rank=<R>.pt`.
+3. Writes `.meta.json` the same way (schema version, step, rank, timestamp,
+   hostname, moe-engine and torch versions, world size, dp and ep sizes).
+4. Writes both files to `checkpoint.remote_uri` (S3 `put_object`, or file://).
+5. Prunes each tier to the `retention` newest complete steps.
 
 On resume, `ElasticTrainerHarness` discovers the latest step via
 `AsyncCheckpointer.latest_step()` and loads before entering the training loop.
@@ -318,7 +324,7 @@ Each step emits one JSONL record to `telemetry.json_path`. Key fields:
 
 | Field | Description |
 |---|---|
-| `mfu` | Model FLOPs Utilization (sparse-aware, 0–1) |
+| `mfu` | Model FLOPs Utilization (0–1); counts attention FLOPs the model does not run, see Operational Notes |
 | `tokens_per_sec` | Training throughput |
 | `collective.all_to_all_dispatch_ms` | EP dispatch latency (CUDA event) |
 | `collective.all_to_all_combine_ms` | EP combine latency (CUDA event) |
@@ -342,8 +348,7 @@ prefix (e.g., `collective/all_to_all_dispatch_ms`).
 ### Prometheus
 
 Start training with `--prometheus-port 9102`. Scrape at `http://host:9102/metrics`.
-Eight gauges: loss, mfu, tokens/sec, dispatch_ms, combine_ms, peak_memory_gb,
-expert_load_imbalance, router_z_loss.
+15 gauges; the list is in `PrometheusExporter` (`pkg/telemetry/logger.py`).
 
 ---
 
@@ -354,11 +359,13 @@ expert_load_imbalance, router_z_loss.
   automatically.
 - Do not store S3 credentials in config YAML. Use environment variables or
   Kubernetes secrets only.
-- For `tp_size > 1`, ensure `sequence_length % tp_size == 0` (assertion in
-  `scatter_to_sequence_parallel`).
 - Monitor `routing.expert_load_imbalance` per step. Values above 1.5 sustained
-  over many steps indicate routing collapse; add a z-loss auxiliary term
-  (weight ~1e-3) to your loss function.
+  over many steps indicate routing collapse. `train.py` adds the router z-loss
+  and the load-balancing loss to the training loss when
+  `training.z_loss_weight` and `training.load_balance_weight` are > 0
+  (defaults 0.0 and 0.01).
 - `hardware_peak_tflops` in the telemetry config is used for MFU calculation.
-  Incorrect values produce misleading MFU numbers. See GPU spec sheets:
+  Incorrect values give incorrect MFU numbers. `train.py`'s FLOP count also
+  includes attention FLOPs the model does not run, and no MFU result is
+  claimed. See GPU spec sheets:
   H100 SXM5 BF16 = 989 TFLOPS; A100 SXM4 BF16 = 312 TFLOPS.

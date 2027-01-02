@@ -9,8 +9,8 @@
 
 ## Context
 
-At hyperscale (10K+ GPUs), checkpointing is on the critical path for recovery
-time. A checkpoint that takes 10 minutes to write to S3 means 10 minutes of
+At the design target (very large clusters, not run here), checkpointing is on
+the critical path for recovery time. A checkpoint that takes 10 minutes to write to S3 means 10 minutes of
 idle GPUs after every node failure. Two competing constraints:
 
 1. **Durability**: checkpoints must survive a full node loss (NVMe alone is not durable).
@@ -42,6 +42,15 @@ Training thread  →  [non-blocking]  →  Background I/O thread
 The training thread pays only the D2H copy cost (~tens of ms per shard).
 All disk and network I/O runs in `async_workers` background threads (default 4).
 
+*Implementation today:* `AsyncCheckpointer.save()` copies the state dict to
+CPU (DCP with `cpu_offload=True`, or `.detach().cpu()`) and serializes it with `torch.save` in the
+caller's thread, then queues it; its duration is logged as
+`infra.async_ckpt_commit_ms`. Tier 2 is one
+boto3 `put_object` per file (not a multipart upload). `.meta.json` holds
+`schema_version`, `step`, `rank`, `hostname`, `ts`, `moe_engine_version`,
+`torch_version` and `world_size`, plus `dp_size` and `ep_size` from
+`train.py`; there is no shard hash (`pkg/elastic/fault_monitor.py`).
+
 Atomic rename (`tmp → final`) on Tier 1 ensures every NVMe checkpoint is either
 fully present or absent — no partial reads possible even if the node is killed
 during the write.
@@ -57,7 +66,7 @@ a restart on a node with an empty NVMe starts at step 0.
 ## Consequences
 
 **Positive:**
-- Training loop sees only the D2H copy cost, not the full I/O cost.
+- Training loop pays for the CPU copy and serialization, not for disk or network I/O.
 - Atomic rename guarantees checkpoint integrity even under SIGKILL.
 - Fast resume from NVMe (seconds, against minutes for a copy back from S3).
 - Scenario B (storage stall, 10s injected) passes at 100% — the queue drains without deadlock.

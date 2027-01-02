@@ -19,15 +19,7 @@ No CUDA, no GPU, no Docker needed for steps 1–5.
 
 ## Step 1 — Install
 
-**From zip (recommended — always up to date):**
-
-```bash
-unzip moe_engine_v032_final.zip
-cd moe_upgraded/moe-engine/
-pip install -e ".[dev]"
-```
-
-**From git (GitHub repo may be behind the zip):**
+**From git:**
 
 ```bash
 git clone https://github.com/Mattral/Composed-Mixture-of-Experts-Engine
@@ -44,7 +36,7 @@ python scripts/cli.py info
 #   PyTorch:   2.x.x
 #   CUDA:      not available  (or: device name if GPU present)
 #   Pydantic:  2.x.x
-#   moe-engine: 0.3.2
+#   moe-engine: 0.3.4        (pkg/__init__.py __version__)
 #   Configs:
 #     [OK] default.yaml: H=4096 E=64
 #     [OK] smoke.yaml: H=32 E=4
@@ -87,14 +79,9 @@ make smoke
 # or: python train.py --config configs/smoke.yaml --smoke
 ```
 
-Expected output (CPU, fp64 reference path):
-
-```
-INFO ... step=0 loss=4.8802 mfu=0.00% | 1847 tok/s | step=8.7ms
-INFO ... step=1 loss=4.8741 mfu=0.00% | 1923 tok/s | step=8.3ms
-...
-INFO ... Smoke complete. Checkpoint written.
-```
+On CPU the router uses the fp64 reference path. Rank 0 logs one
+`step=<n> loss=<value> ...` line per logged step (format in `train.py`), and
+the run exits with code 0.
 
 MFU is near zero because the CPU reference path is not GPU hardware.
 
@@ -146,13 +133,15 @@ python scripts/cli.py info
 
 If you have a T4 GPU (e.g. Google Colab free tier):
 
-1. Open `moe-engine/notebooks/moe_engine_v032_T4_validation.ipynb` in Colab.
-2. `Runtime → Change runtime type → T4 GPU`.
-3. Upload the zip and run cells 0–4.
+1. Install from git as in Step 1.
+2. Run the kernel tests and the smoke run:
+   `pytest tests/test_kernels.py tests/test_kernels_numerics.py tests/test_gpu_portability.py -m "cpu or gpu" -x`
+   and `python train.py --config configs/smoke.yaml --smoke`.
 
-This confirms the Triton kernel compiles and runs on real GPU hardware. Expected:
-- Triton kernel: ✅ compiles
-- Token conservation: `violations=0/100` on CUDA
+These are the steps of the `t4_smoke` stage in `gpu_runs/modal_app.py`; its
+recorded results are in [status.md](status.md#gpu-runs-modal). The June 2026
+notebook `moe-engine/notebooks/moe_engine_v032_T4_validation.ipynb` needs a
+zip that is not in the repository, so it cannot be re-run from a checkout.
 
 ---
 
@@ -217,8 +206,8 @@ Your config has `top_k` greater than `num_experts`. Reduce `top_k` or increase
 
 **`triton.compiler.errors.CompilationError: K must be constexpr`**
 
-This is the v0.3.1 → v0.3.2 Triton fix. Confirm you are using the v0.3.2 zip
-(not the GitHub repo). Run Section 2 of the T4 notebook to verify.
+This is the v0.3.1 → v0.3.2 Triton fix. Update your checkout from git; the
+test `test_kernels.py::test_triton_kernels_declare_k_as_constexpr` checks it.
 
 **Smoke test fails with `NaN in output`**
 
