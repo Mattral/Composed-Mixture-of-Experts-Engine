@@ -1,0 +1,1110 @@
+{
+ "seeds": [
+  1234,
+  1235,
+  1236,
+  1237,
+  1238,
+  1239,
+  1240,
+  1241,
+  1242,
+  1243
+ ],
+ "seed_last20_means": [
+  2.765542912483215,
+  2.754821979999542,
+  2.7610231757164003,
+  2.7851264834403993,
+  2.7755306988954542,
+  2.7783865928649902,
+  2.756987538933754,
+  2.7754107624292375,
+  2.7548876821994783,
+  2.756312572956085
+ ],
+ "seed_spread": 0.03030450344085711,
+ "ref_last20": 2.7655429244041443,
+ "rows": {
+  "baseline": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       107,
+       0
+      ],
+      "C3": [
+       107,
+       0
+      ],
+      "C4": [
+       26,
+       0
+      ],
+      "C5": [
+       5,
+       0
+      ],
+      "other_ci": [
+       54,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    }
+   },
+   "reach": {
+    "tier0": {
+     "ran": false,
+     "changed": false
+    },
+    "multiprocess": {
+     "ran": false,
+     "changed": false
+    },
+    "differential": {
+     "ran": false,
+     "changed": false
+    },
+    "train": {
+     "ran": false,
+     "changed": false
+    }
+   },
+   "C6": {
+    "P1_pass": true,
+    "P2_pass": true,
+    "first_step_over_P1": null
+   },
+   "C7": {
+    "abs_diff_last20": 1.1920929132713809e-08,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.765542912483215,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M0": {
+   "tests": {},
+   "reach": {
+    "train": {
+     "ran": false,
+     "changed": false
+    }
+   },
+   "C6": {
+    "P1_pass": false,
+    "P2_pass": false,
+    "first_step_over_P1": 0
+   },
+   "C7": {
+    "abs_diff_last20": 0.0003946810960768765,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.765937605500221,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M1": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       3
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [
+       "test_output_and_grads_match_dense_reference[1]",
+       "test_output_and_grads_match_dense_reference[2]",
+       "test_moe_layer_gradient_flows_to_correct_experts_only"
+      ],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       107,
+       0
+      ],
+      "C3": [
+       107,
+       95
+      ],
+      "C4": [
+       26,
+       26
+      ],
+      "C5": [
+       5,
+       2
+      ],
+      "other_ci": [
+       54,
+       1
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [
+       "test_ep_gradients_match_dense[ep2-E8-k1-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E8-k1-bal-drop]",
+       "test_ep_gradients_match_dense[ep2-E8-k1-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E8-k1-imbal-drop]",
+       "test_ep_gradients_match_dense[ep2-E8-k2-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E8-k2-bal-drop]",
+       "test_ep_gradients_match_dense[ep2-E8-k2-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E8-k2-imbal-drop]",
+       "test_ep_gradients_match_dense[ep2-E5-k1-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E5-k1-bal-drop]",
+       "test_ep_gradients_match_dense[ep2-E5-k1-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E5-k1-imbal-drop]",
+       "test_ep_gradients_match_dense[ep2-E5-k2-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E5-k2-bal-drop]",
+       "test_ep_gradients_match_dense[ep2-E5-k2-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E5-k2-imbal-drop]",
+       "test_ep_gradients_match_dense[ep2-E10-k1-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E10-k1-bal-drop]",
+       "test_ep_gradients_match_dense[ep2-E10-k1-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E10-k1-imbal-drop]",
+       "test_ep_gradients_match_dense[ep2-E10-k2-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E10-k2-bal-drop]",
+       "test_ep_gradients_match_dense[ep2-E10-k2-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E10-k2-imbal-drop]",
+       "test_ep_gradients_match_dense[ep4-E8-k1-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k1-bal-drop]",
+       "test_ep_gradients_match_dense[ep4-E8-k1-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k1-imbal-drop]",
+       "test_ep_gradients_match_dense[ep4-E8-k2-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k2-bal-drop]",
+       "test_ep_gradients_match_dense[ep4-E8-k2-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k2-imbal-drop]",
+       "test_ep_gradients_match_dense[ep4-E5-k1-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E5-k1-bal-drop]",
+       "test_ep_gradients_match_dense[ep4-E5-k1-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E5-k1-imbal-drop]",
+       "test_ep_gradients_match_dense[ep4-E5-k2-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E5-k2-bal-drop]",
+       "test_ep_gradients_match_dense[ep4-E5-k2-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E5-k2-imbal-drop]",
+       "test_ep_gradients_match_dense[ep4-E10-k1-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E10-k1-bal-drop]",
+       "test_ep_gradients_match_dense[ep4-E10-k1-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E10-k1-imbal-drop]",
+       "test_ep_gradients_match_dense[ep4-E10-k2-bal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E10-k2-bal-drop]",
+       "test_ep_gradients_match_dense[ep4-E10-k2-imbal-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E10-k2-imbal-drop]",
+       "test_ep_gradients_match_dense[ep2-E4-k1-empty1]",
+       "test_ep_gradients_match_dense[ep2-E4-k2-empty0]",
+       "test_ep_gradients_match_dense[ep4-E8-k2-empty2]",
+       "test_ep_gradients_match_dense[ep4-E5-k1-empty3]",
+       "test_ep_gradients_match_dense[ep2-E4-k1-empty1-allhot]",
+       "test_ep_gradients_match_dense[ep2-E4-k1-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E4-k1-allhot-drop]",
+       "test_ep_gradients_match_dense[ep4-E4-k1-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E5-k1-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k1-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k2-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k1-N2-nodrop]",
+       "test_ep_gradients_match_dense[ep4-E8-k2-N1-nodrop]",
+       "test_ep_gradients_match_dense[ep2-E4-k2-capmin-drop]",
+       "test_ep_gradients_match_dense[ep4-E8-k1-capmin-drop]",
+       "test_ep_gradients_match_dense[ep8-E8-k1-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep8-E10-k1-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep8-E16-k2-allhot-nodrop]",
+       "test_ep_gradients_match_dense[ep8-E16-k1-N2-nodrop]",
+       "test_ep_gradients_match_dense[ep8-E16-k2-N1-nodrop]",
+       "test_ep_gradients_match_dense[ep8-E16-k1-capmin-drop]",
+       "test_composite_ep2_gradients_match_dense",
+       "test_composite_engine_gradients_match_dense[engine-sync]",
+       "test_composite_engine_gradients_match_dense[engine-init]",
+       "test_composite_engine_gradients_match_dense[engine-all]",
+       "test_layout_gradients_match_dense_global_mean[single]",
+       "test_layout_gradients_match_dense_global_mean[dp2]",
+       "test_layout_gradients_match_dense_global_mean[dp4]",
+       "test_layout_gradients_match_dense_global_mean[ep2]",
+       "test_layout_gradients_match_dense_global_mean[sp2]",
+       "test_layout_gradients_match_dense_global_mean[dp2-ep2]",
+       "test_layout_gradients_match_dense_global_mean[dp2-sp2]",
+       "test_layout_gradients_match_dense_global_mean[ep2-sp2]",
+       "test_layout_gradients_match_dense_global_mean[aux-single]",
+       "test_layout_gradients_match_dense_global_mean[aux-dp2]",
+       "test_layout_gradients_match_dense_global_mean[aux-dp4]",
+       "test_layout_gradients_match_dense_global_mean[aux-ep2]",
+       "test_layout_gradients_match_dense_global_mean[aux-sp2]",
+       "test_layout_gradients_match_dense_global_mean[aux-dp2-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-single]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp2]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp4]",
+       "test_layout_gradients_match_dense_global_mean[clip-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-sp2]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp2-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp2-sp2]",
+       "test_layout_gradients_match_dense_global_mean[clip-ep2-sp2]"
+      ],
+      "C4": [
+       "test_composite_ep2_sgd_step_matches_dense",
+       "test_composite_engine_sgd_step_matches_dense[engine-sync]",
+       "test_composite_engine_sgd_step_matches_dense[engine-init]",
+       "test_composite_engine_sgd_step_matches_dense[engine-all]",
+       "test_layout_sgd_step_matches_dense_global_mean[single]",
+       "test_layout_sgd_step_matches_dense_global_mean[dp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[dp4]",
+       "test_layout_sgd_step_matches_dense_global_mean[ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[dp2-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[dp2-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[ep2-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-single]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-dp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-dp4]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-dp2-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-single]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp4]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp2-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp2-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-ep2-sp2]"
+      ],
+      "C5": [
+       "test_tp2_train_step_matches_dense[clipped]",
+       "test_tp2_train_step_matches_dense[unclipped]"
+      ],
+      "other_ci": [
+       "test_fsdp2_moe_grads_correct_when_ranks_use_different_experts"
+      ]
+     }
+    }
+   },
+   "reach": {
+    "tier0": {
+     "ran": true,
+     "changed": true
+    },
+    "multiprocess": {
+     "ran": true,
+     "changed": true
+    },
+    "differential": {
+     "ran": true,
+     "changed": true
+    },
+    "train": {
+     "ran": true,
+     "changed": true
+    }
+   },
+   "C6": {
+    "P1_pass": false,
+    "P2_pass": false,
+    "first_step_over_P1": 1
+   },
+   "C7": {
+    "abs_diff_last20": 0.1927812099456787,
+    "seed_spread": 0.03030450344085711,
+    "caught": true
+   },
+   "C8": {
+    "last20": 2.958324134349823,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M10": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       107,
+       0
+      ],
+      "C3": [
+       107,
+       4
+      ],
+      "C4": [
+       26,
+       4
+      ],
+      "C5": [
+       5,
+       0
+      ],
+      "other_ci": [
+       54,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [
+       "test_layout_gradients_match_dense_global_mean[aux-dp2]",
+       "test_layout_gradients_match_dense_global_mean[aux-dp4]",
+       "test_layout_gradients_match_dense_global_mean[aux-ep2]",
+       "test_layout_gradients_match_dense_global_mean[aux-dp2-ep2]"
+      ],
+      "C4": [
+       "test_layout_sgd_step_matches_dense_global_mean[aux-dp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-dp4]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-dp2-ep2]"
+      ],
+      "C5": [],
+      "other_ci": []
+     }
+    }
+   },
+   "reach": {
+    "tier0": {
+     "ran": true,
+     "changed": false
+    },
+    "multiprocess": {
+     "ran": false,
+     "changed": false
+    },
+    "differential": {
+     "ran": true,
+     "changed": true
+    },
+    "train": {
+     "ran": true,
+     "changed": true
+    }
+   },
+   "C6": {
+    "P1_pass": true,
+    "P2_pass": false,
+    "first_step_over_P1": 21
+   },
+   "C7": {
+    "abs_diff_last20": 0.0005196988582611972,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.7660626232624055,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M4": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       107,
+       0
+      ],
+      "C3": [
+       107,
+       7
+      ],
+      "C4": [
+       26,
+       7
+      ],
+      "C5": [
+       5,
+       1
+      ],
+      "other_ci": [
+       54,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [
+       "test_layout_gradients_match_dense_global_mean[clip-dp2]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp4]",
+       "test_layout_gradients_match_dense_global_mean[clip-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-sp2]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp2-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp2-sp2]",
+       "test_layout_gradients_match_dense_global_mean[clip-ep2-sp2]"
+      ],
+      "C4": [
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp4]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp2-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp2-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-ep2-sp2]"
+      ],
+      "C5": [
+       "test_tp2_train_step_matches_dense[clipped]"
+      ],
+      "other_ci": []
+     }
+    }
+   },
+   "reach": {
+    "tier0": {
+     "ran": false,
+     "changed": false
+    },
+    "multiprocess": {
+     "ran": false,
+     "changed": false
+    },
+    "differential": {
+     "ran": true,
+     "changed": true
+    },
+    "train": {
+     "ran": true,
+     "changed": true
+    }
+   },
+   "C6": {
+    "P1_pass": true,
+    "P2_pass": false,
+    "first_step_over_P1": 13
+   },
+   "C7": {
+    "abs_diff_last20": 0.0003581166267396796,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.765901041030884,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M7": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       107,
+       0
+      ],
+      "C3": [
+       107,
+       10
+      ],
+      "C4": [
+       26,
+       10
+      ],
+      "C5": [
+       5,
+       0
+      ],
+      "other_ci": [
+       54,
+       3
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [
+       "test_composite_engine_gradients_match_dense[engine-sync]",
+       "test_composite_engine_gradients_match_dense[engine-all]",
+       "test_layout_gradients_match_dense_global_mean[ep2]",
+       "test_layout_gradients_match_dense_global_mean[dp2-ep2]",
+       "test_layout_gradients_match_dense_global_mean[ep2-sp2]",
+       "test_layout_gradients_match_dense_global_mean[aux-ep2]",
+       "test_layout_gradients_match_dense_global_mean[aux-dp2-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-dp2-ep2]",
+       "test_layout_gradients_match_dense_global_mean[clip-ep2-sp2]"
+      ],
+      "C4": [
+       "test_composite_engine_sgd_step_matches_dense[engine-sync]",
+       "test_composite_engine_sgd_step_matches_dense[engine-all]",
+       "test_layout_sgd_step_matches_dense_global_mean[ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[dp2-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[ep2-sp2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[aux-dp2-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-dp2-ep2]",
+       "test_layout_sgd_step_matches_dense_global_mean[clip-ep2-sp2]"
+      ],
+      "C5": [],
+      "other_ci": [
+       "test_sync_reduces_over_exactly_the_right_group[dp2-ep2]",
+       "test_sync_reduces_over_exactly_the_right_group[ep2]",
+       "test_fsdp2_root_wrap_makes_experts_expert_data_parallel"
+      ]
+     }
+    }
+   },
+   "reach": {
+    "tier0": {
+     "ran": false,
+     "changed": false
+    },
+    "multiprocess": {
+     "ran": false,
+     "changed": false
+    },
+    "differential": {
+     "ran": true,
+     "changed": true
+    },
+    "train": {
+     "ran": true,
+     "changed": true
+    }
+   },
+   "C6": {
+    "P1_pass": false,
+    "P2_pass": false,
+    "first_step_over_P1": 1
+   },
+   "C7": {
+    "abs_diff_last20": 0.006762564182281494,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.772305488586426,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M8": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       107,
+       0
+      ],
+      "C3": [
+       107,
+       0
+      ],
+      "C4": [
+       26,
+       0
+      ],
+      "C5": [
+       5,
+       0
+      ],
+      "other_ci": [
+       54,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    }
+   },
+   "reach": {
+    "tier0": {
+     "ran": false,
+     "changed": false
+    },
+    "multiprocess": {
+     "ran": false,
+     "changed": false
+    },
+    "differential": {
+     "ran": true,
+     "changed": false
+    },
+    "train": {
+     "ran": true,
+     "changed": true
+    }
+   },
+   "C6": {
+    "P1_pass": false,
+    "P2_pass": false,
+    "first_step_over_P1": 6
+   },
+   "C7": {
+    "abs_diff_last20": 0.0014055043458940375,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.7641374200582502,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  }
+ }
+}

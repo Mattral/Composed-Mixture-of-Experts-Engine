@@ -1,0 +1,4 @@
+$ <repo>/moe-engine/../.venv/bin/torchrun --standalone --nproc_per_node=1 benchmarks/train_evidence.py ref --config <out>/work/baseline-s1234.yaml --corpus <out>/corpus --steps 300 --init <out>/baseline/init-s1234.pt --order rev --out <out>/baseline/ref-rev-s1234.json
+[W102 20:51:14.653053616 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+
+# exit 0 after 26.8 s

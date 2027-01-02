@@ -1,0 +1,2 @@
+{"mutant": "M10", "where": "_aux_loss_sums", "event": "ran", "pid": 173532, "t": 1798894664.8379614}
+{"mutant": "M10", "where": "_aux_loss_sums", "event": "changed", "pid": 173532, "t": 1798894664.8444464}

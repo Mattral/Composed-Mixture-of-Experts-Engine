@@ -1,0 +1,2 @@
+{"mutant": "M4", "where": "clip_grad_norm_", "event": "ran", "pid": 133505, "t": 1798892146.7315965}
+{"mutant": "M4", "where": "clip_grad_norm_", "event": "changed", "pid": 133505, "t": 1798892146.734627}

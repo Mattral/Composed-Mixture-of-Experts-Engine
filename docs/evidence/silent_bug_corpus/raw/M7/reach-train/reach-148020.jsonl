@@ -1,0 +1,2 @@
+{"mutant": "M7", "where": "sync_replicated_grads", "event": "ran", "pid": 148020, "t": 1798893032.8301547}
+{"mutant": "M7", "where": "sync_replicated_grads", "event": "changed", "pid": 148020, "t": 1798893032.8317063}

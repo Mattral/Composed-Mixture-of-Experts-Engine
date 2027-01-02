@@ -272,7 +272,9 @@ def report(out: Path) -> dict:
     manifest = json.loads((out / "corpus" / "manifest.json").read_text())
     entropy = manifest.get("train_unigram_entropy_nats")
     rows = {}
-    for tag in ["baseline", "M0"] + sorted(p.name for p in out.glob("M*") if p.name != "M0"):
+    for tag in ["baseline", "M0"] + sorted(
+        p.name for p in out.glob("M*") if p.is_dir() and p.name != "M0"
+    ):
         d = out / tag
         if not d.exists():
             continue
@@ -307,8 +309,8 @@ def report(out: Path) -> dict:
             loss = json.loads(js.read_text())["loss"]
             m = _last(js)
             row["C6"] = {
-                "P1_pass": vd.get("P1_pass"),
-                "P2_pass": vd.get("P2_pass"),
+                "P1_pass": vd.get("parity", {}).get("P1_pass"),
+                "P2_pass": vd.get("parity", {}).get("P2_pass"),
                 "first_step_over_P1": next(
                     (
                         i

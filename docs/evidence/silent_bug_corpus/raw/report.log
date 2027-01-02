@@ -1,0 +1,278 @@
+{
+ "seeds": [
+  1234,
+  1235,
+  1236,
+  1237,
+  1238,
+  1239,
+  1240,
+  1241,
+  1242,
+  1243
+ ],
+ "seed_last20_means": [
+  2.765542912483215,
+  2.754821979999542,
+  2.7610231757164003,
+  2.7851264834403993,
+  2.7755306988954542,
+  2.7783865928649902,
+  2.756987538933754,
+  2.7754107624292375,
+  2.7548876821994783,
+  2.756312572956085
+ ],
+ "seed_spread": 0.03030450344085711,
+ "ref_last20": 2.7655429244041443,
+ "rows": {
+  "baseline": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       107,
+       0
+      ],
+      "C3": [
+       107,
+       0
+      ],
+      "C4": [
+       26,
+       0
+      ],
+      "C5": [
+       5,
+       0
+      ],
+      "other_ci": [
+       54,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    }
+   },
+   "reach": {
+    "tier0": {
+     "ran": false,
+     "changed": false
+    },
+    "multiprocess": {
+     "ran": false,
+     "changed": false
+    },
+    "differential": {
+     "ran": false,
+     "changed": false
+    },
+    "train": {
+     "ran": false,
+     "changed": false
+    }
+   },
+   "C6": {
+    "P1_pass": true,
+    "P2_pass": true,
+    "first_step_over_P1": null
+   },
+   "C7": {
+    "abs_diff_last20": 1.1920929132713809e-08,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.765542912483215,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M0": {
+   "tests": {},
+   "reach": {
+    "train": {
+     "ran": false,
+     "changed": false
+    }
+   },
+   "C6": {
+    "P1_pass": false,
+    "P2_pass": false,
+    "first_step_over_P1": 0
+   },
+   "C7": {
+    "abs_diff_last20": 0.0003946810960768765,
+    "seed_spread": 0.03030450344085711,
+    "caught": false
+   },
+   "C8": {
+    "last20": 2.765937605500221,
+    "threshold": 3.5278813609938404,
+    "caught": false
+   }
+  },
+  "M1": {
+   "tests": {
+    "tier0": {
+     "counts_run_failed": {
+      "C1": [
+       446,
+       3
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       0,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [
+       "test_output_and_grads_match_dense_reference[1]",
+       "test_output_and_grads_match_dense_reference[2]",
+       "test_moe_layer_gradient_flows_to_correct_experts_only"
+      ],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "multiprocess": {
+     "counts_run_failed": {
+      "C1": [
+       0,
+       0
+      ],
+      "C2": [
+       0,
+       0
+      ],
+      "C3": [
+       0,
+       0
+      ],
+      "C4": [
+       0,
+       0
+      ],
+      "C5": [
+       0,
+       0
+      ],
+      "other_ci": [
+       20,
+       0
+      ]
+     },
+     "failed": {
+      "C1": [],
+      "C2": [],
+      "C3": [],
+      "C4": [],
+      "C5": [],
+      "other_ci": []
+     }
+    },
+    "differential": {
+     "counts_run_failed": {
+      "C1"

@@ -1,0 +1,45 @@
+$ <repo>/moe-engine/../.venv/bin/python benchmarks/train_evidence.py verdict --dist <out>/M7/dist-s1234.json --ref <out>/baseline/ref-fwd-s1234.json --ref-rev <out>/baseline/ref-rev-s1234.json --control <out>/M0/dist-s1234.json --out <out>/M7/verdict.json
+{
+  "inputs": {
+    "dist": "<out>/M7/dist-s1234.json",
+    "ref": "<out>/baseline/ref-fwd-s1234.json",
+    "ref_rev": "<out>/baseline/ref-rev-s1234.json",
+    "control": "<out>/M0/dist-s1234.json"
+  },
+  "broken_control": {
+    "expert_scale": 1.05,
+    "max_abs_steps_0_9": 0.018877863883972168,
+    "fails_P1": true,
+    "fails_P1_clearly": true,
+    "median_abs_all": 0.0010724365711212158,
+    "max_abs_all": 0.02450871467590332,
+    "clears_P2_bounds_10x": true,
+    "qualifies_for_ladder": true
+  },
+  "convergence": {
+    "loss_step0": 5.7048094272613525,
+    "C1_mean_last_20": 2.772305488586426,
+    "C1_bound": 3.5278813609938404,
+    "C1_pass": true,
+    "C2_heldout_ce": 2.794797079430686,
+    "C2_bound": 3.5442292235654707,
+    "C2_pass": true,
+    "ref_heldout_ce": 2.7906918360127344
+  },
+  "reading": "parity failure",
+  "parity": {
+    "same_init": true,
+    "P1_max_abs_steps_0_9": 0.004392266273498535,
+    "P1_bound": 0.0001,
+    "P1_pass": false,
+    "P2_median_abs": 0.007761329412460327,
+    "P2_median_bound": 0.0001,
+    "P2_max_abs": 0.026781022548675537,
+    "P2_max_bound": 0.001,
+    "control_median_abs": 2.384185791015625e-07,
+    "control_max_abs": 9.5367431640625e-07,
+    "P2_pass": false
+  }
+}
+
+# exit 0 after 2.2 s

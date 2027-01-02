@@ -1,0 +1,4 @@
+{"mutant": "M1", "where": "dispatch", "event": "ran", "pid": 120236, "t": 1798891357.019287}
+{"mutant": "M1", "where": "dispatch", "event": "changed", "pid": 120236, "t": 1798891357.0194006}
+{"mutant": "M1", "where": "combine", "event": "ran", "pid": 120236, "t": 1798891357.029528}
+{"mutant": "M1", "where": "combine", "event": "changed", "pid": 120236, "t": 1798891357.0296192}

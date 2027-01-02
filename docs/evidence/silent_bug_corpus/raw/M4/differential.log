@@ -1,0 +1,1009 @@
+$ <repo>/moe-engine/../.venv/bin/python -m pytest tests/test_differential.py tests/test_comm_ops.py tests/test_grad_sync.py tests/test_train_step.py --timeout=600 -q -p no:cacheprovider --tb=line --junitxml=<out>/M4/junit-differential.xml
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+.........................FFFFFFF...............FFFFFFF.................x [ 96%]
+.........F..                                                             [100%]
+=================================== FAILURES ===================================
+rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.84516 vs dense 2.52642)
+rank 0 sp_w.grad: max_abs=2.996e-02 rel=4.131e-01
+rank 0 inp.weight.grad: max_abs=6.233e-02 rel=4.158e-01
+rank 0 inp.bias.grad: max_abs=6.225e-02 rel=4.214e-01
+rank 0 moe.experts.0.w_gate.weight.grad: max_abs=2.488e-03 rel=4.153e-01
+rank 0 moe.experts.0.w_up.weight.grad: max_abs=1.283e-03 rel=4.204e-01
+rank 0 moe.experts.0.w_down.weight.grad: max_abs=2.480e-03 rel=4.103e-01
+rank 0 moe.experts.1.w_gate.weight.grad: max_abs=1.156e-03 rel=3.976e-01
+rank 0 moe.experts.1.w_up.weight.grad: max_abs=2.601e-03 rel=3.893e-01
+rank 0 moe.experts.1.w_down.weight.grad: max_abs=1.584e-03 rel=4.169e-01
+rank 0 moe.experts.2.w_gate.weight.grad: max_abs=2.351e-03 rel=3.908e-01
+rank 0 moe.experts.2.w_up.weight.grad: max_abs=2.120e-03 rel=4.099e-01
+rank 0 moe.experts.2.w_down.weight.grad: max_abs=3.062e-03 rel=4.044e-01
+rank 0 moe.experts.3.w_gate.weight.grad: max_abs=2.035e-03 rel=3.986e-01
+rank 0 moe.experts.3.w_up.weight.grad: max_abs=2.784e-03 rel=4.330e-01
+rank 0 moe.experts.3.w_down.weight.grad: max_abs=2.251e-03 rel=4.216e-01
+rank 0 moe.experts.4.w_gate.weight.grad: max_abs=2.699e-03 rel=4.107e-01
+rank 0 moe.experts.4.w_up.weight.grad: max_abs=2.969e-03 rel=4.252e-01
+rank 0 moe.experts.4.w_down.weight.grad: max_abs=5.006e-03 rel=4.235e-01
+rank 0 moe.experts.5.w_gate.weight.grad: max_abs=1.881e-03 rel=4.147e-01
+rank 0 moe.experts.5.w_up.weight.grad: max_abs=1.858e-03 rel=4.080e-01
+rank 0 moe.experts.5.w_down.weight.grad: max_abs=3.574e-03 rel=4.113e-01
+rank 0 moe.experts.6.w_gate.weight.grad: max_abs=2.327e-03 rel=3.954e-01
+rank 0 moe.experts.6.w_up.weight.grad: max_abs=3.805e-03 rel=4.303e-01
+rank 0 moe.experts.6.w_down.weight.grad: max_abs=1.805e-03 rel=4.215e-01
+rank 0 moe.experts.7.w_gate.weight.grad: max_abs=4.221e-03 rel=4.207e-01
+rank 0 moe.experts.7.w_up.weight.grad: max_abs=2.521e-03 rel=4.223e-01
+rank 0 moe.experts.7.w_down.weight.grad: max_abs=4.146e-03 rel=4.081e-01
+rank 0 moe.router.gate_w.grad: max_abs=2.183e-03 rel=4.149e-01
+rank 0 out.weight.grad: max_abs=5.240e-02 rel=4.152e-01
+rank 0 out.bias.grad: max_abs=1.067e-01 rel=4.190e-01
+rank 1 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.72575 vs dense 2.52642)
+rank 1 sp_w.grad: max_abs=2.996e-02 rel=4.131e-01
+rank 1 inp.weight.grad: max_abs=6.233e-02 rel=4.158e-01
+rank 1 inp.bias.grad: max_abs=6.225e-02 rel=4.214e-01
+rank 1 moe.experts.0.w_gate.weight.grad: max_abs=2.488e-03 rel=4.153e-01
+rank 1 moe.experts.0.w_up.weight.grad: max_abs=1.283e-03 rel=4.204e-01
+rank 1 moe.experts.0.w_down.weight.grad: max_abs=2.480e-03 rel=4.103e-01
+rank 1 moe.experts.1.w_gate.weight.grad: max_abs=1.156e-03 rel=3.976e-01
+rank 1 moe.experts.1.w_up.weight.grad: max_abs=2.601e-03 rel=3.893e-01
+rank 1 moe.experts.1.w_down.weight.grad: max_abs=1.584e-03 rel=4.169e-01
+rank 1 moe.experts.2.w_gate.weight.grad: max_abs=2.351e-03 rel=3.908e-01
+rank 1 moe.experts.2.w_up.weight.grad: max_abs=2.120e-03 rel=4.099e-01
+rank 1 moe.experts.2.w_down.weight.grad: max_abs=3.062e-03 rel=4.044e-01
+rank 1 moe.experts.3.w_gate.weight.grad: max_abs=2.035e-03 rel=3.986e-01
+rank 1 moe.experts.3.w_up.weight.grad: max_abs=2.784e-03 rel=4.330e-01
+rank 1 moe.experts.3.w_down.weight.grad: max_abs=2.251e-03 rel=4.216e-01
+rank 1 moe.experts.4.w_gate.weight.grad: max_abs=2.699e-03 rel=4.107e-01
+rank 1 moe.experts.4.w_up.weight.grad: max_abs=2.969e-03 rel=4.252e-01
+rank 1 moe.experts.4.w_down.weight.grad: max_abs=5.006e-03 rel=4.235e-01
+rank 1 moe.experts.5.w_gate.weight.grad: max_abs=1.881e-03 rel=4.147e-01
+rank 1 moe.experts.5.w_up.weight.grad: max_abs=1.858e-03 rel=4.080e-01
+rank 1 moe.experts.5.w_down.weight.grad: max_abs=3.574e-03 rel=4.113e-01
+rank 1 moe.experts.6.w_gate.weight.grad: max_abs=2.327e-03 rel=3.954e-01
+rank 1 moe.experts.6.w_up.weight.grad: max_abs=3.805e-03 rel=4.303e-01
+rank 1 moe.experts.6.w_down.weight.grad: max_abs=1.805e-03 rel=4.215e-01
+rank 1 moe.experts.7.w_gate.weight.grad: max_abs=4.221e-03 rel=4.207e-01
+rank 1 moe.experts.7.w_up.weight.grad: max_abs=2.521e-03 rel=4.223e-01
+rank 1 moe.experts.7.w_down.weight.grad: max_abs=4.146e-03 rel=4.081e-01
+rank 1 moe.router.gate_w.grad: max_abs=2.183e-03 rel=4.149e-01
+rank 1 out.weight.grad: max_abs=5.240e-02 rel=4.152e-01
+rank 1 out.bias.grad: max_abs=1.067e-01 rel=4.190e-01
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.84516 vs dense 2.52642)
+rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.32219 vs dense 2.52642)
+rank 0 sp_w.grad: max_abs=6.666e-02 rel=9.529e-01
+rank 0 inp.weight.grad: max_abs=1.624e-01 rel=9.536e-01
+rank 0 inp.bias.grad: max_abs=1.342e-01 rel=9.537e-01
+rank 0 moe.experts.0.w_gate.weight.grad: max_abs=6.139e-03 rel=9.501e-01
+rank 0 moe.experts.0.w_up.weight.grad: max_abs=2.641e-03 rel=9.529e-01
+rank 0 moe.experts.0.w_down.weight.grad: max_abs=6.117e-03 rel=9.470e-01
+rank 0 moe.experts.1.w_gate.weight.grad: max_abs=2.851e-03 rel=9.433e-01
+rank 0 moe.experts.1.w_up.weight.grad: max_abs=6.416e-03 rel=9.391e-01
+rank 0 moe.experts.1.w_down.weight.grad: max_abs=4.131e-03 rel=9.599e-01
+rank 0 moe.experts.2.w_gate.weight.grad: max_abs=6.131e-03 rel=9.581e-01
+rank 0 moe.experts.2.w_up.weight.grad: max_abs=5.530e-03 rel=9.676e-01
+rank 0 moe.experts.2.w_down.weight.grad: max_abs=7.554e-03 rel=9.458e-01
+rank 0 moe.experts.3.w_gate.weight.grad: max_abs=4.386e-03 rel=9.528e-01
+rank 0 moe.experts.3.w_up.weight.grad: max_abs=6.000e-03 rel=9.802e-01
+rank 0 moe.experts.3.w_down.weight.grad: max_abs=4.634e-03 rel=9.537e-01
+rank 0 moe.experts.4.w_gate.weight.grad: max_abs=5.817e-03 rel=9.598e-01
+rank 0 moe.experts.4.w_up.weight.grad: max_abs=6.399e-03 rel=9.706e-01
+rank 0 moe.experts.4.w_down.weight.grad: max_abs=1.079e-02 rel=9.660e-01
+rank 0 moe.experts.5.w_gate.weight.grad: max_abs=4.677e-03 rel=9.637e-01
+rank 0 moe.experts.5.w_up.weight.grad: max_abs=4.845e-03 rel=9.600e-01
+rank 0 moe.experts.5.w_down.weight.grad: max_abs=9.323e-03 rel=9.588e-01
+rank 0 moe.experts.6.w_gate.weight.grad: max_abs=5.740e-03 rel=9.352e-01
+rank 0 moe.experts.6.w_up.weight.grad: max_abs=7.833e-03 rel=9.528e-01
+rank 0 moe.experts.6.w_down.weight.grad: max_abs=3.890e-03 rel=9.593e-01
+rank 0 moe.experts.7.w_gate.weight.grad: max_abs=9.098e-03 rel=9.732e-01
+rank 0 moe.experts.7.w_up.weight.grad: max_abs=6.395e-03 rel=9.640e-01
+rank 0 moe.experts.7.w_down.weight.grad: max_abs=1.023e-02 rel=9.502e-01
+rank 0 moe.router.gate_w.grad: max_abs=4.704e-03 rel=9.555e-01
+rank 0 out.weight.grad: max_abs=1.201e-01 rel=9.538e-01
+rank 0 out.bias.grad: max_abs=2.756e-01 rel=9.597e-01
+rank 1 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.28703 vs dense 2.52642)
+rank 1 sp_w.grad: max_abs=6.666e-02 rel=9.529e-01
+rank 1 inp.weight.grad: max_abs=1.624e-01 rel=9.536e-01
+rank 1 inp.bias.grad: max_abs=1.342e-01 rel=9.537e-01
+rank 1 moe.experts.0.w_gate.weight.grad: max_abs=6.139e-03 rel=9.501e-01
+rank 1 moe.experts.0.w_up.weight.grad: max_abs=2.641e-03 rel=9.529e-01
+rank 1 moe.experts.0.w_down.weight.grad: max_abs=6.117e-03 rel=9.470e-01
+rank 1 moe.experts.1.w_gate.weight.grad: max_abs=2.851e-03 rel=9.433e-01
+rank 1 moe.experts.1.w_up.weight.grad: max_abs=6.416e-03 rel=9.391e-01
+rank 1 moe.experts.1.w_down.weight.grad: max_abs=4.131e-03 rel=9.599e-01
+rank 1 moe.experts.2.w_gate.weight.grad: max_abs=6.131e-03 rel=9.581e-01
+rank 1 moe.experts.2.w_up.weight.grad: max_abs=5.530e-03 rel=9.676e-01
+rank 1 moe.experts.2.w_down.weight.grad: max_abs=7.554e-03 rel=9.458e-01
+rank 1 moe.experts.3.w_gate.weight.grad: max_abs=4.386e-03 rel=9.528e-01
+rank 1 moe.experts.3.w_up.weight.grad: max_abs=6.000e-03 rel=9.802e-01
+rank 1 moe.experts.3.w_down.weight.grad: max_abs=4.634e-03 rel=9.537e-01
+rank 1 moe.experts.4.w_gate.weight.grad: max_abs=5.817e-03 rel=9.598e-01
+rank 1 moe.experts.4.w_up.weight.grad: max_abs=6.399e-03 rel=9.706e-01
+rank 1 moe.experts.4.w_down.weight.grad: max_abs=1.079e-02 rel=9.660e-01
+rank 1 moe.experts.5.w_gate.weight.grad: max_abs=4.677e-03 rel=9.637e-01
+rank 1 moe.experts.5.w_up.weight.grad: max_abs=4.845e-03 rel=9.600e-01
+rank 1 moe.experts.5.w_down.weight.grad: max_abs=9.323e-03 rel=9.588e-01
+rank 1 moe.experts.6.w_gate.weight.grad: max_abs=5.740e-03 rel=9.352e-01
+rank 1 moe.experts.6.w_up.weight.grad: max_abs=7.833e-03 rel=9.528e-01
+rank 1 moe.experts.6.w_down.weight.grad: max_abs=3.890e-03 rel=9.593e-01
+rank 1 moe.experts.7.w_gate.weight.grad: max_abs=9.098e-03 rel=9.732e-01
+rank 1 moe.experts.7.w_up.weight.grad: max_abs=6.395e-03 rel=9.640e-01
+rank 1 moe.experts.7.w_down.weight.grad: max_abs=1.023e-02 rel=9.502e-01
+rank 1 moe.router.gate_w.grad: max_abs=4.704e-03 rel=9.555e-01
+rank 1 out.weight.grad: max_abs=1.201e-01 rel=9.538e-01
+rank 1 out.bias.grad: max_abs=2.756e-01 rel=9.597e-01
+rank 2 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.2922 vs dense 2.52642)
+rank 2 sp_w.grad: max_abs=6.666e-02 rel=9.529e-01
+rank 2 inp.weight.grad: max_abs=1.624e-01 rel=9.536e-01
+rank 2 inp.bias.grad: max_abs=1.342e-01 rel=9.537e-01
+rank 2 moe.experts.0.w_gate.weight.grad: max_abs=6.139e-03 rel=9.501e-01
+rank 2 moe.experts.0.w_up.weight.grad: max_abs=2.641e-03 rel=9.529e-01
+rank 2 moe.experts.0.w_down.weight.grad: max_abs=6.117e-03 rel=9.470e-01
+rank 2 moe.experts.1.w_gate.weight.grad: max_abs=2.851e-03 rel=9.433e-01
+rank 2 moe.experts.1.w_up.weight.grad: max_abs=6.416e-03 rel=9.391e-01
+rank 2 moe.experts.1.w_down.weight.grad: max_abs=4.131e-03 rel=9.599e-01
+rank 2 moe.experts.2.w_gate.weight.grad: max_abs=6.131e-03 rel=9.581e-01
+rank 2 moe.experts.2.w_up.weight.grad: max_abs=5.530e-03 rel=9.676e-01
+rank 2 moe.experts.2.w_down.weight.grad: max_abs=7.554e-03 rel=9.458e-01
+rank 2 moe.experts.3.w_gate.weight.grad: max_abs=4.386e-03 rel=9.528e-01
+rank 2 moe.experts.3.w_up.weight.grad: max_abs=6.000e-03 rel=9.802e-01
+rank 2 moe.experts.3.w_down.weight.grad: max_abs=4.634e-03 rel=9.537e-01
+rank 2 moe.experts.4.w_gate.weight.grad: max_abs=5.817e-03 rel=9.598e-01
+rank 2 moe.experts.4.w_up.weight.grad: max_abs=6.399e-03 rel=9.706e-01
+rank 2 moe.experts.4.w_down.weight.grad: max_abs=1.079e-02 rel=9.660e-01
+rank 2 moe.experts.5.w_gate.weight.grad: max_abs=4.677e-03 rel=9.637e-01
+rank 2 moe.experts.5.w_up.weight.grad: max_abs=4.845e-03 rel=9.600e-01
+rank 2 moe.experts.5.w_down.weight.grad: max_abs=9.323e-03 rel=9.588e-01
+rank 2 moe.experts.6.w_gate.weight.grad: max_abs=5.740e-03 rel=9.352e-01
+rank 2 moe.experts.6.w_up.weight.grad: max_abs=7.833e-03 rel=9.528e-01
+rank 2 moe.experts.6.w_down.weight.grad: max_abs=3.890e-03 rel=9.593e-01
+rank 2 moe.experts.7.w_gate.weight.grad: max_abs=9.098e-03 rel=9.732e-01
+rank 2 moe.experts.7.w_up.weight.grad: max_abs=6.395e-03 rel=9.640e-01
+rank 2 moe.experts.7.w_down.weight.grad: max_abs=1.023e-02 rel=9.502e-01
+rank 2 moe.router.gate_w.grad: max_abs=4.704e-03 rel=9.555e-01
+rank 2 out.weight.grad: max_abs=1.201e-01 rel=9.538e-01
+rank 2 out.bias.grad: max_abs=2.756e-01 rel=9.597e-01
+rank 3 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.14387 vs dense 2.52642)
+rank 3 sp_w.grad: max_abs=6.666e-02 rel=9.529e-01
+rank 3 inp.weight.grad: max_abs=1.624e-01 rel=9.536e-01
+rank 3 inp.bias.grad: max_abs=1.342e-01 rel=9.537e-01
+rank 3 moe.experts.0.w_gate.weight.grad: max_abs=6.139e-03 rel=9.501e-01
+rank 3 moe.experts.0.w_up.weight.grad: max_abs=2.641e-03 rel=9.529e-01
+rank 3 moe.experts.0.w_down.weight.grad: max_abs=6.117e-03 rel=9.470e-01
+rank 3 moe.experts.1.w_gate.weight.grad: max_abs=2.851e-03 rel=9.433e-01
+rank 3 moe.experts.1.w_up.weight.grad: max_abs=6.416e-03 rel=9.391e-01
+rank 3 moe.experts.1.w_down.weight.grad: max_abs=4.131e-03 rel=9.599e-01
+rank 3 moe.experts.2.w_gate.weight.grad: max_abs=6.131e-03 rel=9.581e-01
+rank 3 moe.experts.2.w_up.weight.grad: max_abs=5.530e-03 rel=9.676e-01
+rank 3 moe.experts.2.w_down.weight.grad: max_abs=7.554e-03 rel=9.458e-01
+rank 3 moe.experts.3.w_gate.weight.grad: max_abs=4.386e-03 rel=9.528e-01
+rank 3 moe.experts.3.w_up.weight.grad: max_abs=6.000e-03 rel=9.802e-01
+rank 3 moe.experts.3.w_down.weight.grad: max_abs=4.634e-03 rel=9.537e-01
+rank 3 moe.experts.4.w_gate.weight.grad: max_abs=5.817e-03 rel=9.598e-01
+rank 3 moe.experts.4.w_up.weight.grad: max_abs=6.399e-03 rel=9.706e-01
+rank 3 moe.experts.4.w_down.weight.grad: max_abs=1.079e-02 rel=9.660e-01
+rank 3 moe.experts.5.w_gate.weight.grad: max_abs=4.677e-03 rel=9.637e-01
+rank 3 moe.experts.5.w_up.weight.grad: max_abs=4.845e-03 rel=9.600e-01
+rank 3 moe.experts.5.w_down.weight.grad: max_abs=9.323e-03 rel=9.588e-01
+rank 3 moe.experts.6.w_gate.weight.grad: max_abs=5.740e-03 rel=9.352e-01
+rank 3 moe.experts.6.w_up.weight.grad: max_abs=7.833e-03 rel=9.528e-01
+rank 3 moe.experts.6.w_down.weight.grad: max_abs=3.890e-03 rel=9.593e-01
+rank 3 moe.experts.7.w_gate.weight.grad: max_abs=9.098e-03 rel=9.732e-01
+rank 3 moe.experts.7.w_up.weight.grad: max_abs=6.395e-03 rel=9.640e-01
+rank 3 moe.experts.7.w_down.weight.grad: max_abs=1.023e-02 rel=9.502e-01
+rank 3 moe.router.gate_w.grad: max_abs=4.704e-03 rel=9.555e-01
+rank 3 out.weight.grad: max_abs=1.201e-01 rel=9.538e-01
+rank 3 out.bias.grad: max_abs=2.756e-01 rel=9.597e-01
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.32219 vs dense 2.52642)
+rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.58659 vs dense 2.59534)
+rank 0 sp_w.grad: max_abs=2.366e-04 rel=3.386e-03
+rank 0 inp.weight.grad: max_abs=5.288e-04 rel=3.386e-03
+rank 0 inp.bias.grad: max_abs=2.760e-04 rel=3.386e-03
+rank 0 moe.experts.0.w_gate.weight.grad: max_abs=1.902e-05 rel=3.386e-03
+rank 0 moe.experts.0.w_up.weight.grad: max_abs=1.365e-05 rel=3.386e-03
+rank 0 moe.experts.0.w_down.weight.grad: max_abs=4.780e-05 rel=3.386e-03
+rank 0 moe.experts.1.w_gate.weight.grad: max_abs=2.518e-05 rel=3.386e-03
+rank 0 moe.experts.1.w_up.weight.grad: max_abs=2.408e-05 rel=3.386e-03
+rank 0 moe.experts.1.w_down.weight.grad: max_abs=4.716e-05 rel=3.386e-03
+rank 0 moe.experts.2.w_gate.weight.grad: max_abs=1.646e-05 rel=3.386e-03
+rank 0 moe.experts.2.w_up.weight.grad: max_abs=2.072e-05 rel=3.386e-03
+rank 0 moe.experts.2.w_down.weight.grad: max_abs=3.768e-05 rel=3.386e-03
+rank 0 moe.experts.3.w_up.weight.grad: max_abs=1.596e-05 rel=3.386e-03
+rank 0 moe.experts.3.w_down.weight.grad: max_abs=1.700e-05 rel=3.386e-03
+rank 0 moe.router.gate_w.grad: max_abs=2.358e-05 rel=3.386e-03
+rank 0 out.weight.grad: max_abs=5.356e-04 rel=3.386e-03
+rank 0 out.bias.grad: max_abs=8.617e-04 rel=3.386e-03
+rank 1 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.58774 vs dense 2.59534)
+rank 1 sp_w.grad: max_abs=2.052e-04 rel=2.937e-03
+rank 1 inp.weight.grad: max_abs=4.587e-04 rel=2.937e-03
+rank 1 inp.bias.grad: max_abs=2.394e-04 rel=2.937e-03
+rank 1 moe.experts.0.w_gate.weight.grad: max_abs=1.799e-05 rel=2.937e-03
+rank 1 moe.experts.0.w_up.weight.grad: max_abs=3.065e-05 rel=2.937e-03
+rank 1 moe.experts.0.w_down.weight.grad: max_abs=2.254e-05 rel=2.937e-03
+rank 1 moe.experts.1.w_gate.weight.grad: max_abs=1.559e-05 rel=2.937e-03
+rank 1 moe.experts.1.w_up.weight.grad: max_abs=2.426e-05 rel=2.937e-03
+rank 1 moe.experts.1.w_down.weight.grad: max_abs=3.147e-05 rel=2.937e-03
+rank 1 moe.experts.2.w_gate.weight.grad: max_abs=1.602e-05 rel=2.937e-03
+rank 1 moe.experts.2.w_up.weight.grad: max_abs=1.749e-05 rel=2.937e-03
+rank 1 moe.experts.2.w_down.weight.grad: max_abs=2.397e-05 rel=2.937e-03
+rank 1 moe.experts.3.w_gate.weight.grad: max_abs=1.515e-05 rel=2.937e-03
+rank 1 moe.experts.3.w_up.weight.grad: max_abs=2.057e-05 rel=2.937e-03
+rank 1 moe.experts.3.w_down.weight.grad: max_abs=2.040e-05 rel=2.937e-03
+rank 1 moe.router.gate_w.grad: max_abs=2.046e-05 rel=2.937e-03
+rank 1 out.weight.grad: max_abs=4.646e-04 rel=2.937e-03
+rank 1 out.bias.grad: max_abs=7.475e-04 rel=2.937e-03
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.58659 vs dense 2.59534)
+rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.7101 vs dense 2.72216)
+rank 0 sp_w.grad: max_abs=3.577e-04 rel=4.451e-03
+rank 0 inp.weight.grad: max_abs=7.319e-04 rel=4.451e-03
+rank 0 inp.bias.grad: max_abs=4.488e-04 rel=4.451e-03
+rank 0 moe.experts.0.w_gate.weight.grad: max_abs=1.049e-05 rel=4.451e-03
+rank 0 moe.experts.0.w_up.weight.grad: max_abs=1.496e-05 rel=4.451e-03
+rank 0 moe.experts.0.w_down.weight.grad: max_abs=2.352e-05 rel=4.451e-03
+rank 0 moe.experts.1.w_gate.weight.grad: max_abs=2.597e-05 rel=4.451e-03
+rank 0 moe.experts.1.w_up.weight.grad: max_abs=3.473e-05 rel=4.451e-03
+rank 0 moe.experts.1.w_down.weight.grad: max_abs=4.946e-05 rel=4.451e-03
+rank 0 moe.experts.2.w_gate.weight.grad: max_abs=2.171e-05 rel=4.451e-03
+rank 0 moe.experts.2.w_up.weight.grad: max_abs=3.271e-05 rel=4.451e-03
+rank 0 moe.experts.2.w_down.weight.grad: max_abs=3.656e-05 rel=4.451e-03
+rank 0 moe.experts.3.w_down.weight.grad: max_abs=2.628e-05 rel=4.451e-03
+rank 0 moe.experts.4.w_gate.weight.grad: max_abs=3.505e-05 rel=4.451e-03
+rank 0 moe.experts.4.w_up.weight.grad: max_abs=1.716e-05 rel=4.451e-03
+rank 0 moe.experts.4.w_down.weight.grad: max_abs=2.312e-05 rel=4.451e-03
+rank 0 moe.experts.5.w_gate.weight.grad: max_abs=1.082e-05 rel=4.451e-03
+rank 0 moe.experts.5.w_up.weight.grad: max_abs=1.317e-05 rel=4.451e-03
+rank 0 moe.experts.5.w_down.weight.grad: max_abs=1.316e-05 rel=4.451e-03
+rank 0 moe.experts.6.w_gate.weight.grad: max_abs=1.808e-05 rel=4.451e-03
+rank 0 moe.experts.6.w_up.weight.grad: max_abs=3.935e-05 rel=4.451e-03
+rank 0 moe.experts.6.w_down.weight.grad: max_abs=3.042e-05 rel=4.451e-03
+rank 0 moe.experts.7.w_gate.weight.grad: max_abs=1.656e-05 rel=4.451e-03
+rank 0 moe.experts.7.w_up.weight.grad: max_abs=2.202e-05 rel=4.451e-03
+rank 0 moe.experts.7.w_down.weight.grad: max_abs=2.706e-05 rel=4.451e-03
+rank 0 moe.router.gate_w.grad: max_abs=5.829e-05 rel=4.451e-03
+rank 0 out.weight.grad: max_abs=7.547e-04 rel=4.451e-03
+rank 0 out.bias.grad: max_abs=1.116e-03 rel=4.451e-03
+rank 1 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.7152 vs dense 2.72216)
+rank 1 sp_w.grad: max_abs=2.063e-04 rel=2.566e-03
+rank 1 inp.weight.grad: max_abs=4.220e-04 rel=2.566e-03
+rank 1 inp.bias.grad: max_abs=2.588e-04 rel=2.566e-03
+rank 1 moe.experts.0.w_gate.weight.grad: max_abs=1.176e-05 rel=2.567e-03
+rank 1 moe.experts.0.w_up.weight.grad: max_abs=1.051e-05 rel=2.566e-03
+rank 1 moe.experts.0.w_down.weight.grad: max_abs=2.279e-05 rel=2.566e-03
+rank 1 moe.experts.1.w_up.weight.grad: max_abs=2.534e-05 rel=2.566e-03
+rank 1 moe.experts.1.w_down.weight.grad: max_abs=1.524e-05 rel=2.566e-03
+rank 1 moe.experts.2.w_gate.weight.grad: max_abs=1.394e-05 rel=2.566e-03
+rank 1 moe.experts.2.w_down.weight.grad: max_abs=1.118e-04 rel=2.566e-03
+rank 1 moe.experts.4.w_gate.weight.grad: max_abs=1.340e-05 rel=2.566e-03
+rank 1 moe.experts.4.w_up.weight.grad: max_abs=1.647e-05 rel=2.566e-03
+rank 1 moe.experts.4.w_down.weight.grad: max_abs=3.472e-05 rel=2.566e-03
+rank 1 moe.experts.5.w_gate.weight.grad: max_abs=1.279e-05 rel=2.566e-03
+rank 1 moe.experts.5.w_up.weight.grad: max_abs=1.453e-05 rel=2.566e-03
+rank 1 moe.experts.5.w_down.weight.grad: max_abs=1.654e-05 rel=2.566e-03
+rank 1 moe.experts.6.w_down.weight.grad: max_abs=1.376e-05 rel=2.566e-03
+rank 1 moe.experts.7.w_gate.weight.grad: max_abs=1.240e-05 rel=2.566e-03
+rank 1 moe.experts.7.w_down.weight.grad: max_abs=1.433e-05 rel=2.566e-03
+rank 1 moe.router.gate_w.grad: max_abs=3.361e-05 rel=2.566e-03
+rank 1 out.weight.grad: max_abs=4.352e-04 rel=2.566e-03
+rank 1 out.bias.grad: max_abs=6.435e-04 rel=2.566e-03
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.7101 vs dense 2.72216)
+rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.9555 vs dense 2.59534)
+rank 0 sp_w.grad: max_abs=3.702e-02 rel=4.345e-01
+rank 0 inp.weight.grad: max_abs=6.080e-02 rel=4.143e-01
+rank 0 inp.bias.grad: max_abs=4.344e-02 rel=4.467e-01
+rank 0 moe.experts.0.w_gate.weight.grad: max_abs=1.838e-03 rel=4.132e-01
+rank 0 moe.experts.0.w_up.weight.grad: max_abs=1.362e-03 rel=4.447e-01
+rank 0 moe.experts.0.w_down.weight.grad: max_abs=7.524e-03 rel=4.792e-01
+rank 0 moe.experts.1.w_gate.weight.grad: max_abs=2.434e-03 rel=3.887e-01
+rank 0 moe.experts.1.w_up.weight.grad: max_abs=2.425e-03 rel=3.978e-01
+rank 0 moe.experts.1.w_down.weight.grad: max_abs=7.423e-03 rel=4.330e-01
+rank 0 moe.experts.2.w_gate.weight.grad: max_abs=1.923e-03 rel=4.431e-01
+rank 0 moe.experts.2.w_up.weight.grad: max_abs=3.262e-03 rel=4.821e-01
+rank 0 moe.experts.2.w_down.weight.grad: max_abs=5.158e-03 rel=4.211e-01
+rank 0 moe.experts.3.w_gate.weight.grad: max_abs=1.116e-03 rel=4.306e-01
+rank 0 moe.experts.3.w_up.weight.grad: max_abs=1.542e-03 rel=3.940e-01
+rank 0 moe.experts.3.w_down.weight.grad: max_abs=2.676e-03 rel=4.654e-01
+rank 0 moe.router.gate_w.grad: max_abs=2.626e-03 rel=4.114e-01
+rank 0 out.weight.grad: max_abs=8.430e-02 rel=4.368e-01
+rank 0 out.bias.grad: max_abs=1.040e-01 rel=4.251e-01
+rank 1 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.95634 vs dense 2.59534)
+rank 1 sp_w.grad: max_abs=3.697e-02 rel=4.339e-01
+rank 1 inp.weight.grad: max_abs=6.072e-02 rel=4.137e-01
+rank 1 inp.bias.grad: max_abs=4.338e-02 rel=4.460e-01
+rank 1 moe.experts.0.w_gate.weight.grad: max_abs=2.716e-03 rel=4.084e-01
+rank 1 moe.experts.0.w_up.weight.grad: max_abs=3.408e-03 rel=3.637e-01
+rank 1 moe.experts.0.w_down.weight.grad: max_abs=4.086e-03 rel=4.350e-01
+rank 1 moe.experts.1.w_gate.weight.grad: max_abs=2.825e-03 rel=5.016e-01
+rank 1 moe.experts.1.w_up.weight.grad: max_abs=4.396e-03 rel=4.969e-01
+rank 1 moe.experts.1.w_down.weight.grad: max_abs=5.703e-03 rel=4.276e-01
+rank 1 moe.experts.2.w_gate.weight.grad: max_abs=2.902e-03 rel=4.718e-01
+rank 1 moe.experts.2.w_up.weight.grad: max_abs=1.946e-03 rel=4.006e-01
+rank 1 moe.experts.2.w_down.weight.grad: max_abs=4.344e-03 rel=4.448e-01
+rank 1 moe.experts.3.w_gate.weight.grad: max_abs=2.002e-03 rel=4.048e-01
+rank 1 moe.experts.3.w_up.weight.grad: max_abs=2.341e-03 rel=4.054e-01
+rank 1 moe.experts.3.w_down.weight.grad: max_abs=3.697e-03 rel=4.224e-01
+rank 1 moe.router.gate_w.grad: max_abs=2.622e-03 rel=4.108e-01
+rank 1 out.weight.grad: max_abs=8.418e-02 rel=4.362e-01
+rank 1 out.bias.grad: max_abs=1.038e-01 rel=4.245e-01
+rank 2 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.69305 vs dense 2.59534)
+rank 2 sp_w.grad: max_abs=3.702e-02 rel=4.345e-01
+rank 2 inp.weight.grad: max_abs=6.080e-02 rel=4.143e-01
+rank 2 inp.bias.grad: max_abs=4.344e-02 rel=4.467e-01
+rank 2 moe.experts.0.w_gate.weight.grad: max_abs=1.838e-03 rel=4.132e-01
+rank 2 moe.experts.0.w_up.weight.grad: max_abs=1.362e-03 rel=4.447e-01
+rank 2 moe.experts.0.w_down.weight.grad: max_abs=7.524e-03 rel=4.792e-01
+rank 2 moe.experts.1.w_gate.weight.grad: max_abs=2.434e-03 rel=3.887e-01
+rank 2 moe.experts.1.w_up.weight.grad: max_abs=2.425e-03 rel=3.978e-01
+rank 2 moe.experts.1.w_down.weight.grad: max_abs=7.423e-03 rel=4.330e-01
+rank 2 moe.experts.2.w_gate.weight.grad: max_abs=1.923e-03 rel=4.431e-01
+rank 2 moe.experts.2.w_up.weight.grad: max_abs=3.262e-03 rel=4.821e-01
+rank 2 moe.experts.2.w_down.weight.grad: max_abs=5.158e-03 rel=4.211e-01
+rank 2 moe.experts.3.w_gate.weight.grad: max_abs=1.116e-03 rel=4.306e-01
+rank 2 moe.experts.3.w_up.weight.grad: max_abs=1.542e-03 rel=3.940e-01
+rank 2 moe.experts.3.w_down.weight.grad: max_abs=2.676e-03 rel=4.654e-01
+rank 2 moe.router.gate_w.grad: max_abs=2.626e-03 rel=4.114e-01
+rank 2 out.weight.grad: max_abs=8.430e-02 rel=4.368e-01
+rank 2 out.bias.grad: max_abs=1.040e-01 rel=4.251e-01
+rank 3 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.69385 vs dense 2.59534)
+rank 3 sp_w.grad: max_abs=3.697e-02 rel=4.339e-01
+rank 3 inp.weight.grad: max_abs=6.072e-02 rel=4.137e-01
+rank 3 inp.bias.grad: max_abs=4.338e-02 rel=4.460e-01
+rank 3 moe.experts.0.w_gate.weight.grad: max_abs=2.716e-03 rel=4.084e-01
+rank 3 moe.experts.0.w_up.weight.grad: max_abs=3.408e-03 rel=3.637e-01
+rank 3 moe.experts.0.w_down.weight.grad: max_abs=4.086e-03 rel=4.350e-01
+rank 3 moe.experts.1.w_gate.weight.grad: max_abs=2.825e-03 rel=5.016e-01
+rank 3 moe.experts.1.w_up.weight.grad: max_abs=4.396e-03 rel=4.969e-01
+rank 3 moe.experts.1.w_down.weight.grad: max_abs=5.703e-03 rel=4.276e-01
+rank 3 moe.experts.2.w_gate.weight.grad: max_abs=2.902e-03 rel=4.718e-01
+rank 3 moe.experts.2.w_up.weight.grad: max_abs=1.946e-03 rel=4.006e-01
+rank 3 moe.experts.2.w_down.weight.grad: max_abs=4.344e-03 rel=4.448e-01
+rank 3 moe.experts.3.w_gate.weight.grad: max_abs=2.002e-03 rel=4.048e-01
+rank 3 moe.experts.3.w_up.weight.grad: max_abs=2.341e-03 rel=4.054e-01
+rank 3 moe.experts.3.w_down.weight.grad: max_abs=3.697e-03 rel=4.224e-01
+rank 3 moe.router.gate_w.grad: max_abs=2.622e-03 rel=4.108e-01
+rank 3 out.weight.grad: max_abs=8.418e-02 rel=4.362e-01
+rank 3 out.bias.grad: max_abs=1.038e-01 rel=4.245e-01
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.9555 vs dense 2.59534)
+rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.04448 vs dense 2.72216)
+rank 0 sp_w.grad: max_abs=4.261e-02 rel=4.441e-01
+rank 0 inp.weight.grad: max_abs=6.498e-02 rel=4.123e-01
+rank 0 inp.bias.grad: max_abs=5.346e-02 rel=4.658e-01
+rank 0 moe.experts.0.w_gate.weight.grad: max_abs=7.812e-04 rel=4.106e-01
+rank 0 moe.experts.0.w_up.weight.grad: max_abs=1.782e-03 rel=4.712e-01
+rank 0 moe.experts.0.w_down.weight.grad: max_abs=2.801e-03 rel=4.678e-01
+rank 0 moe.experts.1.w_gate.weight.grad: max_abs=3.093e-03 rel=4.544e-01
+rank 0 moe.experts.1.w_up.weight.grad: max_abs=2.587e-03 rel=4.040e-01
+rank 0 moe.experts.1.w_down.weight.grad: max_abs=5.891e-03 rel=4.458e-01
+rank 0 moe.experts.2.w_gate.weight.grad: max_abs=2.346e-03 rel=4.198e-01
+rank 0 moe.experts.2.w_up.weight.grad: max_abs=2.446e-03 rel=3.910e-01
+rank 0 moe.experts.2.w_down.weight.grad: max_abs=4.355e-03 rel=4.439e-01
+rank 0 moe.experts.3.w_gate.weight.grad: max_abs=7.995e-04 rel=4.133e-01
+rank 0 moe.experts.3.w_up.weight.grad: max_abs=6.090e-04 rel=4.053e-01
+rank 0 moe.experts.3.w_down.weight.grad: max_abs=3.131e-03 rel=4.692e-01
+rank 0 moe.experts.4.w_gate.weight.grad: max_abs=4.175e-03 rel=5.085e-01
+rank 0 moe.experts.4.w_up.weight.grad: max_abs=2.044e-03 rel=5.112e-01
+rank 0 moe.experts.4.w_down.weight.grad: max_abs=2.461e-03 rel=4.358e-01
+rank 0 moe.experts.5.w_gate.weight.grad: max_abs=1.289e-03 rel=4.375e-01
+rank 0 moe.experts.5.w_up.weight.grad: max_abs=1.569e-03 rel=4.462e-01
+rank 0 moe.experts.5.w_down.weight.grad: max_abs=1.363e-03 rel=4.238e-01
+rank 0 moe.experts.6.w_gate.weight.grad: max_abs=1.956e-03 rel=4.586e-01
+rank 0 moe.experts.6.w_up.weight.grad: max_abs=2.931e-03 rel=3.655e-01
+rank 0 moe.experts.6.w_down.weight.grad: max_abs=3.624e-03 rel=4.454e-01
+rank 0 moe.experts.7.w_gate.weight.grad: max_abs=1.233e-03 rel=3.805e-01
+rank 0 moe.experts.7.w_up.weight.grad: max_abs=1.640e-03 rel=3.744e-01
+rank 0 moe.experts.7.w_down.weight.grad: max_abs=3.223e-03 rel=4.249e-01
+rank 0 moe.router.gate_w.grad: max_abs=4.341e-03 rel=4.102e-01
+rank 0 out.weight.grad: max_abs=8.990e-02 rel=4.356e-01
+rank 0 out.bias.grad: max_abs=9.879e-02 rel=4.292e-01
+rank 1 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.04953 vs dense 2.72216)
+rank 1 sp_w.grad: max_abs=4.248e-02 rel=4.419e-01
+rank 1 inp.weight.grad: max_abs=6.477e-02 rel=4.098e-01
+rank 1 inp.bias.grad: max_abs=5.329e-02 rel=4.637e-01
+rank 1 moe.experts.0.w_gate.weight.grad: max_abs=2.421e-03 rel=4.614e-01
+rank 1 moe.experts.0.w_up.weight.grad: max_abs=1.344e-03 rel=3.849e-01
+rank 1 moe.experts.0.w_down.weight.grad: max_abs=4.694e-03 rel=4.654e-01
+rank 1 moe.experts.1.w_gate.weight.grad: max_abs=1.236e-03 rel=4.043e-01
+rank 1 moe.experts.1.w_up.weight.grad: max_abs=3.240e-03 rel=3.789e-01
+rank 1 moe.experts.1.w_down.weight.grad: max_abs=2.811e-03 rel=4.410e-01
+rank 1 moe.experts.2.w_gate.weight.grad: max_abs=2.870e-03 rel=4.153e-01
+rank 1 moe.experts.2.w_up.weight.grad: max_abs=1.545e-03 rel=4.276e-01
+rank 1 moe.experts.2.w_down.weight.grad: max_abs=1.711e-02 rel=3.894e-01
+rank 1 moe.experts.3.w_gate.weight.grad: max_abs=8.381e-04 rel=3.669e-01
+rank 1 moe.experts.3.w_up.weight.grad: max_abs=8.046e-04 rel=4.064e-01
+rank 1 moe.experts.3.w_down.weight.grad: max_abs=1.625e-03 rel=4.541e-01
+rank 1 moe.experts.4.w_gate.weight.grad: max_abs=2.760e-03 rel=4.944e-01
+rank 1 moe.experts.4.w_up.weight.grad: max_abs=3.391e-03 rel=5.092e-01
+rank 1 moe.experts.4.w_down.weight.grad: max_abs=7.150e-03 rel=4.404e-01
+rank 1 moe.experts.5.w_gate.weight.grad: max_abs=2.634e-03 rel=4.619e-01
+rank 1 moe.experts.5.w_up.weight.grad: max_abs=2.991e-03 rel=4.530e-01
+rank 1 moe.experts.5.w_down.weight.grad: max_abs=2.895e-03 rel=4.378e-01
+rank 1 moe.experts.6.w_gate.weight.grad: max_abs=1.782e-03 rel=4.796e-01
+rank 1 moe.experts.6.w_up.weight.grad: max_abs=1.374e-03 rel=4.106e-01
+rank 1 moe.experts.6.w_down.weight.grad: max_abs=2.835e-03 rel=4.494e-01
+rank 1 moe.experts.7.w_gate.weight.grad: max_abs=1.586e-03 rel=4.132e-01
+rank 1 moe.experts.7.w_up.weight.grad: max_abs=9.953e-04 rel=4.362e-01
+rank 1 moe.experts.7.w_down.weight.grad: max_abs=2.952e-03 rel=4.392e-01
+rank 1 moe.router.gate_w.grad: max_abs=4.298e-03 rel=4.078e-01
+rank 1 out.weight.grad: max_abs=8.962e-02 rel=4.333e-01
+rank 1 out.bias.grad: max_abs=9.847e-02 rel=4.269e-01
+rank 2 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.77898 vs dense 2.72216)
+rank 2 sp_w.grad: max_abs=4.261e-02 rel=4.441e-01
+rank 2 inp.weight.grad: max_abs=6.498e-02 rel=4.123e-01
+rank 2 inp.bias.grad: max_abs=5.346e-02 rel=4.658e-01
+rank 2 moe.experts.0.w_gate.weight.grad: max_abs=7.812e-04 rel=4.106e-01
+rank 2 moe.experts.0.w_up.weight.grad: max_abs=1.782e-03 rel=4.712e-01
+rank 2 moe.experts.0.w_down.weight.grad: max_abs=2.801e-03 rel=4.678e-01
+rank 2 moe.experts.1.w_gate.weight.grad: max_abs=3.093e-03 rel=4.544e-01
+rank 2 moe.experts.1.w_up.weight.grad: max_abs=2.587e-03 rel=4.040e-01
+rank 2 moe.experts.1.w_down.weight.grad: max_abs=5.891e-03 rel=4.458e-01
+rank 2 moe.experts.2.w_gate.weight.grad: max_abs=2.346e-03 rel=4.198e-01
+rank 2 moe.experts.2.w_up.weight.grad: max_abs=2.446e-03 rel=3.910e-01
+rank 2 moe.experts.2.w_down.weight.grad: max_abs=4.355e-03 rel=4.439e-01
+rank 2 moe.experts.3.w_gate.weight.grad: max_abs=7.995e-04 rel=4.133e-01
+rank 2 moe.experts.3.w_up.weight.grad: max_abs=6.090e-04 rel=4.053e-01
+rank 2 moe.experts.3.w_down.weight.grad: max_abs=3.131e-03 rel=4.692e-01
+rank 2 moe.experts.4.w_gate.weight.grad: max_abs=4.175e-03 rel=5.085e-01
+rank 2 moe.experts.4.w_up.weight.grad: max_abs=2.044e-03 rel=5.112e-01
+rank 2 moe.experts.4.w_down.weight.grad: max_abs=2.461e-03 rel=4.358e-01
+rank 2 moe.experts.5.w_gate.weight.grad: max_abs=1.289e-03 rel=4.375e-01
+rank 2 moe.experts.5.w_up.weight.grad: max_abs=1.569e-03 rel=4.462e-01
+rank 2 moe.experts.5.w_down.weight.grad: max_abs=1.363e-03 rel=4.238e-01
+rank 2 moe.experts.6.w_gate.weight.grad: max_abs=1.956e-03 rel=4.586e-01
+rank 2 moe.experts.6.w_up.weight.grad: max_abs=2.931e-03 rel=3.655e-01
+rank 2 moe.experts.6.w_down.weight.grad: max_abs=3.624e-03 rel=4.454e-01
+rank 2 moe.experts.7.w_gate.weight.grad: max_abs=1.233e-03 rel=3.805e-01
+rank 2 moe.experts.7.w_up.weight.grad: max_abs=1.640e-03 rel=3.744e-01
+rank 2 moe.experts.7.w_down.weight.grad: max_abs=3.223e-03 rel=4.249e-01
+rank 2 moe.router.gate_w.grad: max_abs=4.341e-03 rel=4.102e-01
+rank 2 out.weight.grad: max_abs=8.990e-02 rel=4.356e-01
+rank 2 out.bias.grad: max_abs=9.879e-02 rel=4.292e-01
+rank 3 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 1.78093 vs dense 2.72216)
+rank 3 sp_w.grad: max_abs=4.248e-02 rel=4.419e-01
+rank 3 inp.weight.grad: max_abs=6.477e-02 rel=4.098e-01
+rank 3 inp.bias.grad: max_abs=5.329e-02 rel=4.637e-01
+rank 3 moe.experts.0.w_gate.weight.grad: max_abs=2.421e-03 rel=4.614e-01
+rank 3 moe.experts.0.w_up.weight.grad: max_abs=1.344e-03 rel=3.849e-01
+rank 3 moe.experts.0.w_down.weight.grad: max_abs=4.694e-03 rel=4.654e-01
+rank 3 moe.experts.1.w_gate.weight.grad: max_abs=1.236e-03 rel=4.043e-01
+rank 3 moe.experts.1.w_up.weight.grad: max_abs=3.240e-03 rel=3.789e-01
+rank 3 moe.experts.1.w_down.weight.grad: max_abs=2.811e-03 rel=4.410e-01
+rank 3 moe.experts.2.w_gate.weight.grad: max_abs=2.870e-03 rel=4.153e-01
+rank 3 moe.experts.2.w_up.weight.grad: max_abs=1.545e-03 rel=4.276e-01
+rank 3 moe.experts.2.w_down.weight.grad: max_abs=1.711e-02 rel=3.894e-01
+rank 3 moe.experts.3.w_gate.weight.grad: max_abs=8.381e-04 rel=3.669e-01
+rank 3 moe.experts.3.w_up.weight.grad: max_abs=8.046e-04 rel=4.064e-01
+rank 3 moe.experts.3.w_down.weight.grad: max_abs=1.625e-03 rel=4.541e-01
+rank 3 moe.experts.4.w_gate.weight.grad: max_abs=2.760e-03 rel=4.944e-01
+rank 3 moe.experts.4.w_up.weight.grad: max_abs=3.391e-03 rel=5.092e-01
+rank 3 moe.experts.4.w_down.weight.grad: max_abs=7.150e-03 rel=4.404e-01
+rank 3 moe.experts.5.w_gate.weight.grad: max_abs=2.634e-03 rel=4.619e-01
+rank 3 moe.experts.5.w_up.weight.grad: max_abs=2.991e-03 rel=4.530e-01
+rank 3 moe.experts.5.w_down.weight.grad: max_abs=2.895e-03 rel=4.378e-01
+rank 3 moe.experts.6.w_gate.weight.grad: max_abs=1.782e-03 rel=4.796e-01
+rank 3 moe.experts.6.w_up.weight.grad: max_abs=1.374e-03 rel=4.106e-01
+rank 3 moe.experts.6.w_down.weight.grad: max_abs=2.835e-03 rel=4.494e-01
+rank 3 moe.experts.7.w_gate.weight.grad: max_abs=1.586e-03 rel=4.132e-01
+rank 3 moe.experts.7.w_up.weight.grad: max_abs=9.953e-04 rel=4.362e-01
+rank 3 moe.experts.7.w_down.weight.grad: max_abs=2.952e-03 rel=4.392e-01
+rank 3 moe.router.gate_w.grad: max_abs=4.298e-03 rel=4.078e-01
+rank 3 out.weight.grad: max_abs=8.962e-02 rel=4.333e-01
+rank 3 out.bias.grad: max_abs=9.847e-02 rel=4.269e-01
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.04448 vs dense 2.72216)
+rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.4706 vs dense 2.48157)
+rank 0 sp_w.grad: max_abs=4.249e-04 rel=4.437e-03
+rank 0 inp.weight.grad: max_abs=5.685e-04 rel=4.437e-03
+rank 0 inp.bias.grad: max_abs=6.368e-04 rel=4.437e-03
+rank 0 moe.experts.0.w_up.weight.grad: max_abs=1.077e-05 rel=4.437e-03
+rank 0 moe.experts.1.w_gate.weight.grad: max_abs=2.484e-05 rel=4.437e-03
+rank 0 moe.experts.1.w_up.weight.grad: max_abs=3.006e-05 rel=4.437e-03
+rank 0 moe.experts.1.w_down.weight.grad: max_abs=5.007e-05 rel=4.437e-03
+rank 0 moe.experts.2.w_gate.weight.grad: max_abs=2.050e-05 rel=4.437e-03
+rank 0 moe.experts.2.w_up.weight.grad: max_abs=3.665e-05 rel=4.437e-03
+rank 0 moe.experts.2.w_down.weight.grad: max_abs=3.708e-05 rel=4.437e-03
+rank 0 moe.experts.3.w_gate.weight.grad: max_abs=2.707e-05 rel=4.437e-03
+rank 0 moe.experts.3.w_up.weight.grad: max_abs=3.419e-05 rel=4.437e-03
+rank 0 moe.experts.3.w_down.weight.grad: max_abs=3.326e-05 rel=4.437e-03
+rank 0 moe.router.gate_w.grad: max_abs=3.272e-05 rel=4.437e-03
+rank 0 out.weight.grad: max_abs=7.468e-04 rel=4.437e-03
+rank 0 out.bias.grad: max_abs=1.226e-03 rel=4.437e-03
+rank 1 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.471 vs dense 2.48157)
+rank 1 sp_w.grad: max_abs=4.095e-04 rel=4.276e-03
+rank 1 inp.weight.grad: max_abs=5.478e-04 rel=4.276e-03
+rank 1 inp.bias.grad: max_abs=6.137e-04 rel=4.276e-03
+rank 1 moe.experts.0.w_down.weight.grad: max_abs=1.620e-05 rel=4.276e-03
+rank 1 moe.experts.1.w_gate.weight.grad: max_abs=2.327e-05 rel=4.276e-03
+rank 1 moe.experts.1.w_up.weight.grad: max_abs=1.528e-05 rel=4.276e-03
+rank 1 moe.experts.1.w_down.weight.grad: max_abs=2.741e-05 rel=4.276e-03
+rank 1 moe.experts.2.w_gate.weight.grad: max_abs=2.641e-05 rel=4.276e-03
+rank 1 moe.experts.2.w_up.weight.grad: max_abs=1.146e-05 rel=4.276e-03
+rank 1 moe.experts.2.w_down.weight.grad: max_abs=4.216e-05 rel=4.276e-03
+rank 1 moe.experts.3.w_gate.weight.grad: max_abs=3.826e-05 rel=4.276e-03
+rank 1 moe.experts.3.w_up.weight.grad: max_abs=2.291e-05 rel=4.276e-03
+rank 1 moe.experts.3.w_down.weight.grad: max_abs=3.810e-05 rel=4.276e-03
+rank 1 moe.router.gate_w.grad: max_abs=3.153e-05 rel=4.276e-03
+rank 1 out.weight.grad: max_abs=7.197e-04 rel=4.276e-03
+rank 1 out.bias.grad: max_abs=1.182e-03 rel=4.276e-03
+rank 2 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.4711 vs dense 2.48157)
+rank 2 sp_w.grad: max_abs=4.057e-04 rel=4.236e-03
+rank 2 inp.weight.grad: max_abs=5.427e-04 rel=4.236e-03
+rank 2 inp.bias.grad: max_abs=6.080e-04 rel=4.236e-03
+rank 2 moe.experts.0.w_gate.weight.grad: max_abs=1.213e-05 rel=4.236e-03
+rank 2 moe.experts.0.w_up.weight.grad: max_abs=1.928e-05 rel=4.236e-03
+rank 2 moe.experts.0.w_down.weight.grad: max_abs=1.029e-05 rel=4.236e-03
+rank 2 moe.experts.1.w_gate.weight.grad: max_abs=4.151e-05 rel=4.236e-03
+rank 2 moe.experts.1.w_up.weight.grad: max_abs=1.961e-05 rel=4.236e-03
+rank 2 moe.experts.1.w_down.weight.grad: max_abs=4.693e-05 rel=4.236e-03
+rank 2 moe.experts.2.w_gate.weight.grad: max_abs=1.749e-05 rel=4.236e-03
+rank 2 moe.experts.2.w_up.weight.grad: max_abs=1.318e-05 rel=4.236e-03
+rank 2 moe.experts.2.w_down.weight.grad: max_abs=2.251e-05 rel=4.236e-03
+rank 2 moe.experts.3.w_gate.weight.grad: max_abs=2.868e-05 rel=4.236e-03
+rank 2 moe.experts.3.w_up.weight.grad: max_abs=3.100e-05 rel=4.236e-03
+rank 2 moe.experts.3.w_down.weight.grad: max_abs=3.600e-05 rel=4.236e-03
+rank 2 moe.router.gate_w.grad: max_abs=3.124e-05 rel=4.236e-03
+rank 2 out.weight.grad: max_abs=7.130e-04 rel=4.236e-03
+rank 2 out.bias.grad: max_abs=1.171e-03 rel=4.236e-03
+rank 3 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.46947 vs dense 2.48157)
+rank 3 sp_w.grad: max_abs=4.692e-04 rel=4.899e-03
+rank 3 inp.weight.grad: max_abs=6.277e-04 rel=4.899e-03
+rank 3 inp.bias.grad: max_abs=7.032e-04 rel=4.899e-03
+rank 3 moe.experts.0.w_gate.weight.grad: max_abs=1.177e-05 rel=4.899e-03
+rank 3 moe.experts.0.w_up.weight.grad: max_abs=2.910e-05 rel=4.899e-03
+rank 3 moe.experts.0.w_down.weight.grad: max_abs=2.142e-05 rel=4.899e-03
+rank 3 moe.experts.1.w_gate.weight.grad: max_abs=2.343e-05 rel=4.899e-03
+rank 3 moe.experts.1.w_up.weight.grad: max_abs=1.367e-05 rel=4.899e-03
+rank 3 moe.experts.1.w_down.weight.grad: max_abs=3.020e-05 rel=4.899e-03
+rank 3 moe.experts.2.w_up.weight.grad: max_abs=1.314e-05 rel=4.899e-03
+rank 3 moe.experts.2.w_down.weight.grad: max_abs=2.461e-05 rel=4.899e-03
+rank 3 moe.experts.3.w_gate.weight.grad: max_abs=2.623e-05 rel=4.899e-03
+rank 3 moe.experts.3.w_up.weight.grad: max_abs=2.098e-05 rel=4.899e-03
+rank 3 moe.experts.3.w_down.weight.grad: max_abs=3.234e-05 rel=4.899e-03
+rank 3 moe.router.gate_w.grad: max_abs=3.613e-05 rel=4.899e-03
+rank 3 out.weight.grad: max_abs=8.246e-04 rel=4.899e-03
+rank 3 out.bias.grad: max_abs=1.354e-03 rel=4.899e-03
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 clip: total grad norm: max_abs=0.000e+00 rel=0.000e+00 (engine 2.4706 vs dense 2.48157)
+rank 0 sp_w after SGD step: max_abs=2.996e-03 rel=3.514e-03
+rank 0 inp.weight after SGD step: max_abs=6.233e-03 rel=1.371e-02
+rank 0 inp.bias after SGD step: max_abs=6.225e-03 rel=2.129e-02
+rank 0 moe.experts.0.w_gate.weight after SGD step: max_abs=2.488e-04 rel=2.176e-04
+rank 0 moe.experts.0.w_up.weight after SGD step: max_abs=1.283e-04 rel=1.239e-04
+rank 0 moe.experts.0.w_down.weight after SGD step: max_abs=2.480e-04 rel=3.094e-04
+rank 0 moe.experts.1.w_gate.weight after SGD step: max_abs=1.156e-04 rel=1.245e-04
+rank 0 moe.experts.1.w_up.weight after SGD step: max_abs=2.601e-04 rel=1.614e-04
+rank 0 moe.experts.1.w_down.weight after SGD step: max_abs=1.584e-04 rel=2.110e-04
+rank 0 moe.experts.2.w_gate.weight after SGD step: max_abs=2.351e-04 rel=1.251e-04
+rank 0 moe.experts.2.w_up.weight after SGD step: max_abs=2.120e-04 rel=1.377e-04
+rank 0 moe.experts.2.w_down.weight after SGD step: max_abs=3.062e-04 rel=2.452e-04
+rank 0 moe.experts.3.w_gate.weight after SGD step: max_abs=2.035e-04 rel=1.730e-04
+rank 0 moe.experts.3.w_up.weight after SGD step: max_abs=2.784e-04 rel=1.907e-04
+rank 0 moe.experts.3.w_down.weight after SGD step: max_abs=2.251e-04 rel=3.034e-04
+rank 0 moe.experts.4.w_gate.weight after SGD step: max_abs=2.699e-04 rel=1.586e-04
+rank 0 moe.experts.4.w_up.weight after SGD step: max_abs=2.969e-04 rel=1.807e-04
+rank 0 moe.experts.4.w_down.weight after SGD step: max_abs=5.006e-04 rel=4.003e-04
+rank 0 moe.experts.5.w_gate.weight after SGD step: max_abs=1.881e-04 rel=1.925e-04
+rank 0 moe.experts.5.w_up.weight after SGD step: max_abs=1.858e-04 rel=1.723e-04
+rank 0 moe.experts.5.w_down.weight after SGD step: max_abs=3.574e-04 rel=3.924e-04
+rank 0 moe.experts.6.w_gate.weight after SGD step: max_abs=2.327e-04 rel=1.440e-04
+rank 0 moe.experts.6.w_up.weight after SGD step: max_abs=3.805e-04 rel=1.906e-04
+rank 0 moe.experts.6.w_down.weight after SGD step: max_abs=1.805e-04 rel=1.663e-04
+rank 0 moe.experts.7.w_gate.weight after SGD step: max_abs=4.221e-04 rel=2.309e-04
+rank 0 moe.experts.7.w_up.weight after SGD step: max_abs=2.521e-04 rel=2.069e-04
+rank 0 moe.experts.7.w_down.weight after SGD step: max_abs=4.146e-04 rel=3.579e-04
+rank 0 moe.router.gate_w after SGD step: max_abs=2.183e-04 rel=2.653e-04
+rank 0 out.weight after SGD step: max_abs=5.240e-03 rel=1.391e-02
+rank 0 out.bias after SGD step: max_abs=1.067e-02 rel=3.977e-02
+rank 1 sp_w after SGD step: max_abs=2.996e-03 rel=3.514e-03
+rank 1 inp.weight after SGD step: max_abs=6.233e-03 rel=1.371e-02
+rank 1 inp.bias after SGD step: max_abs=6.225e-03 rel=2.129e-02
+rank 1 moe.experts.0.w_gate.weight after SGD step: max_abs=2.488e-04 rel=2.176e-04
+rank 1 moe.experts.0.w_up.weight after SGD step: max_abs=1.283e-04 rel=1.239e-04
+rank 1 moe.experts.0.w_down.weight after SGD step: max_abs=2.480e-04 rel=3.094e-04
+rank 1 moe.experts.1.w_gate.weight after SGD step: max_abs=1.156e-04 rel=1.245e-04
+rank 1 moe.experts.1.w_up.weight after SGD step: max_abs=2.601e-04 rel=1.614e-04
+rank 1 moe.experts.1.w_down.weight after SGD step: max_abs=1.584e-04 rel=2.110e-04
+rank 1 moe.experts.2.w_gate.weight after SGD step: max_abs=2.351e-04 rel=1.251e-04
+rank 1 moe.experts.2.w_up.weight after SGD step: max_abs=2.120e-04 rel=1.377e-04
+rank 1 moe.experts.2.w_down.weight after SGD step: max_abs=3.062e-04 rel=2.452e-04
+rank 1 moe.experts.3.w_gate.weight after SGD step: max_abs=2.035e-04 rel=1.730e-04
+rank 1 moe.experts.3.w_up.weight after SGD step: max_abs=2.784e-04 rel=1.907e-04
+rank 1 moe.experts.3.w_down.weight after SGD step: max_abs=2.251e-04 rel=3.034e-04
+rank 1 moe.experts.4.w_gate.weight after SGD step: max_abs=2.699e-04 rel=1.586e-04
+rank 1 moe.experts.4.w_up.weight after SGD step: max_abs=2.969e-04 rel=1.807e-04
+rank 1 moe.experts.4.w_down.weight after SGD step: max_abs=5.006e-04 rel=4.003e-04
+rank 1 moe.experts.5.w_gate.weight after SGD step: max_abs=1.881e-04 rel=1.925e-04
+rank 1 moe.experts.5.w_up.weight after SGD step: max_abs=1.858e-04 rel=1.723e-04
+rank 1 moe.experts.5.w_down.weight after SGD step: max_abs=3.574e-04 rel=3.924e-04
+rank 1 moe.experts.6.w_gate.weight after SGD step: max_abs=2.327e-04 rel=1.440e-04
+rank 1 moe.experts.6.w_up.weight after SGD step: max_abs=3.805e-04 rel=1.906e-04
+rank 1 moe.experts.6.w_down.weight after SGD step: max_abs=1.805e-04 rel=1.663e-04
+rank 1 moe.experts.7.w_gate.weight after SGD step: max_abs=4.221e-04 rel=2.309e-04
+rank 1 moe.experts.7.w_up.weight after SGD step: max_abs=2.521e-04 rel=2.069e-04
+rank 1 moe.experts.7.w_down.weight after SGD step: max_abs=4.146e-04 rel=3.579e-04
+rank 1 moe.router.gate_w after SGD step: max_abs=2.183e-04 rel=2.653e-04
+rank 1 out.weight after SGD step: max_abs=5.240e-03 rel=1.391e-02
+rank 1 out.bias after SGD step: max_abs=1.067e-02 rel=3.977e-02
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 sp_w after SGD step: max_abs=2.996e-03 rel=3.514e-03
+rank 0 sp_w after SGD step: max_abs=6.666e-03 rel=8.106e-03
+rank 0 inp.weight after SGD step: max_abs=1.624e-02 rel=3.145e-02
+rank 0 inp.bias after SGD step: max_abs=1.342e-02 rel=4.817e-02
+rank 0 moe.experts.0.w_gate.weight after SGD step: max_abs=6.139e-04 rel=4.979e-04
+rank 0 moe.experts.0.w_up.weight after SGD step: max_abs=2.641e-04 rel=2.809e-04
+rank 0 moe.experts.0.w_down.weight after SGD step: max_abs=6.117e-04 rel=7.141e-04
+rank 0 moe.experts.1.w_gate.weight after SGD step: max_abs=2.851e-04 rel=2.954e-04
+rank 0 moe.experts.1.w_up.weight after SGD step: max_abs=6.416e-04 rel=3.892e-04
+rank 0 moe.experts.1.w_down.weight after SGD step: max_abs=4.131e-04 rel=4.857e-04
+rank 0 moe.experts.2.w_gate.weight after SGD step: max_abs=6.131e-04 rel=3.066e-04
+rank 0 moe.experts.2.w_up.weight after SGD step: max_abs=5.530e-04 rel=3.251e-04
+rank 0 moe.experts.2.w_down.weight after SGD step: max_abs=7.555e-04 rel=5.734e-04
+rank 0 moe.experts.3.w_gate.weight after SGD step: max_abs=4.386e-04 rel=4.135e-04
+rank 0 moe.experts.3.w_up.weight after SGD step: max_abs=6.000e-04 rel=4.316e-04
+rank 0 moe.experts.3.w_down.weight after SGD step: max_abs=4.634e-04 rel=6.863e-04
+rank 0 moe.experts.4.w_gate.weight after SGD step: max_abs=5.817e-04 rel=3.707e-04
+rank 0 moe.experts.4.w_up.weight after SGD step: max_abs=6.399e-04 rel=4.124e-04
+rank 0 moe.experts.4.w_down.weight after SGD step: max_abs=1.079e-03 rel=9.131e-04
+rank 0 moe.experts.5.w_gate.weight after SGD step: max_abs=4.677e-04 rel=4.475e-04
+rank 0 moe.experts.5.w_up.weight after SGD step: max_abs=4.846e-04 rel=4.055e-04
+rank 0 moe.experts.5.w_down.weight after SGD step: max_abs=9.323e-04 rel=9.150e-04
+rank 0 moe.experts.6.w_gate.weight after SGD step: max_abs=5.740e-04 rel=3.406e-04
+rank 0 moe.experts.6.w_up.weight after SGD step: max_abs=7.833e-04 rel=4.220e-04
+rank 0 moe.experts.6.w_down.weight after SGD step: max_abs=3.890e-04 rel=3.785e-04
+rank 0 moe.experts.7.w_gate.weight after SGD step: max_abs=9.098e-04 rel=5.341e-04
+rank 0 moe.experts.7.w_up.weight after SGD step: max_abs=6.395e-04 rel=4.723e-04
+rank 0 moe.experts.7.w_down.weight after SGD step: max_abs=1.023e-03 rel=8.333e-04
+rank 0 moe.router.gate_w after SGD step: max_abs=4.705e-04 rel=6.110e-04
+rank 0 out.weight after SGD step: max_abs=1.201e-02 rel=3.195e-02
+rank 0 out.bias after SGD step: max_abs=2.756e-02 rel=9.107e-02
+rank 1 sp_w after SGD step: max_abs=6.666e-03 rel=8.106e-03
+rank 1 inp.weight after SGD step: max_abs=1.624e-02 rel=3.145e-02
+rank 1 inp.bias after SGD step: max_abs=1.342e-02 rel=4.817e-02
+rank 1 moe.experts.0.w_gate.weight after SGD step: max_abs=6.139e-04 rel=4.979e-04
+rank 1 moe.experts.0.w_up.weight after SGD step: max_abs=2.641e-04 rel=2.809e-04
+rank 1 moe.experts.0.w_down.weight after SGD step: max_abs=6.117e-04 rel=7.141e-04
+rank 1 moe.experts.1.w_gate.weight after SGD step: max_abs=2.851e-04 rel=2.954e-04
+rank 1 moe.experts.1.w_up.weight after SGD step: max_abs=6.416e-04 rel=3.892e-04
+rank 1 moe.experts.1.w_down.weight after SGD step: max_abs=4.131e-04 rel=4.857e-04
+rank 1 moe.experts.2.w_gate.weight after SGD step: max_abs=6.131e-04 rel=3.066e-04
+rank 1 moe.experts.2.w_up.weight after SGD step: max_abs=5.530e-04 rel=3.251e-04
+rank 1 moe.experts.2.w_down.weight after SGD step: max_abs=7.555e-04 rel=5.734e-04
+rank 1 moe.experts.3.w_gate.weight after SGD step: max_abs=4.386e-04 rel=4.135e-04
+rank 1 moe.experts.3.w_up.weight after SGD step: max_abs=6.000e-04 rel=4.316e-04
+rank 1 moe.experts.3.w_down.weight after SGD step: max_abs=4.634e-04 rel=6.863e-04
+rank 1 moe.experts.4.w_gate.weight after SGD step: max_abs=5.817e-04 rel=3.707e-04
+rank 1 moe.experts.4.w_up.weight after SGD step: max_abs=6.399e-04 rel=4.124e-04
+rank 1 moe.experts.4.w_down.weight after SGD step: max_abs=1.079e-03 rel=9.131e-04
+rank 1 moe.experts.5.w_gate.weight after SGD step: max_abs=4.677e-04 rel=4.475e-04
+rank 1 moe.experts.5.w_up.weight after SGD step: max_abs=4.846e-04 rel=4.055e-04
+rank 1 moe.experts.5.w_down.weight after SGD step: max_abs=9.323e-04 rel=9.150e-04
+rank 1 moe.experts.6.w_gate.weight after SGD step: max_abs=5.740e-04 rel=3.406e-04
+rank 1 moe.experts.6.w_up.weight after SGD step: max_abs=7.833e-04 rel=4.220e-04
+rank 1 moe.experts.6.w_down.weight after SGD step: max_abs=3.890e-04 rel=3.785e-04
+rank 1 moe.experts.7.w_gate.weight after SGD step: max_abs=9.098e-04 rel=5.341e-04
+rank 1 moe.experts.7.w_up.weight after SGD step: max_abs=6.395e-04 rel=4.723e-04
+rank 1 moe.experts.7.w_down.weight after SGD step: max_abs=1.023e-03 rel=8.333e-04
+rank 1 moe.router.gate_w after SGD step: max_abs=4.705e-04 rel=6.110e-04
+rank 1 out.weight after SGD step: max_abs=1.201e-02 rel=3.195e-02
+rank 1 out.bias after SGD step: max_abs=2.756e-02 rel=9.107e-02
+rank 2 sp_w after SGD step: max_abs=6.666e-03 rel=8.106e-03
+rank 2 inp.weight after SGD step: max_abs=1.624e-02 rel=3.145e-02
+rank 2 inp.bias after SGD step: max_abs=1.342e-02 rel=4.817e-02
+rank 2 moe.experts.0.w_gate.weight after SGD step: max_abs=6.139e-04 rel=4.979e-04
+rank 2 moe.experts.0.w_up.weight after SGD step: max_abs=2.641e-04 rel=2.809e-04
+rank 2 moe.experts.0.w_down.weight after SGD step: max_abs=6.117e-04 rel=7.141e-04
+rank 2 moe.experts.1.w_gate.weight after SGD step: max_abs=2.851e-04 rel=2.954e-04
+rank 2 moe.experts.1.w_up.weight after SGD step: max_abs=6.416e-04 rel=3.892e-04
+rank 2 moe.experts.1.w_down.weight after SGD step: max_abs=4.131e-04 rel=4.857e-04
+rank 2 moe.experts.2.w_gate.weight after SGD step: max_abs=6.131e-04 rel=3.066e-04
+rank 2 moe.experts.2.w_up.weight after SGD step: max_abs=5.530e-04 rel=3.251e-04
+rank 2 moe.experts.2.w_down.weight after SGD step: max_abs=7.555e-04 rel=5.734e-04
+rank 2 moe.experts.3.w_gate.weight after SGD step: max_abs=4.386e-04 rel=4.135e-04
+rank 2 moe.experts.3.w_up.weight after SGD step: max_abs=6.000e-04 rel=4.316e-04
+rank 2 moe.experts.3.w_down.weight after SGD step: max_abs=4.634e-04 rel=6.863e-04
+rank 2 moe.experts.4.w_gate.weight after SGD step: max_abs=5.817e-04 rel=3.707e-04
+rank 2 moe.experts.4.w_up.weight after SGD step: max_abs=6.399e-04 rel=4.124e-04
+rank 2 moe.experts.4.w_down.weight after SGD step: max_abs=1.079e-03 rel=9.131e-04
+rank 2 moe.experts.5.w_gate.weight after SGD step: max_abs=4.677e-04 rel=4.475e-04
+rank 2 moe.experts.5.w_up.weight after SGD step: max_abs=4.846e-04 rel=4.055e-04
+rank 2 moe.experts.5.w_down.weight after SGD step: max_abs=9.323e-04 rel=9.150e-04
+rank 2 moe.experts.6.w_gate.weight after SGD step: max_abs=5.740e-04 rel=3.406e-04
+rank 2 moe.experts.6.w_up.weight after SGD step: max_abs=7.833e-04 rel=4.220e-04
+rank 2 moe.experts.6.w_down.weight after SGD step: max_abs=3.890e-04 rel=3.785e-04
+rank 2 moe.experts.7.w_gate.weight after SGD step: max_abs=9.098e-04 rel=5.341e-04
+rank 2 moe.experts.7.w_up.weight after SGD step: max_abs=6.395e-04 rel=4.723e-04
+rank 2 moe.experts.7.w_down.weight after SGD step: max_abs=1.023e-03 rel=8.333e-04
+rank 2 moe.router.gate_w after SGD step: max_abs=4.705e-04 rel=6.110e-04
+rank 2 out.weight after SGD step: max_abs=1.201e-02 rel=3.195e-02
+rank 2 out.bias after SGD step: max_abs=2.756e-02 rel=9.107e-02
+rank 3 sp_w after SGD step: max_abs=6.666e-03 rel=8.106e-03
+rank 3 inp.weight after SGD step: max_abs=1.624e-02 rel=3.145e-02
+rank 3 inp.bias after SGD step: max_abs=1.342e-02 rel=4.817e-02
+rank 3 moe.experts.0.w_gate.weight after SGD step: max_abs=6.139e-04 rel=4.979e-04
+rank 3 moe.experts.0.w_up.weight after SGD step: max_abs=2.641e-04 rel=2.809e-04
+rank 3 moe.experts.0.w_down.weight after SGD step: max_abs=6.117e-04 rel=7.141e-04
+rank 3 moe.experts.1.w_gate.weight after SGD step: max_abs=2.851e-04 rel=2.954e-04
+rank 3 moe.experts.1.w_up.weight after SGD step: max_abs=6.416e-04 rel=3.892e-04
+rank 3 moe.experts.1.w_down.weight after SGD step: max_abs=4.131e-04 rel=4.857e-04
+rank 3 moe.experts.2.w_gate.weight after SGD step: max_abs=6.131e-04 rel=3.066e-04
+rank 3 moe.experts.2.w_up.weight after SGD step: max_abs=5.530e-04 rel=3.251e-04
+rank 3 moe.experts.2.w_down.weight after SGD step: max_abs=7.555e-04 rel=5.734e-04
+rank 3 moe.experts.3.w_gate.weight after SGD step: max_abs=4.386e-04 rel=4.135e-04
+rank 3 moe.experts.3.w_up.weight after SGD step: max_abs=6.000e-04 rel=4.316e-04
+rank 3 moe.experts.3.w_down.weight after SGD step: max_abs=4.634e-04 rel=6.863e-04
+rank 3 moe.experts.4.w_gate.weight after SGD step: max_abs=5.817e-04 rel=3.707e-04
+rank 3 moe.experts.4.w_up.weight after SGD step: max_abs=6.399e-04 rel=4.124e-04
+rank 3 moe.experts.4.w_down.weight after SGD step: max_abs=1.079e-03 rel=9.131e-04
+rank 3 moe.experts.5.w_gate.weight after SGD step: max_abs=4.677e-04 rel=4.475e-04
+rank 3 moe.experts.5.w_up.weight after SGD step: max_abs=4.846e-04 rel=4.055e-04
+rank 3 moe.experts.5.w_down.weight after SGD step: max_abs=9.323e-04 rel=9.150e-04
+rank 3 moe.experts.6.w_gate.weight after SGD step: max_abs=5.740e-04 rel=3.406e-04
+rank 3 moe.experts.6.w_up.weight after SGD step: max_abs=7.833e-04 rel=4.220e-04
+rank 3 moe.experts.6.w_down.weight after SGD step: max_abs=3.890e-04 rel=3.785e-04
+rank 3 moe.experts.7.w_gate.weight after SGD step: max_abs=9.098e-04 rel=5.341e-04
+rank 3 moe.experts.7.w_up.weight after SGD step: max_abs=6.395e-04 rel=4.723e-04
+rank 3 moe.experts.7.w_down.weight after SGD step: max_abs=1.023e-03 rel=8.333e-04
+rank 3 moe.router.gate_w after SGD step: max_abs=4.705e-04 rel=6.110e-04
+rank 3 out.weight after SGD step: max_abs=1.201e-02 rel=3.195e-02
+rank 3 out.bias after SGD step: max_abs=2.756e-02 rel=9.107e-02
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 sp_w after SGD step: max_abs=6.666e-03 rel=8.106e-03
+rank 0 sp_w after SGD step: max_abs=2.366e-05 rel=3.308e-05
+rank 0 inp.weight after SGD step: max_abs=5.288e-05 rel=1.083e-04
+rank 0 inp.bias after SGD step: max_abs=2.760e-05 rel=9.130e-05
+rank 0 out.weight after SGD step: max_abs=5.355e-05 rel=1.255e-04
+rank 0 out.bias after SGD step: max_abs=8.617e-05 rel=3.205e-04
+rank 1 sp_w after SGD step: max_abs=2.052e-05 rel=2.870e-05
+rank 1 inp.weight after SGD step: max_abs=4.587e-05 rel=9.393e-05
+rank 1 out.weight after SGD step: max_abs=4.646e-05 rel=1.089e-04
+rank 1 out.bias after SGD step: max_abs=7.476e-05 rel=2.780e-04
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 sp_w after SGD step: max_abs=2.366e-05 rel=3.308e-05
+rank 0 sp_w after SGD step: max_abs=3.576e-05 rel=4.713e-05
+rank 0 inp.weight after SGD step: max_abs=7.319e-05 rel=1.521e-04
+rank 0 inp.bias after SGD step: max_abs=4.488e-05 rel=1.443e-04
+rank 0 out.weight after SGD step: max_abs=7.547e-05 rel=1.714e-04
+rank 0 out.bias after SGD step: max_abs=1.116e-04 rel=4.209e-04
+rank 1 sp_w after SGD step: max_abs=2.062e-05 rel=2.718e-05
+rank 1 inp.weight after SGD step: max_abs=4.220e-05 rel=8.772e-05
+rank 1 out.weight after SGD step: max_abs=4.351e-05 rel=9.884e-05
+rank 1 out.bias after SGD step: max_abs=6.436e-05 rel=2.427e-04
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 sp_w after SGD step: max_abs=3.576e-05 rel=4.713e-05
+rank 0 sp_w after SGD step: max_abs=3.702e-03 rel=4.246e-03
+rank 0 inp.weight after SGD step: max_abs=6.080e-03 rel=1.325e-02
+rank 0 inp.bias after SGD step: max_abs=4.344e-03 rel=1.205e-02
+rank 0 moe.experts.0.w_gate.weight after SGD step: max_abs=1.838e-04 rel=1.612e-04
+rank 0 moe.experts.0.w_up.weight after SGD step: max_abs=1.362e-04 rel=9.962e-05
+rank 0 moe.experts.0.w_down.weight after SGD step: max_abs=7.524e-04 rel=3.180e-04
+rank 0 moe.experts.1.w_gate.weight after SGD step: max_abs=2.434e-04 rel=2.015e-04
+rank 0 moe.experts.1.w_up.weight after SGD step: max_abs=2.425e-04 rel=2.033e-04
+rank 0 moe.experts.1.w_down.weight after SGD step: max_abs=7.423e-04 rel=5.909e-04
+rank 0 moe.experts.2.w_gate.weight after SGD step: max_abs=1.923e-04 rel=1.788e-04
+rank 0 moe.experts.2.w_up.weight after SGD step: max_abs=3.262e-04 rel=2.668e-04
+rank 0 moe.experts.2.w_down.weight after SGD step: max_abs=5.158e-04 rel=4.065e-04
+rank 0 moe.experts.3.w_gate.weight after SGD step: max_abs=1.116e-04 rel=9.793e-05
+rank 0 moe.experts.3.w_up.weight after SGD step: max_abs=1.542e-04 rel=1.100e-04
+rank 0 moe.experts.3.w_down.weight after SGD step: max_abs=2.676e-04 rel=2.059e-04
+rank 0 moe.router.gate_w after SGD step: max_abs=2.626e-04 rel=4.528e-04
+rank 0 out.weight after SGD step: max_abs=8.430e-03 rel=1.619e-02
+rank 0 out.bias after SGD step: max_abs=1.040e-02 rel=4.024e-02
+rank 1 sp_w after SGD step: max_abs=3.697e-03 rel=4.240e-03
+rank 1 inp.weight after SGD step: max_abs=6.072e-03 rel=1.323e-02
+rank 1 inp.bias after SGD step: max_abs=4.338e-03 rel=1.203e-02
+rank 1 moe.experts.0.w_gate.weight after SGD step: max_abs=2.716e-04 rel=2.217e-04
+rank 1 moe.experts.0.w_up.weight after SGD step: max_abs=3.408e-04 rel=1.918e-04
+rank 1 moe.experts.0.w_down.weight after SGD step: max_abs=4.086e-04 rel=4.570e-04
+rank 1 moe.experts.1.w_gate.weight after SGD step: max_abs=2.825e-04 rel=2.069e-04
+rank 1 moe.experts.1.w_up.weight after SGD step: max_abs=4.396e-04 rel=2.575e-04
+rank 1 moe.experts.1.w_down.weight after SGD step: max_abs=5.703e-04 rel=3.430e-04
+rank 1 moe.experts.2.w_gate.weight after SGD step: max_abs=2.902e-04 rel=2.532e-04
+rank 1 moe.experts.2.w_up.weight after SGD step: max_abs=1.946e-04 rel=1.645e-04
+rank 1 moe.experts.2.w_down.weight after SGD step: max_abs=4.344e-04 rel=2.979e-04
+rank 1 moe.experts.3.w_gate.weight after SGD step: max_abs=2.002e-04 rel=2.109e-04
+rank 1 moe.experts.3.w_up.weight after SGD step: max_abs=2.341e-04 rel=2.227e-04
+rank 1 moe.experts.3.w_down.weight after SGD step: max_abs=3.697e-04 rel=3.470e-04
+rank 1 moe.router.gate_w after SGD step: max_abs=2.622e-04 rel=4.521e-04
+rank 1 out.weight after SGD step: max_abs=8.418e-03 rel=1.617e-02
+rank 1 out.bias after SGD step: max_abs=1.038e-02 rel=4.018e-02
+rank 2 sp_w after SGD step: max_abs=3.702e-03 rel=4.246e-03
+rank 2 inp.weight after SGD step: max_abs=6.080e-03 rel=1.325e-02
+rank 2 inp.bias after SGD step: max_abs=4.344e-03 rel=1.205e-02
+rank 2 moe.experts.0.w_gate.weight after SGD step: max_abs=1.838e-04 rel=1.612e-04
+rank 2 moe.experts.0.w_up.weight after SGD step: max_abs=1.362e-04 rel=9.962e-05
+rank 2 moe.experts.0.w_down.weight after SGD step: max_abs=7.524e-04 rel=3.180e-04
+rank 2 moe.experts.1.w_gate.weight after SGD step: max_abs=2.434e-04 rel=2.015e-04
+rank 2 moe.experts.1.w_up.weight after SGD step: max_abs=2.425e-04 rel=2.033e-04
+rank 2 moe.experts.1.w_down.weight after SGD step: max_abs=7.423e-04 rel=5.909e-04
+rank 2 moe.experts.2.w_gate.weight after SGD step: max_abs=1.923e-04 rel=1.788e-04
+rank 2 moe.experts.2.w_up.weight after SGD step: max_abs=3.262e-04 rel=2.668e-04
+rank 2 moe.experts.2.w_down.weight after SGD step: max_abs=5.158e-04 rel=4.065e-04
+rank 2 moe.experts.3.w_gate.weight after SGD step: max_abs=1.116e-04 rel=9.793e-05
+rank 2 moe.experts.3.w_up.weight after SGD step: max_abs=1.542e-04 rel=1.100e-04
+rank 2 moe.experts.3.w_down.weight after SGD step: max_abs=2.676e-04 rel=2.059e-04
+rank 2 moe.router.gate_w after SGD step: max_abs=2.626e-04 rel=4.528e-04
+rank 2 out.weight after SGD step: max_abs=8.430e-03 rel=1.619e-02
+rank 2 out.bias after SGD step: max_abs=1.040e-02 rel=4.024e-02
+rank 3 sp_w after SGD step: max_abs=3.697e-03 rel=4.240e-03
+rank 3 inp.weight after SGD step: max_abs=6.072e-03 rel=1.323e-02
+rank 3 inp.bias after SGD step: max_abs=4.338e-03 rel=1.203e-02
+rank 3 moe.experts.0.w_gate.weight after SGD step: max_abs=2.716e-04 rel=2.217e-04
+rank 3 moe.experts.0.w_up.weight after SGD step: max_abs=3.408e-04 rel=1.918e-04
+rank 3 moe.experts.0.w_down.weight after SGD step: max_abs=4.086e-04 rel=4.570e-04
+rank 3 moe.experts.1.w_gate.weight after SGD step: max_abs=2.825e-04 rel=2.069e-04
+rank 3 moe.experts.1.w_up.weight after SGD step: max_abs=4.396e-04 rel=2.575e-04
+rank 3 moe.experts.1.w_down.weight after SGD step: max_abs=5.703e-04 rel=3.430e-04
+rank 3 moe.experts.2.w_gate.weight after SGD step: max_abs=2.902e-04 rel=2.532e-04
+rank 3 moe.experts.2.w_up.weight after SGD step: max_abs=1.946e-04 rel=1.645e-04
+rank 3 moe.experts.2.w_down.weight after SGD step: max_abs=4.344e-04 rel=2.979e-04
+rank 3 moe.experts.3.w_gate.weight after SGD step: max_abs=2.002e-04 rel=2.109e-04
+rank 3 moe.experts.3.w_up.weight after SGD step: max_abs=2.341e-04 rel=2.227e-04
+rank 3 moe.experts.3.w_down.weight after SGD step: max_abs=3.697e-04 rel=3.470e-04
+rank 3 moe.router.gate_w after SGD step: max_abs=2.622e-04 rel=4.521e-04
+rank 3 out.weight after SGD step: max_abs=8.418e-03 rel=1.617e-02
+rank 3 out.bias after SGD step: max_abs=1.038e-02 rel=4.018e-02
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 sp_w after SGD step: max_abs=3.702e-03 rel=4.246e-03
+rank 0 sp_w after SGD step: max_abs=4.261e-03 rel=4.703e-03
+rank 0 inp.weight after SGD step: max_abs=6.498e-03 rel=1.409e-02
+rank 0 inp.bias after SGD step: max_abs=5.346e-03 rel=1.510e-02
+rank 0 moe.experts.0.w_gate.weight after SGD step: max_abs=7.812e-05 rel=1.050e-04
+rank 0 moe.experts.0.w_up.weight after SGD step: max_abs=1.782e-04 rel=1.307e-04
+rank 0 moe.experts.0.w_down.weight after SGD step: max_abs=2.801e-04 rel=2.145e-04
+rank 0 moe.experts.1.w_gate.weight after SGD step: max_abs=3.093e-04 rel=2.468e-04
+rank 0 moe.experts.1.w_up.weight after SGD step: max_abs=2.587e-04 rel=2.726e-04
+rank 0 moe.experts.1.w_down.weight after SGD step: max_abs=5.891e-04 rel=5.783e-04
+rank 0 moe.experts.2.w_gate.weight after SGD step: max_abs=2.345e-04 rel=2.121e-04
+rank 0 moe.experts.2.w_up.weight after SGD step: max_abs=2.446e-04 rel=2.565e-04
+rank 0 moe.experts.2.w_down.weight after SGD step: max_abs=4.355e-04 rel=5.268e-04
+rank 0 moe.experts.3.w_gate.weight after SGD step: max_abs=7.993e-05 rel=6.766e-05
+rank 0 moe.experts.3.w_up.weight after SGD step: max_abs=6.089e-05 rel=7.941e-05
+rank 0 moe.experts.3.w_down.weight after SGD step: max_abs=3.131e-04 rel=2.033e-04
+rank 0 moe.experts.4.w_gate.weight after SGD step: max_abs=4.175e-04 rel=3.508e-04
+rank 0 moe.experts.4.w_up.weight after SGD step: max_abs=2.044e-04 rel=1.584e-04
+rank 0 moe.experts.4.w_down.weight after SGD step: max_abs=2.461e-04 rel=2.911e-04
+rank 0 moe.experts.5.w_gate.weight after SGD step: max_abs=1.289e-04 rel=1.077e-04
+rank 0 moe.experts.5.w_up.weight after SGD step: max_abs=1.569e-04 rel=1.297e-04
+rank 0 moe.experts.5.w_down.weight after SGD step: max_abs=1.363e-04 rel=2.296e-04
+rank 0 moe.experts.6.w_gate.weight after SGD step: max_abs=1.956e-04 rel=1.845e-04
+rank 0 moe.experts.6.w_up.weight after SGD step: max_abs=2.930e-04 rel=2.146e-04
+rank 0 moe.experts.6.w_down.weight after SGD step: max_abs=3.624e-04 rel=2.607e-04
+rank 0 moe.experts.7.w_gate.weight after SGD step: max_abs=1.233e-04 rel=1.283e-04
+rank 0 moe.experts.7.w_up.weight after SGD step: max_abs=1.640e-04 rel=1.630e-04
+rank 0 moe.experts.7.w_down.weight after SGD step: max_abs=3.223e-04 rel=3.625e-04
+rank 0 moe.router.gate_w after SGD step: max_abs=4.341e-04 rel=5.078e-04
+rank 0 out.weight after SGD step: max_abs=8.990e-03 rel=1.678e-02
+rank 0 out.bias after SGD step: max_abs=9.879e-03 rel=4.059e-02
+rank 1 sp_w after SGD step: max_abs=4.248e-03 rel=4.680e-03
+rank 1 inp.weight after SGD step: max_abs=6.477e-03 rel=1.401e-02
+rank 1 inp.bias after SGD step: max_abs=5.329e-03 rel=1.503e-02
+rank 1 moe.experts.0.w_gate.weight after SGD step: max_abs=2.421e-04 rel=1.833e-04
+rank 1 moe.experts.0.w_up.weight after SGD step: max_abs=1.344e-04 rel=1.833e-04
+rank 1 moe.experts.0.w_down.weight after SGD step: max_abs=4.694e-04 rel=3.725e-04
+rank 1 moe.experts.1.w_gate.weight after SGD step: max_abs=1.236e-04 rel=1.778e-04
+rank 1 moe.experts.1.w_up.weight after SGD step: max_abs=3.240e-04 rel=2.281e-04
+rank 1 moe.experts.1.w_down.weight after SGD step: max_abs=2.811e-04 rel=3.397e-04
+rank 1 moe.experts.2.w_gate.weight after SGD step: max_abs=2.870e-04 rel=2.340e-04
+rank 1 moe.experts.2.w_up.weight after SGD step: max_abs=1.545e-04 rel=1.951e-04
+rank 1 moe.experts.2.w_down.weight after SGD step: max_abs=1.711e-03 rel=1.335e-03
+rank 1 moe.experts.3.w_gate.weight after SGD step: max_abs=8.380e-05 rel=7.502e-05
+rank 1 moe.experts.3.w_up.weight after SGD step: max_abs=8.047e-05 rel=7.572e-05
+rank 1 moe.experts.3.w_down.weight after SGD step: max_abs=1.625e-04 rel=1.898e-04
+rank 1 moe.experts.4.w_gate.weight after SGD step: max_abs=2.760e-04 rel=2.099e-04
+rank 1 moe.experts.4.w_up.weight after SGD step: max_abs=3.392e-04 rel=2.596e-04
+rank 1 moe.experts.4.w_down.weight after SGD step: max_abs=7.150e-04 rel=5.484e-04
+rank 1 moe.experts.5.w_gate.weight after SGD step: max_abs=2.634e-04 rel=2.198e-04
+rank 1 moe.experts.5.w_up.weight after SGD step: max_abs=2.991e-04 rel=2.585e-04
+rank 1 moe.experts.5.w_down.weight after SGD step: max_abs=2.895e-04 rel=2.962e-04
+rank 1 moe.experts.6.w_gate.weight after SGD step: max_abs=1.782e-04 rel=1.235e-04
+rank 1 moe.experts.6.w_up.weight after SGD step: max_abs=1.373e-04 rel=1.598e-04
+rank 1 moe.experts.6.w_down.weight after SGD step: max_abs=2.835e-04 rel=2.155e-04
+rank 1 moe.experts.7.w_gate.weight after SGD step: max_abs=1.586e-04 rel=1.928e-04
+rank 1 moe.experts.7.w_up.weight after SGD step: max_abs=9.954e-05 rel=9.650e-05
+rank 1 moe.experts.7.w_down.weight after SGD step: max_abs=2.952e-04 rel=3.138e-04
+rank 1 moe.router.gate_w after SGD step: max_abs=4.298e-04 rel=5.047e-04
+rank 1 out.weight after SGD step: max_abs=8.962e-03 rel=1.669e-02
+rank 1 out.bias after SGD step: max_abs=9.847e-03 rel=4.037e-02
+rank 2 sp_w after SGD step: max_abs=4.261e-03 rel=4.703e-03
+rank 2 inp.weight after SGD step: max_abs=6.498e-03 rel=1.409e-02
+rank 2 inp.bias after SGD step: max_abs=5.346e-03 rel=1.510e-02
+rank 2 moe.experts.0.w_gate.weight after SGD step: max_abs=7.812e-05 rel=1.050e-04
+rank 2 moe.experts.0.w_up.weight after SGD step: max_abs=1.782e-04 rel=1.307e-04
+rank 2 moe.experts.0.w_down.weight after SGD step: max_abs=2.801e-04 rel=2.145e-04
+rank 2 moe.experts.1.w_gate.weight after SGD step: max_abs=3.093e-04 rel=2.468e-04
+rank 2 moe.experts.1.w_up.weight after SGD step: max_abs=2.587e-04 rel=2.726e-04
+rank 2 moe.experts.1.w_down.weight after SGD step: max_abs=5.891e-04 rel=5.783e-04
+rank 2 moe.experts.2.w_gate.weight after SGD step: max_abs=2.345e-04 rel=2.121e-04
+rank 2 moe.experts.2.w_up.weight after SGD step: max_abs=2.446e-04 rel=2.565e-04
+rank 2 moe.experts.2.w_down.weight after SGD step: max_abs=4.355e-04 rel=5.268e-04
+rank 2 moe.experts.3.w_gate.weight after SGD step: max_abs=7.993e-05 rel=6.766e-05
+rank 2 moe.experts.3.w_up.weight after SGD step: max_abs=6.089e-05 rel=7.941e-05
+rank 2 moe.experts.3.w_down.weight after SGD step: max_abs=3.131e-04 rel=2.033e-04
+rank 2 moe.experts.4.w_gate.weight after SGD step: max_abs=4.175e-04 rel=3.508e-04
+rank 2 moe.experts.4.w_up.weight after SGD step: max_abs=2.044e-04 rel=1.584e-04
+rank 2 moe.experts.4.w_down.weight after SGD step: max_abs=2.461e-04 rel=2.911e-04
+rank 2 moe.experts.5.w_gate.weight after SGD step: max_abs=1.289e-04 rel=1.077e-04
+rank 2 moe.experts.5.w_up.weight after SGD step: max_abs=1.569e-04 rel=1.297e-04
+rank 2 moe.experts.5.w_down.weight after SGD step: max_abs=1.363e-04 rel=2.296e-04
+rank 2 moe.experts.6.w_gate.weight after SGD step: max_abs=1.956e-04 rel=1.845e-04
+rank 2 moe.experts.6.w_up.weight after SGD step: max_abs=2.930e-04 rel=2.146e-04
+rank 2 moe.experts.6.w_down.weight after SGD step: max_abs=3.624e-04 rel=2.607e-04
+rank 2 moe.experts.7.w_gate.weight after SGD step: max_abs=1.233e-04 rel=1.283e-04
+rank 2 moe.experts.7.w_up.weight after SGD step: max_abs=1.640e-04 rel=1.630e-04
+rank 2 moe.experts.7.w_down.weight after SGD step: max_abs=3.223e-04 rel=3.625e-04
+rank 2 moe.router.gate_w after SGD step: max_abs=4.341e-04 rel=5.078e-04
+rank 2 out.weight after SGD step: max_abs=8.990e-03 rel=1.678e-02
+rank 2 out.bias after SGD step: max_abs=9.879e-03 rel=4.059e-02
+rank 3 sp_w after SGD step: max_abs=4.248e-03 rel=4.680e-03
+rank 3 inp.weight after SGD step: max_abs=6.477e-03 rel=1.401e-02
+rank 3 inp.bias after SGD step: max_abs=5.329e-03 rel=1.503e-02
+rank 3 moe.experts.0.w_gate.weight after SGD step: max_abs=2.421e-04 rel=1.833e-04
+rank 3 moe.experts.0.w_up.weight after SGD step: max_abs=1.344e-04 rel=1.833e-04
+rank 3 moe.experts.0.w_down.weight after SGD step: max_abs=4.694e-04 rel=3.725e-04
+rank 3 moe.experts.1.w_gate.weight after SGD step: max_abs=1.236e-04 rel=1.778e-04
+rank 3 moe.experts.1.w_up.weight after SGD step: max_abs=3.240e-04 rel=2.281e-04
+rank 3 moe.experts.1.w_down.weight after SGD step: max_abs=2.811e-04 rel=3.397e-04
+rank 3 moe.experts.2.w_gate.weight after SGD step: max_abs=2.870e-04 rel=2.340e-04
+rank 3 moe.experts.2.w_up.weight after SGD step: max_abs=1.545e-04 rel=1.951e-04
+rank 3 moe.experts.2.w_down.weight after SGD step: max_abs=1.711e-03 rel=1.335e-03
+rank 3 moe.experts.3.w_gate.weight after SGD step: max_abs=8.380e-05 rel=7.502e-05
+rank 3 moe.experts.3.w_up.weight after SGD step: max_abs=8.047e-05 rel=7.572e-05
+rank 3 moe.experts.3.w_down.weight after SGD step: max_abs=1.625e-04 rel=1.898e-04
+rank 3 moe.experts.4.w_gate.weight after SGD step: max_abs=2.760e-04 rel=2.099e-04
+rank 3 moe.experts.4.w_up.weight after SGD step: max_abs=3.392e-04 rel=2.596e-04
+rank 3 moe.experts.4.w_down.weight after SGD step: max_abs=7.150e-04 rel=5.484e-04
+rank 3 moe.experts.5.w_gate.weight after SGD step: max_abs=2.634e-04 rel=2.198e-04
+rank 3 moe.experts.5.w_up.weight after SGD step: max_abs=2.991e-04 rel=2.585e-04
+rank 3 moe.experts.5.w_down.weight after SGD step: max_abs=2.895e-04 rel=2.962e-04
+rank 3 moe.experts.6.w_gate.weight after SGD step: max_abs=1.782e-04 rel=1.235e-04
+rank 3 moe.experts.6.w_up.weight after SGD step: max_abs=1.373e-04 rel=1.598e-04
+rank 3 moe.experts.6.w_down.weight after SGD step: max_abs=2.835e-04 rel=2.155e-04
+rank 3 moe.experts.7.w_gate.weight after SGD step: max_abs=1.586e-04 rel=1.928e-04
+rank 3 moe.experts.7.w_up.weight after SGD step: max_abs=9.954e-05 rel=9.650e-05
+rank 3 moe.experts.7.w_down.weight after SGD step: max_abs=2.952e-04 rel=3.138e-04
+rank 3 moe.router.gate_w after SGD step: max_abs=4.298e-04 rel=5.047e-04
+rank 3 out.weight after SGD step: max_abs=8.962e-03 rel=1.669e-02
+rank 3 out.bias after SGD step: max_abs=9.847e-03 rel=4.037e-02
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 sp_w after SGD step: max_abs=4.261e-03 rel=4.703e-03
+rank 0 sp_w after SGD step: max_abs=4.249e-05 rel=4.425e-05
+rank 0 inp.weight after SGD step: max_abs=5.685e-05 rel=1.191e-04
+rank 0 inp.bias after SGD step: max_abs=6.368e-05 rel=2.302e-04
+rank 0 out.weight after SGD step: max_abs=7.468e-05 rel=1.469e-04
+rank 0 out.bias after SGD step: max_abs=1.227e-04 rel=4.896e-04
+rank 1 sp_w after SGD step: max_abs=4.095e-05 rel=4.264e-05
+rank 1 inp.weight after SGD step: max_abs=5.478e-05 rel=1.148e-04
+rank 1 inp.bias after SGD step: max_abs=6.137e-05 rel=2.219e-04
+rank 1 out.weight after SGD step: max_abs=7.197e-05 rel=1.416e-04
+rank 1 out.bias after SGD step: max_abs=1.182e-04 rel=4.718e-04
+rank 2 sp_w after SGD step: max_abs=4.057e-05 rel=4.224e-05
+rank 2 inp.weight after SGD step: max_abs=5.427e-05 rel=1.137e-04
+rank 2 inp.bias after SGD step: max_abs=6.080e-05 rel=2.198e-04
+rank 2 out.weight after SGD step: max_abs=7.130e-05 rel=1.403e-04
+rank 2 out.bias after SGD step: max_abs=1.171e-04 rel=4.674e-04
+rank 3 sp_w after SGD step: max_abs=4.692e-05 rel=4.886e-05
+rank 3 inp.weight after SGD step: max_abs=6.278e-05 rel=1.315e-04
+rank 3 inp.bias after SGD step: max_abs=7.032e-05 rel=2.542e-04
+rank 3 out.weight after SGD step: max_abs=8.246e-05 rel=1.623e-04
+rank 3 out.bias after SGD step: max_abs=1.354e-04 rel=5.406e-04
+<repo>/moe-engine/tests/test_differential.py:371: Failed: rank 0 sp_w after SGD step: max_abs=4.249e-05 rel=4.425e-05
+rank 0 blocks.0.moe.router.gate_w after train_step: max_abs=2.046e-05 rel=3.763e-05
+rank 0 lm_head.weight after train_step: max_abs=3.559e-05 rel=5.281e-05
+rank 1 blocks.0.moe.router.gate_w after train_step: max_abs=1.916e-05 rel=3.523e-05
+rank 1 lm_head.weight after train_step: max_abs=3.332e-05 rel=4.944e-05
+----------------------------- Captured stderr call -----------------------------
+[harness-port] port=45489 chosen by binding 127.0.0.1:0 and closing it; attempt=1 world=2 store_timeout=120s
+[harness-store] rank=1 pid=135078 port=45489 start t=1.31s cpus=8 affinity=8
+[harness-store] rank=0 pid=135077 port=45489 start t=1.32s cpus=8 affinity=8
+[harness-store] rank=0 pid=135077 port=45489 store_connected t=1.32s cpus=8 affinity=8
+[harness-store] rank=1 pid=135078 port=45489 store_connected t=1.62s cpus=8 affinity=8
+[harness-store] rank=1 pid=135078 port=45489 pg_ready backend=gloo t=1.62s cpus=8 affinity=8
+[harness-store] rank=0 pid=135077 port=45489 pg_ready backend=gloo t=1.62s cpus=8 affinity=8
+<repo>/moe-engine/tests/test_train_step.py:52: Failed: rank 0 blocks.0.moe.router.gate_w after train_step: max_abs=2.046e-05 rel=3.763e-05
+=========================== short test summary info ============================
+XFAIL tests/test_grad_sync.py::test_bf16_model_under_fsdp2_dp2_forward - Known limit: the model is built in bf16 while RMSNorm weights stay fp32, and FSDP2 requires one stored dtype per unit, so the first forward raises. train.py refuses bf16 until float32 master weights exist; the fix must turn this test into a pass.
+FAILED tests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp2]
+FAILED tests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp4]
+FAILED tests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-ep2]
+FAILED tests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-sp2]
+FAILED tests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp2-ep2]
+FAILED tests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-dp2-sp2]
+FAILED tests/test_differential.py::test_layout_gradients_match_dense_global_mean[clip-ep2-sp2]
+FAILED tests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp2]
+FAILED tests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp4]
+FAILED tests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-ep2]
+FAILED tests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-sp2]
+FAILED tests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp2-ep2]
+FAILED tests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-dp2-sp2]
+FAILED tests/test_differential.py::test_layout_sgd_step_matches_dense_global_mean[clip-ep2-sp2]
+FAILED tests/test_train_step.py::test_tp2_train_step_matches_dense[clipped]
+
+# exit 1 after 614.1 s

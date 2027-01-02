@@ -1,0 +1,41 @@
+{
+  "rule": "docs/**/*.md minus docs/evidence/ and docs/status.md; held out if sha256(path)[0] < 26",
+  "train_files": [
+    "docs/ARCHITECTURE.md",
+    "docs/CONTRIBUTING.md",
+    "docs/DESIGN.md",
+    "docs/LIMITED_HARDWARE_GUIDE.md",
+    "docs/PHILOSOPHY.md",
+    "docs/SECURITY.md",
+    "docs/SETUP_AND_OPERATIONS.md",
+    "docs/SYSTEM_DESIGN.md",
+    "docs/adr/ADR-001-triton-router-kernel.md",
+    "docs/adr/ADR-002-async-two-tier-checkpointing.md",
+    "docs/adr/ADR-003-pydantic-config.md",
+    "docs/adr/ADR-004-4d-parallelism-composition.md",
+    "docs/adr/ADR-006-device-coercion-correction.md",
+    "docs/adr/ADR-007-sequence-parallel-correctness-and-nondivisible-length.md",
+    "docs/adr/ADR-008-column-parallel-gather-fix.md",
+    "docs/adr/ADR-009-moe-dispatch-correctness.md",
+    "docs/adr/ADR-011-layout-independent-global-mean-objective.md",
+    "docs/adr/README.md",
+    "docs/audits/2026-08-moe-dispatch-audit.md",
+    "docs/audits/2026-08-sp-correctness-audit.md",
+    "docs/audits/2026-08-tensor-parallel-audit.md",
+    "docs/deployment.md",
+    "docs/history-rewrite.md",
+    "docs/quickstart.md",
+    "docs/testing.md"
+  ],
+  "heldout_files": [
+    "docs/adr/ADR-005-gpu-architecture-portability.md",
+    "docs/adr/ADR-010-backward-correctness-and-replicated-gradients.md",
+    "docs/benchmarks.md"
+  ],
+  "train_bytes": 245854,
+  "heldout_bytes": 38242,
+  "train_sha256": "5b2a2d573d16935630846bbebd3ddb8ca2cc0c56ac5377d68b98a47794b8e686",
+  "heldout_sha256": "a02f748227d94e4e86fb426d9f5692faa520acd998c7ba830595e2367da7fede",
+  "train_unigram_entropy_nats": 3.5278813609938404,
+  "heldout_unigram_ce_nats": 3.5442292235654707
+}

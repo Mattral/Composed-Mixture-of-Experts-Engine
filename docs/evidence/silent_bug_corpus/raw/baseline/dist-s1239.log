@@ -1,0 +1,11 @@
+$ <repo>/moe-engine/../.venv/bin/torchrun --standalone --nproc_per_node=4 benchmarks/train_evidence.py dist --config <out>/work/baseline-s1239.yaml --corpus <out>/corpus --steps 300 --out <out>/baseline/dist-s1239.json --init-out <out>/baseline/init-s1239.pt
+W0102 20:48:03.731000 109419 torch/distributed/run.py:982] 
+W0102 20:48:03.731000 109419 torch/distributed/run.py:982] *****************************************
+W0102 20:48:03.731000 109419 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W0102 20:48:03.731000 109419 torch/distributed/run.py:982] *****************************************
+[W102 20:48:05.557005074 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[W102 20:48:05.557167929 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[W102 20:48:05.557306474 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+[W102 20:48:05.557488583 Utils.hpp:137] Warning: Environment variable TORCH_NCCL_TRACE_BUFFER_SIZE is deprecated; use TORCH_FR_BUFFER_SIZE instead (function operator())
+
+# exit 0 after 28.7 s

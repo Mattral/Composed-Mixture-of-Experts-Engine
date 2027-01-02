@@ -1,0 +1,10 @@
+$ <repo>/moe-engine/../.venv/bin/python -m pytest tests/test_differential.py tests/test_comm_ops.py tests/test_grad_sync.py tests/test_train_step.py --timeout=600 -q -p no:cacheprovider --tb=line --junitxml=<out>/M8/junit-differential.xml
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+.......................................................................x [ 96%]
+............                                                             [100%]
+=========================== short test summary info ============================
+XFAIL tests/test_grad_sync.py::test_bf16_model_under_fsdp2_dp2_forward - Known limit: the model is built in bf16 while RMSNorm weights stay fp32, and FSDP2 requires one stored dtype per unit, so the first forward raises. train.py refuses bf16 until float32 master weights exist; the fix must turn this test into a pass.
+
+# exit 0 after 660.3 s
