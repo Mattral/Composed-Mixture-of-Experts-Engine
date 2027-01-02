@@ -110,7 +110,7 @@ reference too. This matches how the original bugs behaved:
 | M6 | No (TP only) |
 | M8 | Partly: the per-micro-batch part applies on one process with gradient accumulation, as F22 did |
 | M10 | No (at one rank the local fractions are the global ones) |
-| O1 | Yes (the optimizer is built the same way in `ref`) |
+| O1 | No (at one process FSDP2 leaves the model unwrapped, so the order does not matter) |
 | O2 | No (needs dp > 1 with tp > 1) |
 
 Where the reference gets the same bug, C6 to C8 compare two runs that share
