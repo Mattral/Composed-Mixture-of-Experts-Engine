@@ -24,7 +24,7 @@ The four-tier model matches the four-tier benchmark strategy in `docs/benchmarks
 | **0 — CPU** | Any machine | `make test-cpu` | ~60s | Every commit |
 | **1 — GPU** | T4 / RTX 4090 | `make test-gpu` | ~5 min | Daily on GPU machines |
 | **2 — Multi-process** | 2–4 processes, CPU/Gloo | see Tier 2 below | ~1 min + ~8 min | Every commit (push CI) |
-| **3 — Cluster chaos** | 4+ nodes | `make chaos-a` / `make chaos-b` | ~5 min | When cluster is available |
+| **3 — Chaos** | 2–4 ranks on one machine (CPU/Gloo; NCCL Chaos A ran on 4× T4) | `make chaos-a` / `make chaos-b` | ~5 min | Manual (`workflow_dispatch`) |
 
 ### Tier 0: CPU-only (must pass on every commit)
 
@@ -311,7 +311,9 @@ The `.github/workflows/ci.yml` runs:
 
 - On every push and PR: `lint`, `test-cpu` (Tier-0), `test-multiprocess`,
   `test-differential`, `test-config`, `benchmark`.
-- `workflow_dispatch` only, no recorded run: `docker`, `test-gpu` (needs a
-  self-hosted CUDA runner), `chaos-b`. Scenario A has no CI job.
+- `workflow_dispatch` only: `docker` and `test-gpu` (needs a self-hosted CUDA
+  runner), with no recorded run; `chaos-b`, which ran once (run 46799754494);
+  and `chaos-a` (input `run_chaos_a`). Chaos A results:
+  [status.md](status.md#chaos-scenario-a).
 
 See `.github/workflows/ci.yml` for the full pipeline.

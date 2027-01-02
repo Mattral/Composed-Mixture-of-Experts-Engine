@@ -173,10 +173,8 @@ recommendation.
 - Non-divisible sequence length is supported, cleanly, with an explicit,
   hard-to-misuse API (`orig_seq_len` is opt-in and fails loud, not silent,
   when forgotten).
-- The "halves collectives" claim is replaced with a stronger, honestly
-  provable one: zero collectives for the fused path under a replicated
-  weight. This is a better result than what was originally (incorrectly)
-  claimed, not a downgrade.
+- The "halves collectives" description is replaced with one the tests check:
+  zero collectives for the fused path under a replicated weight.
 - A previously invisible, systemic CI gap is now on the record with
   concrete evidence (six failing tests, four files), rather than continuing
   to be invisible.

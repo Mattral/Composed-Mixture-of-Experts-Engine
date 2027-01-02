@@ -11,9 +11,9 @@ How frontier labs do it
 -----------------------
 Production training frameworks (Megatron-LM, torchTitan, MegaScale) use a
 registry pattern so the config file selects the model class by name. This
-decouples the training loop from specific model implementations — the same
-``train.py`` can train any registered model by setting ``model.arch`` in the
-YAML config.
+decouples the training loop from specific model implementations. In this
+repository ``train.py`` does not use the registry yet: it always builds
+``ToyMoEModel`` through ``pkg.models.moe.build_model``.
 
 Usage
 -----

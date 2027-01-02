@@ -1,6 +1,6 @@
 # ADR-004: 4D Parallelism Composition (DP × EP × TP × PP)
 
-**Status:** Accepted  
+**Status:** Accepted; in part: `train.py` composes DP, EP, TP and SP; PP is tested on its own with DP (dp=2 × pp=2), not in `train.py` (status.md, December 2026).  
 **Date:** June 2026  
 **Deciders:** Min Htet Myet
 
@@ -31,7 +31,7 @@ The product must equal `world_size`. Each axis is independently controlled by
 **Axis priority and independence:**
 - DP and EP are orthogonal: each DP replica contains all EP ranks. FSDP2 wraps along `dp`; all_to_all runs along `ep`.
 - TP is within-EP: each EP rank applies TP to its expert weights. `ColumnParallelLinear` and `RowParallelLinear` use the TP process group.
-- PP stages the full model depth-wise; each stage executes all four of the above.
+- PP stages the full model depth-wise; each stage executes all four of the above. (As built, PP is tested with DP only, not with EP or TP; see the status line.)
 
 **SwiGLU TP sharding rule:** Both `w_gate` and `w_up` are `ColumnParallelLinear`
 so their element-wise product `silu(gate(x)) * up(x)` occurs in shard space
@@ -43,6 +43,11 @@ would require an extra all_gather before the element-wise product.
 across `ep_size` ranks. Applying FSDP2 along `dp` to expert weights would shard
 them a second time, corrupting the expert assignment. `apply_fsdp2()` explicitly
 excludes `DistributedMoELayer` expert weights.
+
+*Implementation today:* `apply_fsdp2()` does not exclude the expert weights.
+The root `fully_shard(model)` holds them, so experts are sharded over the DP
+ranks that own the same experts (expert-data-parallel), with gradients summed
+over DP (`data_parallel.py`, ADR-011).
 
 ## Consequences
 
@@ -67,3 +72,7 @@ excludes `DistributedMoELayer` expert weights.
 | 1  | 1  | 2  | 1  | ✅ 2-rank TP mp.spawn verified |
 | 1  | 1  | 1  | 2  | ✅ 2-rank PP mp.spawn verified |
 | N  | M  | 1  | 1  | ⚠️ Pending sustained cluster access (v0.4) |
+
+*Update (December 2026):* dp=2 × ep=2 runs on CPU/Gloo in push CI and on NCCL
+on 4× T4, including a 300-step `train.py` run; current per-layout evidence is in
+[status.md](../status.md).

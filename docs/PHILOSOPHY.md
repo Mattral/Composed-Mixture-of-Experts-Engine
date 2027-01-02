@@ -3,8 +3,9 @@
 **Version:** v0.3.4  
 **Last updated:** December 2026
 
-moe-engine is built around a single constraint: **at 10K+ GPUs, nodes die
-continuously**. Every design decision is derived from that premise.
+moe-engine is built around one design target: **on very large clusters, nodes
+die continuously**. Every design decision is derived from that premise. That
+scale has not been run.
 Validation: CPU/Gloo in push CI; NCCL on one node with up to 4 GPUs (T4, H100)
 for every parallel mode and 8 GPUs (L4) for expert parallelism; single-GPU
 kernel tests on T4, A100 and H100 (see [status.md](status.md)). Multi-node runs
@@ -16,17 +17,22 @@ remain open.
 
 ### 1. Measure, don't estimate
 
-Every number in the runtime is a real measurement, not an approximation or
-placeholder. Specifically:
+Timing and memory numbers in the runtime are measurements, not approximations
+or placeholders. Specifically:
 
 - **Collective latency** (`all_to_all_dispatch_ms`, `all_to_all_combine_ms`)
   is measured with `torch.cuda.Event` timing on the dedicated EP CUDA stream.
 - **Peak memory** (`peak_allocated_gb`, `reserved_gb`) comes from
   `torch.cuda.memory_stats()`, not from model parameter counts.
-- **MFU** uses the MoE-aware sparse formula `(K/E) × P_expert` — not the
-  dense approximation that overestimates FLOPs by a factor of `E/K`.
+- **MFU**: `compute_mfu` uses the MoE sparse formula `(K/E) × P_expert`.
+  `train.py` uses `compute_moe_flops` instead, which also adds attention FLOPs
+  (`4H² + 4HS` per layer) although the model has no attention. No MFU result
+  is claimed.
 - **Routing quality** (`expert_load_imbalance`, `router_z_loss`) is computed
   from actual `dispatch_cnt` per step, not sampled or estimated.
+- **Current limit:** `train.py` reads `dispatch_counts` from `RouterProfile`,
+  which has no such field, so the `dead_expert_count`, `active_experts` and
+  `routing_efficiency` in its step records are always 0, E and 1.0.
 
 The test suite enforces this: `test_telemetry.py` asserts that all REQUIRED_KEYS
 are present and `test_mfu_v02.py` verifies that the sparse fraction scales
@@ -89,19 +95,18 @@ The rule: every distributed primitive must have a multi-process test that
 fires real collectives and validates numerical equivalence to a reference.
 `test_column_row_parallel_2rank_numerically_correct` is the template.
 
-### 6. Honest documentation
+### 6. Documentation that matches the evidence
 
-We document what is actually built, not what we plan to build. The roadmap
-tracks planned features separately from completed ones. The "Honest Status
-Summary" section in `roadmap.md` is not a weakness — it is evidence that the
-system is understood and its boundaries are known.
+We document what is built, not what we plan to build. The roadmap tracks
+planned features separately from completed ones. [`docs/status.md`](status.md)
+lists the evidence for each component and what has not been run.
 
 Specifically:
 - Chaos Scenario A: results and their limits are in [status.md](status.md#chaos-scenario-a). Scenario B is recorded at 10/10 via `workflow_dispatch`
   only, not on push CI.
-- Pipeline parallelism `run_1f1b_distributed` was explicitly deferred from v0.2
-  to v0.3 and delivered in v0.3 with full dist.send/recv and mp.spawn verification.
-  The deferral was documented, not hidden — which is why the delivery was straightforward.
+- Pipeline parallelism `run_1f1b_distributed` was deferred from v0.2 to v0.3.
+  It has worked across processes since the F16 fix (2026-11-23); it is tested
+  with DP and is not used by `train.py`.
 - The earlier router speedups were measured against the CPU reference path.
   Against eager PyTorch on the same GPU the Triton kernel is slower
   (0.20–0.86× on T4, A100 and H100), so eager PyTorch is the default; see
@@ -157,6 +162,6 @@ These principles are instantiated in the codebase today:
 | Correct collective per pattern | `all_reduce` in `RowParallelLinear`; structural test enforces it |
 | Consistent TP sharding | Both `w_gate` and `w_up` are `ColumnParallelLinear` in `_SwiGLUExpert` |
 | Real collective tests | `test_column_row_parallel_2rank_numerically_correct` (mp.spawn, Gloo) |
-| Honest documentation | `roadmap.md §Honest Status Summary`; Scenario A results and limits in [status.md](status.md#chaos-scenario-a) |
+| Documentation that matches the evidence | [`docs/status.md`](status.md); Scenario A results and limits in [status.md](status.md#chaos-scenario-a) |
 | Observability first | `routing.expert_load_imbalance`, `router_z_loss`, `collective.expert_compute_ms`, `collective.comm_compute_overlap_ratio` in every StepRecord; WandB sink active when `WANDB_API_KEY` set |
 | Link, don't duplicate | Test names cited in `docs/testing.md`; function names in `SYSTEM_DESIGN.md` |

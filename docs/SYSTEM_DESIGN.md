@@ -11,25 +11,28 @@ and can be verified by running the commands shown.
 
 ## System Scope
 
-`moe-engine` is a distributed training runtime for MoE language models.
-The design target is large clusters. Validation is currently single-GPU
-(T4, A100) and 2-rank CPU. Multi-node and 8+ GPU runs remain open.
+`moe-engine` is a distributed training runtime for MoE models. It is tested
+on a small test model without attention layers (`ToyMoEModel`). The design
+target is large clusters. Validation: CPU/Gloo in push CI; NCCL on one node
+with 2, 4 and 8 GPUs (8 GPUs: EP tests only); single-GPU kernel tests on T4,
+A100 and H100. No multi-node run. Details: [status.md](status.md).
 
 Its responsibilities:
 
 - Correct sparse token routing (Triton kernel + invariant enforcement)
-- 4D parallel tensor distribution (DP × TP × PP × EP)
+- Parallel tensor distribution: DP, EP, TP and SP in `train.py`; PP tested on
+  its own with DP, not in `train.py`
 - Expert-capacity enforcement with bounded token dropping (v0.3.3)
 - Async two-tier checkpointing (NVMe → S3, schema-versioned), covered by the CPU test suite
 - Scenario A: results and their limits are in [status.md](status.md#chaos-scenario-a). Scenario B is recorded at 10/10 and runs via `workflow_dispatch` only, not on push CI.
 - Observable telemetry (JSONL, plus optional TensorBoard, Prometheus, and WandB). A zero-cost claim for disabled sinks is not yet validated.
 - Validated configuration (Pydantic v2, fails loudly and immediately on bad input)
 
-It is explicitly **not** a model definition. A real model (e.g., Mixtral)
-plugs into the runtime by implementing the same `nn.Module` interface as
-`ToyMoEModel` in `pkg/models/moe.py`, or by registering itself with
-`pkg.models.registry.register_model` and letting `train.py` build it from
-`cfg.model.arch`.
+It is explicitly **not** a model definition. `train.py` always builds
+`ToyMoEModel` through `pkg.models.moe.build_model`. `pkg.models.registry` can
+register and build other model classes, but `train.py` does not use it and
+`ModelConfig` has no `arch` field, so another model needs a change to
+`train.py`.
 
 ---
 
@@ -37,7 +40,7 @@ plugs into the runtime by implementing the same `nn.Module` interface as
 
 The original `pkg/distributed/parallel_mesh.py` (1,165 lines, every
 distributed concern in one file) was split into eight single-responsibility
-modules. `parallel_mesh.py` itself is now a 68-line backward-compatibility
+modules. `parallel_mesh.py` itself is now a 78-line backward-compatibility
 shim that re-exports everything below — existing imports of
 `pkg.distributed.parallel_mesh.X` continue to work unchanged.
 
@@ -81,18 +84,20 @@ Responsibilities:
    surfacing as an opaque crash mid-training).
 2. Bootstrap distributed process group (NCCL on GPU, Gloo on CPU).
 3. Build `ParallelTopology` and clamp parallelism axes to actual world size.
-4. Construct the model via `pkg.models.registry.build_model_from_config`
-   (dispatches on `cfg.model.arch`, default `"toy_moe"` →
-   `pkg.models.moe.ToyMoEModel`) and apply FSDP2 via `apply_fsdp2`.
+4. Construct `ToyMoEModel` via `pkg.models.moe.build_model` (the registry is
+   not used) and apply FSDP2 via `apply_fsdp2`.
 5. Configure `StructuredLogger`, `MFUAccountant`, and `ElasticTrainerHarness`.
 6. Resume from latest checkpoint if available (schema-version checked).
-7. Run training loop: LR schedule, aux z-loss (if `z_loss_weight > 0`),
-   gradient accumulation, clip, step.
+7. Run training loop: LR schedule, router z-loss and load-balancing loss
+   (each when its weight is > 0), gradient accumulation, clip, step.
 8. Emit `StepRecord` per log interval with kernel, collective, routing,
-   memory, and infra fields fully populated from real runtime measurements,
-   including the v0.3.2 fields (`sparse_mfu`, `dead_expert_count`,
-   `routing_efficiency`, `active_experts`) and the v0.3.3 field
-   (`dropped_token_fraction`).
+   memory, and infra fields, including the v0.3.2 fields (`sparse_mfu`,
+   `dead_expert_count`, `routing_efficiency`, `active_experts`) and the v0.3.3
+   field (`dropped_token_fraction`). Current limits: `train.py` reads
+   `dispatch_counts` from `RouterProfile`, which has no such field, so
+   `dead_expert_count`, `active_experts` and `routing_efficiency` are always
+   0, E and 1.0; `mfu` and `sparse_mfu` count attention FLOPs the model does
+   not run (see MFU Accounting below).
 9. If `--profile`: write per-step benchmark JSON to `benchmarks/`.
 
 ---
@@ -159,7 +164,9 @@ with expert FFN compute on the default stream (no overlap in a profiler trace,
 `dist.all_to_all_single` that record CUDA event timing on `_CommStream`.
 Return `(output, event_or_None, latency_ms)`. At `ep_size=1` or without
 `dist` initialised, return the input tensor directly — no collective, zero
-overhead, which is why the entire test suite runs on a single CPU process.
+overhead, which is why most of the test suite runs in a single CPU process.
+The `test-multiprocess` and `test-differential` jobs run multi-process Gloo
+tests.
 
 ---
 
@@ -178,9 +185,8 @@ needed: each rank computed a partial dot product, which must be summed.
 extracted into their own module in v0.3.2 (previously inline in
 `tensor_parallel.py`). SP helpers that shard/reconstruct the sequence
 dimension across the TP group. No-op at `tp_size=1`. The `next_weight`
-parameter (v0.3) fuses the backward all-gather with the subsequent
-projection matmul, replacing `all_gather → matmul` with `matmul →
-all_reduce`, halving the number of collectives per SP layer.
+parameter applies a replicated weight to the local sequence shard with zero
+collectives (ADR-007).
 
 ---
 
@@ -192,8 +198,8 @@ all_reduce`, halving the number of collectives per SP layer.
 - `run_1f1b_distributed(micro_batches, loss_fn)` — full multi-process 1F1B
   with `dist.send`/`dist.recv` on the PP process group; activation and
   gradient tagging via an explicit `mb_index` header; three-phase
-  (warmup → steady-state → drain) schedule. Verified by 2-rank `mp.spawn`
-  tests.
+  (warmup → steady-state → drain) schedule. Checked at 2 and 3 stages and
+  at dp=2 × pp=2 (`test_pp_multiprocess_*`).
 
 ---
 
@@ -252,7 +258,7 @@ Transformer / GShard semantics:
 - Reports `last_dropped_token_fraction` on the layer, surfaced in
   telemetry as `StepRecord.dropped_token_fraction`.
 
-25 dedicated tests in `tests/test_capacity_dropping.py` cover the
+Tests in `tests/test_capacity_dropping.py` cover the
 `_cumcount` primitive, the drop mask, and full-layer integration
 (default-off unchanged behaviour, tight-capacity bounded drops, backward
 pass correctness, determinism).
@@ -264,15 +270,15 @@ pass correctness, determinism).
 **`pkg/models/moe.py`**: `RMSNorm`, `ToyMoEBlock` (norm + MoE layer +
 residual), `ToyMoEModel` (embed → N × block → norm → lm_head).
 
-**`pkg/models/registry.py`** (v0.3.2): decorator-based model registry
-decoupling `train.py` from any specific architecture.
+**`pkg/models/registry.py`** (v0.3.2): decorator-based model registry.
+`train.py` does not use it (see `train.py` — Entrypoint above).
 
 - `@register_model("name")` — decorator; registers a class under a unique
   name, raises `ValueError` (naming the existing holder) on duplicate
   registration.
 - `build_model_from_config(cfg, topology, arch=None)` — factory; dispatches
-  to the class registered under `arch` (or `cfg.model.arch`, default
-  `"toy_moe"`); raises `KeyError` listing all available names if the arch
+  to the class registered under `arch` (default `"toy_moe"`; `ModelConfig`
+  has no `arch` field); raises `KeyError` listing all available names if the arch
   is unregistered.
 - `ModelRegistry` — class-level API (`.register`, `.get`, `.list`) for
   programmatic access.
@@ -296,8 +302,8 @@ decoupling `train.py` from any specific architecture.
 **`MoERouterFunction`** — `torch.autograd.Function`:
 - `forward`: Triton kernel (GPU + Triton) or fp64 reference (CPU / fallback)
 - `backward`: Triton backward kernel (GPU) or analytic fp64 (CPU / fallback)
-- Both paths validated at `atol=rtol=1e-5` against fp64 reference across
-  30 `(H, E, K)` configurations
+- Both paths validated at `atol=rtol=1e-5` against fp64 reference
+  (case count: [status.md](status.md))
 - `K` is declared `tl.constexpr` in both kernel signatures — this was a
   v0.3.2 bug fix; without it, `tl.static_range` fails to compile on real
   GPU hardware (not reproducible on the CPU-only reference path, which
@@ -319,12 +325,13 @@ literal) and `torch_version` for compatibility diagnostics.
 (256 MB), `O_DIRECT` attempt with buffered fallback, atomic rename
 (`.tmp` → final path).
 
-**`S3Adapter`** — boto3-backed remote tier with multipart upload.
+**`S3Adapter`** — boto3-backed remote tier; one `put_object` per file.
 
 **`AsyncCheckpointer`** — background-thread checkpoint manager:
-- `save(model, optim, step, rank, extra_meta=None)`: enqueues a save;
-  worker thread commits to both local and remote adapters; records
-  `last_commit_ms`
+- `save(model, optim, step, rank, extra_meta=None)`: copies the state dict
+  to CPU and serializes it in the caller's thread, then enqueues it; a worker
+  thread commits to the local and then the remote adapter; records the
+  duration of `save()` itself as `last_commit_ms`
 - `load(model, optim, step, rank)`: synchronous load from local tier;
   runs schema compatibility check
 - `latest_step()`: discovers latest available step
@@ -391,6 +398,11 @@ Activation recompute adds a third forward pass worth of FLOPs (3× multiplier).
 `running_mfu`, `smoothed_mfu` (sliding window, default 50 steps),
 `summary_str()`.
 
+Current limit: `train.py` configures `MFUAccountant` with
+`compute_moe_flops`, which adds attention FLOPs (`4H² + 4HS` per layer)
+although `ToyMoEModel` has no attention, so the MFU `train.py` reports counts
+FLOPs the model does not run. No MFU result is claimed.
+
 ---
 
 ## Dataflow: One Training Step
@@ -427,7 +439,7 @@ x [B, S, H]
 RMSNorm → lm_head → logits [B, S, V]
     │
     ▼
-cross_entropy(logits, targets) + z_loss_weight × router_z_loss (if enabled)
+cross_entropy + z_loss_weight × z-loss + load_balance_weight × LB loss (each if > 0)
     │ backward → gradient clip → optimizer step
     │
     ▼
@@ -462,7 +474,7 @@ Verify with the CI Tier-0 invocation: `pytest tests/ -m cpu -k "not (2rank or mu
 | `test_telemetry.py` | JSON completeness (`REQUIRED_KEYS`), thread safety, v0.3.3 fields |
 | `test_mock_dist.py` | `MockTopology`/`MockDistEnv` — collective simulation without multi-process |
 | `test_properties.py` | Hypothesis property-based tests: conservation, ownership, config invariants |
-| `test_gpu_portability.py` | Permanent coverage for ADR-005's three A100 fixes + ADR-006's device-coercion correction; CPU-runnable logic/source tests plus honestly-skipped `gpu`-marked hardware tests |
+| `test_gpu_portability.py` | Permanent coverage for ADR-005's three A100 fixes + ADR-006's device-coercion correction; CPU-runnable logic/source tests plus `gpu`-marked hardware tests that skip without a GPU |
 | `test_smoke_e2e.py` | Full `train.py` loop, all telemetry envelope keys, S3 mock |
 | `test_chaos.py` | Scenario B recorded 10/10 in RESULTS.md. The Chaos job is `workflow_dispatch` only; runs: [status.md](status.md). Scenario A: results and their limits are in [status.md](status.md#chaos-scenario-a). |
 
@@ -475,8 +487,7 @@ Per-job test counts and the evidence behind each component are in [`docs/status.
 | Limitation | Root Cause | Planned Fix |
 |---|---|---|
 | Chaos Scenario A | Scenario A results and their limits are in [status.md](status.md#chaos-scenario-a). Not a push CI job. | — |
-| No multi-node benchmark data yet | Two single-GPU architectures now validated (T4, A100); no multi-node/multi-GPU cluster data yet | v0.4 |
-| SP `sequence_length % tp_size == 0` required | No padding for non-divisible lengths | v0.4 |
+| No multi-node run and no multi-GPU throughput data | Multi-GPU runs on one node (NCCL, 2, 4 and 8 GPUs) are correctness and recovery runs, listed in [status.md](status.md); no run used more than one node | v0.4 |
 | PP `run_1f1b_distributed` not in chaos tests | `_chaos_worker.py` uses a dense model | v0.4 |
 | No Nsight/CUPTI roofline | Requires GPU hardware | v0.4 |
 | Capacity **dropping** implemented; capacity **re-routing** (to next-best expert) not yet | Re-routing needs real EP bandwidth data to tune the fallback policy | v0.4 |

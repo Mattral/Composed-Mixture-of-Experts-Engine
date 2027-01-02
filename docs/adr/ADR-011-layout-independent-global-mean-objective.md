@@ -131,7 +131,8 @@ test exposed were fixed:
   restores them on the new parameters.
 * FSDP2 at dp = 2 is now exercised on CPU/Gloo (layouts dp2, dp2×ep2 and
   dp2×sp2, plus unit tests). **Not verified:** FSDP2 on NCCL or GPU,
-  dp > 2, multi-node.
+  dp > 2, multi-node. *Update (December 2026):* FSDP2 at dp=2 and dp=4 ran on
+  NCCL (2× and 4× T4); multi-node is still not verified ([status.md](../status.md)).
 * The learning rate no longer has to be retuned when the layout or the
   accumulation count changes, provided the global batch stays the same.
 * `train.py` logs each rank's mean CE over its own tokens; the objective

@@ -1,17 +1,14 @@
 # Results & Evidence
 
-**Version:** v0.3.3  
-**Updated:** July 2026
-
-Every number in this document is a real measurement. Illustrative estimates
-have been removed and replaced with data from actual runs. Reproduction
-commands are given beside every table.
+Sections are dated; the newest GPU runs (December 2026) are further down, and
+[`docs/status.md`](docs/status.md) is the current summary. Each table names
+its source file; a number without a file is marked as not kept.
 
 ---
 
 ## T4 GPU Validation — June 2026
 
-Hardware: **NVIDIA T4** (Turing, 16 GB HBM2, 65 TFLOPS FP32 / 130 TOPS INT8)  
+Hardware: **NVIDIA T4** (Turing, 16 GB GDDR6, 8.1 TFLOPS FP32)  
 Runtime: Google Colab, CUDA 12.x, PyTorch 2.x, Triton 2.x  
 Source data: `moe-engine/benchmarks/gpu_results_t4.json` (committed in the repo)  
 Reproduce:
@@ -21,11 +18,11 @@ python benchmarks/run_benchmark.py --cuda --json benchmarks/gpu_results.json
 
 This is the first sustained GPU validation of moe-engine. It confirms:
 
-1. The Triton router kernel **compiles and runs correctly** at production-like
-   shapes (H=2048, E=64, K=4).
+1. The Triton router kernel **compiles and runs correctly** at the largest
+   benchmark shape (N=4096, H=2048, E=64, K=4): the router op alone, on one GPU.
 2. Token conservation holds on CUDA: **violations=0/100** at N=512, H=128,
    E=32, K=2.
-3. Chaos Scenario B (storage stall): **10/10 runs passed** (100% pass rate).
+3. Chaos Scenario B (storage stall, a CPU/Gloo test run in the same notebook): 10/10 in June; that log was not kept. CI run 46799754494 (2026-12-02): 10 passed (`docs/evidence/chaos_b_ci_log_46799754494.txt`).
 4. Router speedup versus the CPU reference path is 80.1× at N=4096, H=2048 on this T4 host. It is not a kernel speedup: a December 2026 run on a T4 measured eager PyTorch on the same GPU as faster than the Triton kernel (see "Router Kernel — GPU baseline" below). The CPU baseline in this file (0.056 M tok/s) is not the CPU baseline in the A100 table.
 
 ---
@@ -33,7 +30,7 @@ This is the first sustained GPU validation of moe-engine. It confirms:
 ## Router Kernel — GPU (Triton path, T4, real measurements)
 
 `moe_topk_route` fused forward: `tokens @ gate_w → softmax → top-K → renorm`,
-single HBM pass, Triton kernel.
+single pass over memory, Triton kernel.
 
 ```bash
 python benchmarks/run_benchmark.py --cuda --json /tmp/gpu.json
@@ -57,9 +54,8 @@ python benchmarks/run_benchmark.py --cuda --json /tmp/gpu.json
 | 2048 | 1024 | 64 | 2 |            1.3261 |           0.0464 |                1.544 |
 | 4096 | 2048 | 64 | 4 |            2.8415 |           0.0466 |                1.441 |
 
-The forward-only kernel is **3–6× faster** than forward+backward on GPU
-(vs 1.8–2.6× on CPU), reflecting much stronger HBM bandwidth utilization
-in the single-pass Triton kernel relative to the autograd backward.
+Forward-only takes 3.1–4.0× less time than forward+backward on this T4
+(ratios of the two latency tables above). The cause was not measured.
 
 ---
 
@@ -74,7 +70,7 @@ All numbers are real measurements from the same benchmark suite.
 | 2048 | 1024 | 64 | 2 |         0.236 |         4.832 |   **20.4×** |
 | 4096 | 2048 | 64 | 4 |         0.056 |         4.454 |   80.1× |
 
-The 80.1× figure matches the ratio of the unrounded `tokens_per_sec` values in `gpu_results_t4.json` for this shape (4,454,377 / 55,599). It is versus the CPU reference path on that host. There is no GPU baseline comparison yet. Dividing the rounded table cells (4.454 / 0.056) gives about 79.5×.
+The 80.1× figure matches the ratio of the unrounded `tokens_per_sec` values in `gpu_results_t4.json` for this shape (4,454,377 / 55,599). It is versus the CPU reference path on that host. The GPU baseline (December 2026) is below. Dividing the rounded table cells (4.454 / 0.056) gives about 79.5×.
 
 ---
 
@@ -82,7 +78,7 @@ The 80.1× figure matches the ratio of the unrounded `tokens_per_sec` values in 
 
 Hardware: Google Colab CPU runtime  
 Software: PyTorch CPU build, fp64 reference path (`force_reference=True`)  
-Source data: `benchmarks/cpu_results_colab.json`
+Source data: the CPU rows of `benchmarks/gpu_results_t4.json` (the T4 Colab host's CPU)
 
 ### Forward throughput
 
@@ -183,8 +179,9 @@ not been investigated.
 
 One NVIDIA H100 80GB HBM3 (sm_90, driver 620.70) on Modal, torch
 2.14.1+cu126, Triton 3.8.0, commit `9eb9d14`
-(`gpu_runs/results/h100_router-9eb9d14.json`). Router benchmark only: the
-kernel tests did not run on this GPU. Forward pass, mean of 20 timed
+(`gpu_runs/results/h100_router-9eb9d14.json`). Router benchmark only in this
+run; the kernel tests ran on 1× H100 separately at `da503e4`, 63 passed
+(`gpu_runs/results/h100_kernels-da503e4.json`). Forward pass, mean of 20 timed
 iterations after 3 warm-up iterations, one run.
 
 | Shape | Triton / eager / `torch.compile`, fp32 (ms) | Triton / eager, fp16 (ms) | Triton / eager, bf16 (ms) |
@@ -208,7 +205,8 @@ minimum tile size defect and a `used_triton` telemetry bug
 ([ADR-005](docs/adr/ADR-005-gpu-architecture-portability.md)). Cells are the
 `tokens_per_sec` values in `moe-engine/benchmarks/gpu_results_a100.json`,
 rounded to 3 decimals. Speedup is versus the CPU reference path on the A100
-host; there is no GPU baseline comparison. Reproduce with
+host; this July run had no GPU baseline (the December A100 baseline is in the
+section above). Reproduce with
 `moe-engine/notebooks/moe_engine_A100_validation.ipynb`.
 
 Forward:
@@ -257,6 +255,8 @@ Single-device benchmark; multi-GPU runs test correctness, not speed. Each panel 
 
 `DistributedMoELayer` forward vs a single `_SwiGLUExpert` (E=1, K=1, no
 router call, no token sort, no all-to-all) at the same `(B, S, H, F)`.
+Source data: the `moe_layer_fwd` and `dense_baseline_fwd` rows of
+`moe-engine/benchmarks/gpu_results_t4.json`.
 
 | B | S |   H |    F |  E | K | MoE (ms) | Dense (ms) | Overhead |  MoE (M tok/s) | Dense (M tok/s) |
 |--:|--:|----:|-----:|---:|--:|---------:|-----------:|---------:|---------------:|----------------:|
@@ -273,6 +273,9 @@ it is compared against, so these two models are not equivalent in capacity.
 ---
 
 ## MoE Layer vs Dense Baseline — CPU (real measurements, v0.3.2)
+
+Source data: the CPU `moe_layer_fwd` and `dense_baseline_fwd` rows of
+`moe-engine/benchmarks/gpu_results_t4.json`.
 
 | B | S |   H |    F |  E | K | MoE (ms) | Dense (ms) | Overhead |
 |--:|--:|----:|-----:|---:|--:|---------:|-----------:|---------:|
@@ -297,8 +300,8 @@ python -c "import json; r=json.load(open('/tmp/gpu.json')); print(next(x for x i
 ```
 
 **Result (CPU + GPU):** `violations=0/100` for N=512, H=128, E=32, K=2.
-`tests/test_kernels_numerics.py` covers 30 `(H,E,K)` configurations at
-`atol=rtol=1e-5` against the fp64 reference.
+`tests/test_kernels_numerics.py` checks `(H,E,K)` configurations at
+`atol=rtol=1e-5` against the fp64 reference (current counts: `docs/status.md`).
 
 ---
 
@@ -308,9 +311,8 @@ Router backward validated against 64-bit reference. Tolerance: `atol=rtol=1e-5`.
 
 ```bash
 pytest tests/test_kernels_numerics.py -v
-# 13 test functions / 30 parametrised cases
-# H ∈ {64, 128, 256, 512}, E ∈ {8..256}, K ∈ {1, 2, 4}
-# → 29 passed, 1 skipped (Triton GPU path, no CUDA in CI)
+# current case counts: docs/status.md
+# one case skips without CUDA (Triton GPU path)
 ```
 
 ---
@@ -321,7 +323,8 @@ pytest tests/test_kernels_numerics.py -v
 
 A 10-second injected I/O stall during async checkpoint commit. The async queue
 drains without deadlock; training resumes; a `latency_inject` event is emitted
-in telemetry. The recorded result is 10/10. This job is `workflow_dispatch`
+in telemetry. The recorded result is 10/10 (June 2026; that log was not kept;
+CI run 46799754494 in December: 10 passed). This job is `workflow_dispatch`
 only and does not run on push CI.
 
 ```bash
@@ -366,19 +369,12 @@ Current counts per CI job, the evidence behind each component, and the
 commands to rerun each job are in [`docs/status.md`](docs/status.md). Per-file
 test counts are in [`docs/testing.md`](docs/testing.md).
 
-> Note (found during the July 2026 handoff audit, not fixed here to avoid
-> scope creep on an otherwise-unrelated pass): this table's per-file counts
-> and `docs/testing.md`'s equivalent table use different counting
-> conventions for at least one shared file (`test_kernels.py`: 11 here vs.
-> 7 there) and were already inconsistent with each other before this
-> audit. Worth a dedicated reconciliation pass — see
-> `docs/audits/2026-07-handoff-audit.md`.
 
 ---
 
 ## Telemetry Sample (real output from `train.py --smoke`)
 
-From `configs/smoke.yaml` on CPU, v0.3.3 (actual captured output). The
+From `configs/smoke.yaml` on CPU, v0.3.3 (captured output; the log file was not kept). The
 `mfu` and `sparse_mfu` values were computed against the config's peak at
 the time, 989 TFLOPS (H100 BF16), so they say nothing about this CPU run;
 the smoke config now uses the T4 FP32 peak (8.1 TFLOPS).
@@ -503,8 +499,8 @@ CPU-doable P2.2 gap from the roadmap (advanced load balancing).
 - `dropped_token_fraction` wired through `StepRecord`, Prometheus, and
   `train.py`.
 - `configs/large_scale.yaml`: a fine-grained MoE config (E=256, top_k=8)
-  exercising capacity dropping and aux z-loss at a scale 4× larger than
-  `default.yaml`, validated end-to-end at toy dimensions (full-scale GPU
+  with capacity dropping and aux z-loss (4× the experts of `default.yaml`),
+  validated end-to-end at toy dimensions only (full-scale GPU
   throughput not yet measured — see Known Limitations).
 - 30 new tests (`test_capacity_dropping.py`: 22; `configs/large_scale.yaml`
   coverage in `test_config.py`: 5 additional; plus fixes to 3 pre-existing
@@ -517,7 +513,7 @@ across the full v0.3.2 + v0.3.3 refactoring arc.
 **Post-release addition (July 2026 handoff audit):** 348 → 368, all from
 `tests/test_gpu_portability.py` — permanent coverage for ADR-005's three
 A100 fixes plus the ADR-006 device-coercion correction found during that
-pass. See `docs/audits/2026-07-handoff-audit.md`.
+pass (the audit note itself is not in the repository).
 
 **Post-release addition (August 2026, ADR-007):** 368 → 380, all from
 `tests/test_sequence_parallel_v03.py`'s rewrite — fixing a broken fused-SP

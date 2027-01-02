@@ -23,23 +23,23 @@ alternatives, see `docs/adr/`.
 
 **Problem:** The routing pipeline — `matmul → softmax → top-K → renorm` —
 requires three separate HBM round-trips if implemented with cuBLAS + PyTorch
-ops. At H=4096, E=64 this means loading and storing ~2 GB of intermediate
-tensors that never leave the GPU.
+ops. The size of that intermediate traffic has not been measured here.
 
 **Solution:** A single Triton kernel tiles across the expert dimension `E` in
 SRAM (64×64 floats = 16 KiB, fitting in L1 cache on all Ampere/Hopper SKUs).
 All four operations execute in one pass. A ~2.7× reduction in HBM traffic versus a three-pass pipeline is not yet validated.
 
 **Top-K implementation: selection sort vs bitonic sort.**  
-For K ∈ {1, 2, 4} and E ≤ 256, K-step selection sort is strictly faster than
-bitonic sort. Bitonic sort's `O(E log²E)` compute cost dominates at small K,
+For K ∈ {1, 2, 4} and E ≤ 256, K-step selection sort was chosen over bitonic
+sort; the two have not been timed against each other. The reasoning: bitonic
+sort's `O(E log²E)` compute cost dominates at small K,
 and it requires shared-memory bank synchronisation that hurts occupancy at small
 block sizes. Selection sort runs entirely in registers. For K ≥ 8 bitonic would
 win; that is not our use case.
 
 **CPU fallback:** `_reference_route_fp64` provides identical computation in
-fp64 PyTorch. This is used as the numerics ground truth (30 parametrised tests
-at `atol=rtol=1e-5`) and as the production path on CPU-only machines. The
+fp64 PyTorch. This is used as the numerics ground truth (case count in
+[status.md](status.md), `atol=rtol=1e-5`) and as the path on CPU-only machines. The
 fallback is not slower than necessary — the double-precision path is tested to
 match the Triton path at half-precision tolerances.
 
@@ -82,8 +82,8 @@ both layers register their weight shards as DTensor with the appropriate
 and enables DTensor-aware gradient synchronisation.
 
 **Sequence Parallelism (tp_size > 1).**  
-At long context (S → 128K), holding the full `[B, S, H]` activation tensor on
-every TP rank is prohibitive. `scatter_to_sequence_parallel` shards the sequence
+At long context, holding the full `[B, S, H]` activation tensor on every TP
+rank costs memory. `scatter_to_sequence_parallel` shards the sequence
 dimension across the TP group (each rank holds `[B, S//tp, H]`), and
 `gather_from_sequence_parallel` reconstructs it. At `tp_size=1` both are
 identity operations with no collective.
@@ -96,7 +96,8 @@ identity operations with no collective.
 3. Reconstructs full weights via `all_gather` for a reference single-rank matmul.
 4. Asserts max absolute difference < 1e-5.
 
-This is the definitive proof that the collectives are correct end-to-end.
+This checks the collectives end-to-end at 2 ranks on CPU/Gloo; NCCL tp=2
+runs are in [status.md](status.md).
 
 ---
 
@@ -147,12 +148,13 @@ NaN propagate silently.
 
 ## Elastic Checkpointing Design
 
-**Choice:** Pinned-host staging → NVMe (256 MB chunks, O_DIRECT) → S3/MinIO.
+**Choice:** CPU copy and serialization in the caller's thread → NVMe (256 MB
+chunks, O_DIRECT tried) → S3/MinIO, on background threads.
 
 **Why two tiers?**  
-NVMe is fast (3–7 GB/s sequential) and local; S3 is durable and remote. The
-training process pays only the D2H copy cost (typically 10–50 ms for a sharded
-parameter chunk over NVLink). All I/O runs in background threads. If a node dies
+NVMe is fast and local; S3 is durable and remote. The training thread pays for
+copying the state dict to CPU and serializing it (`AsyncCheckpointer.save()`);
+its duration is logged as `infra.async_ckpt_commit_ms`. All disk and network I/O runs in background threads. If a node dies
 after committing to NVMe but before S3, the checkpoint is still recoverable from
 local disk if the NVMe survives. If the node is completely lost, the files are
 still in S3, but a restart does not look for them there by itself:
@@ -161,8 +163,9 @@ still in S3, but a restart does not look for them there by itself:
 **Atomic writes:** Every checkpoint shard is written as a tmp file and renamed
 to its final path. Rename is atomic on POSIX filesystems. A partial write (power
 failure mid-write) leaves only the tmp file, which is ignored on resume.
-`O_DIRECT` bypasses the page cache: the kernel cannot defer writes, so the NVMe
-controller receives them in the correct order.
+The adapter tries `O_DIRECT`, which bypasses the page cache, and falls back to
+buffered writes when it can't (a `debug`-level log line when an `O_DIRECT`
+write is rejected); it calls `fsync` before the rename in both cases.
 
 **Recovery:** a restart by torchrun with the same number of ranks; each rank
 loads the newest complete checkpoint
@@ -171,11 +174,14 @@ loads the newest complete checkpoint
 It is experimental: unit tests cover the plan, and nothing applies it.
 
 **Rendezvous backend selection:**  
-- `c10d` (default): simpler; suitable for ≤ 100 nodes; no external dependency.
-- `etcd`: scales to 10K+ nodes; stores rendezvous state durably; automatic
-  epoch tracking across restarts. `ElasticTrainerHarness._init_etcd_rendezvous`
-  configures the TorchElastic handler with connection parameters from
-  `RDZV_ENDPOINT`.
+torchrun does the rendezvous (`--rdzv_backend`); `scripts/launch.sh` takes the
+backend from `RDZV_BACKEND` or the config's `elastic.rdzv_backend`.
+- `c10d` (default): simpler; no external dependency. No recorded run used
+  more than one node.
+- `etcd`: stores rendezvous state in an external service; a design target for
+  large clusters, not run here. torchrun does the rendezvous. When `RDZV_BACKEND=etcd`,
+  `ElasticTrainerHarness` tries to read the epoch for logging; the etcd module it
+  imports is not in torch 2.14.1, so it falls back to c10d.
 
 ---
 
@@ -192,8 +198,12 @@ flops_sparse = 2 × T × (K/E) × P_expert
 MFU = (flops_dense + flops_sparse) / (step_time × world_size × peak_TFLOPS)
 ```
 
-`compute_mfu_detailed` returns a `MFUResult` with the dense/sparse breakdown
-so it is clear how much of the compute budget is spent in attention vs. experts.
+`compute_mfu_detailed` returns a `MFUResult` with the dense/sparse breakdown.
+
+Current limit: `train.py` does not use this formula; it uses
+`compute_moe_flops`, which adds attention FLOPs (`4H² + 4HS` per layer)
+although `ToyMoEModel` has no attention. The MFU `train.py` reports therefore
+counts FLOPs the model does not run. No MFU result is claimed.
 `MFUAccountant` provides a streaming tracker with a configurable sliding-window
 smoothing average (default 50 steps) to reduce noise from GC pauses and
 step-time variability.
@@ -209,8 +219,8 @@ Each sink serves a different operator workflow:
   every field including routing quality metrics.
 - **TensorBoard**: human inspection during active training; rendered as scalar
   time-series curves.
-- **Prometheus**: operational alerting; `expert_load_imbalance > 1.5` triggers
-  a routing quality alert; `moe_step_loss` NaN triggers a training health alert.
+- **Prometheus**: gauges for dashboards and alerting. The repo ships a scrape
+  config (`deploy/docker/prometheus.yml`) and no alert rules.
 
 Thread-safety is enforced by a reentrant lock (`threading.RLock`) on all emit
 paths. The lock is reentrant so `close()` can be called from within an emit
@@ -252,8 +262,8 @@ as complete. This is safe to call even when WandB is inactive (no-op).
 
 **Correctness first, then performance.**  
 Every new primitive gets a numerics test before performance work begins.
-The Triton backward kernel was validated at `atol=rtol=1e-5` against fp64
-reference across 30 parametrised configurations before any benchmark was run.
+The Triton backward kernel was validated at `atol=rtol=1e-5` against the fp64
+reference (case count: [status.md](status.md)) before any benchmark was run.
 
 **Multi-process tests are mandatory for distributed primitives.**  
 Single-process TP tests that only exercise `tp_size=1` give false confidence.
@@ -281,9 +291,9 @@ at 10/10. The Chaos job is `workflow_dispatch` only and does not run on push CI.
 | SP scatter/gather | ✅ | ✅ (unchanged) | ✅ v0.3 +fused all-gather path | ✅ extracted to own module |
 | MFU + routing metrics | ✅ | ✅ v0.2 | ✅ v0.3 +overlap_ratio¹, +expert_compute_ms | ✅ +sparse_mfu, +dead_expert_count, +routing_efficiency |
 | WandB integration | ❌ | ❌ | ✅ v0.3 (WandBSink) | ✅ (unchanged) |
-| Prometheus endpoint | ❌ | ✅ v0.2 (8 gauges) | ✅ v0.3 (10 gauges) | ✅ v0.3.2 (14 gauges) |
-| Docker + Kubernetes | ❌ | ✅ v0.2 | ✅ v0.3 (unchanged) | ✅ (unchanged) |
-| Chaos A | ❌ | ⚠️ ~17/20, attributed | ⚠️ ~17/20, attributed | ⚠️ ~17/20, attributed; NCCL planned v0.4 |
+| Prometheus endpoint | ❌ | ✅ v0.2 | ✅ v0.3 | ✅ v0.3.2; 15 gauges today (`pkg/telemetry/logger.py`) |
+| Docker + Kubernetes | ❌ | Launch examples (not run) | Launch examples (not run) | Launch examples (not run) |
+| Chaos A | ❌ | ⚠️ ~17/20, attributed | ⚠️ ~17/20, attributed | ⚠️ ~17/20, attributed. Current results (CPU/Gloo and NCCL): [status.md](status.md#chaos-scenario-a) |
 | Config system | flat dict | flat dict | flat dict | ✅ v0.3.2 Pydantic v2, 38 tests |
 | Module architecture | monolith | monolith | monolith | ✅ v0.3.2 split into 7 modules |
 | Model registry | ❌ | ❌ | ❌ | ✅ v0.3.2 `@register_model` |
@@ -318,14 +328,14 @@ backward-compatibility shim (`load_config()`) rather than two.
 Frontier training frameworks (Megatron-LM, torchTitan) use a registry pattern
 so `train.py` never imports a specific model class directly — it reads
 `cfg.model.arch` and dispatches. This was deferred from v0.1–v0.3 because
-there was only one model (`ToyMoEModel`). With the registry now in place,
-adding a second architecture (e.g. a real-scale LLaMA-style model) requires
-zero changes to `train.py`.
+there was only one model (`ToyMoEModel`). The registry exists
+(`pkg/models/registry.py`), but `train.py` does not use it: it always builds
+`ToyMoEModel` through `pkg.models.moe.build_model`, and `ModelConfig` has no
+`arch` field. Adding a second architecture needs a change to `train.py`.
 
-**Trade-off accepted:** a small amount of indirection (`build_model_from_config`
-dispatch) in exchange for architecture extensibility. For a single-model
-research codebase this would be over-engineering; for an infrastructure
-runtime intended to train multiple model families, it is the correct default.
+**Trade-off:** the registry adds a small amount of indirection
+(`build_model_from_config`) for architecture extensibility. Until `train.py`
+uses it, that extensibility is not available to training runs.
 
 ### Checkpoint Schema Versioning: why version 2, not version 1.1
 

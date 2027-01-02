@@ -10,8 +10,8 @@ Components
   `S3Adapter` (boto3) implementations.
 * `AsyncCheckpointer` – streams `SHARDED_STATE_DICT` snapshots to a two-tier
   store (local NVMe → durable S3/MinIO) on background I/O threads. The
-  training loop is *never* stalled on a save: snapshot tensors are detached,
-  copied to pinned host memory, then enqueued.
+  training thread copies the state dict to CPU and serializes it; the file
+  and S3 writes then run on the background threads.
 * `ElasticTrainerHarness` – wires checkpointing and its signal handlers into
   the training loop.
 * `ClusterStateMachine` – experimental, used by nothing but its unit tests: a
@@ -22,8 +22,8 @@ A dead worker is handled by torchrun, not here. With ``--max-restarts`` above 0
 that is complete in ``local_ckpt_dir``, which all ranks have to share. Resuming
 on fewer ranks is not implemented.
 
-Design target: keep a 10K-GPU run alive when nodes drop. At that scale a
-node drop every few minutes is expected. That scale has not been run.
+Design target: keep a run on a very large cluster alive when nodes drop, where
+a node drop every few minutes is expected. That scale has not been run.
 """
 
 from __future__ import annotations
@@ -356,15 +356,14 @@ class AsyncCheckpointer:
     """Background-thread checkpoint streamer.
 
     Workflow per save:
-      1. Training loop calls `save(model, optim, step)`. We synchronously
-         build a SHARDED_STATE_DICT *snapshot* via DCP's
-         `get_model_state_dict(strict=False, options=...)` and CPU-pin the
-         tensors. This is the only synchronous cost; on H100 + NVLink it
-         is dominated by D2H bandwidth (~80 GB/s) and runs in tens of ms
-         for a 30B-param shard.
-      2. The snapshot is enqueued; the worker pops it, writes to
-         `local_adapter`, then (in parallel) mirrors to `remote_adapter`.
-      3. Old entries beyond `retention` are pruned.
+      1. Training loop calls `save(model, optim, step)`. In the caller's
+         thread we build a state dict snapshot (DCP's `get_model_state_dict`
+         with CPU offload, or `.detach().cpu()`), serialize it with
+         `torch.save` into memory and build the metadata. This cost is not
+         measured here; `save()` records its own duration.
+      2. The job is enqueued; a worker pops it, writes to `local_adapter`,
+         then to `remote_adapter`, in the same thread.
+      3. Old entries beyond `retention` are pruned after both writes.
     """
 
     def __init__(
@@ -740,7 +739,7 @@ class ElasticTrainerHarness:
         self.topology = topology
 
         # Initialize rendezvous tracking for elastic recovery at scale.
-        # At >100 nodes, use etcd for reliable rendezvous; otherwise c10d.
+        # Backend label for logging; torchrun does the rendezvous itself.
         self.rdzv_backend = os.environ.get("RDZV_BACKEND", "c10d")
         self.rdzv_epoch = -1
         self.rdzv_run_id = ""
@@ -768,10 +767,9 @@ class ElasticTrainerHarness:
     def _init_etcd_rendezvous(self) -> None:
         """Initialize etcd-backed rendezvous for elastic recovery at scale.
 
-        This configures the TorchElastic rendezvous handler to use etcd as the
-        coordination backend, which is more reliable than dist.barrier() at
-        >100 nodes. This also enables tracking of training restarts via
-        generation/epoch changes.
+        Tries to read the rendezvous epoch from etcd for logging. The handler
+        module imported below is not in torch 2.14.1, so this falls back to the
+        c10d label; torchrun's own rendezvous is unaffected. Not run with etcd.
         """
         try:
             from torch.distributed.elastic.rendezvous import (
@@ -820,10 +818,11 @@ class ElasticTrainerHarness:
 
     # ------------------------------------------------------------------
     def install_signal_handlers(self) -> None:
-        """SIGTERM / SIGUSR1 trigger an emergency snapshot before exit.
+        """On SIGTERM / SIGUSR1, wait for queued async checkpoint writes.
 
-        TorchElastic sends SIGTERM with a 30s grace period before SIGKILL.
-        We use that window to commit the latest sharded state.
+        The handler drains the async checkpoint queue and stops the writer
+        threads. It does not take a new snapshot and does not exit the
+        process; checkpoints saved after it has run are not written.
         """
         if self._signals_installed:
             return

@@ -27,8 +27,10 @@ clusters. Every number in this section comes from a committed result file
 - **Router kernel:** correct on T4, A100 and H100, and slower than
   eager PyTorch on the same GPU (0.20–0.86× of its throughput), so eager
   PyTorch is now the default router on GPU and the kernel is opt-in.
-- **Recovery:** a killed rank recovers in 20/20 runs with a fresh rendezvous
-  store per restart, on CPU/Gloo and on 4× T4 with NCCL. torchrun's default
+- **Recovery (chaos harness, which does not run `train.py`):** a killed rank
+  recovers in 20/20 runs with a fresh rendezvous store per restart, on CPU/Gloo
+  and on 4× T4 with NCCL. `train.py` itself: three single kill-and-resume runs
+  on 4× T4. torchrun's default
   store recovers in 1–2/20 on CPU/Gloo; on NCCL it recovers 10/10, slower (median
   88.8 s against 29.2 s). An earlier NCCL attempt with the fresh store failed once
   in 19 finished runs (the 20th was cut off); cause not captured.
@@ -182,6 +184,9 @@ tokens, independent of the parallel layout (ADR-011). Detail:
 - EP all-to-alls run on a dedicated communication stream but are serialized with
   compute: a profiler trace (2× L4, ep=2, one run) shows no comm/compute overlap
   (`6428f1a`). Chunked comm/compute pipelining is not implemented.
+- `moe train --nproc N` with N > 1 does not start (it passes the Python
+  interpreter to torchrun as the script); run torchrun directly
+  ([quickstart](docs/quickstart.md)).
 - Recovery is a restart by torchrun with the same number of ranks. `train.py`
   has no health check of its own, so a rank that hangs without exiting is found
   only when a collective times out ([limits](docs/ARCHITECTURE.md#fault-recovery-sequence)).
@@ -236,7 +241,7 @@ moe-engine/            installable package (pyproject.toml, train.py, Makefile)
   configs/             smoke, default and large_scale YAML
   tests/               32 test files; CI counts per job in docs/status.md
   benchmarks/          benchmark runner and committed GPU/CPU result JSON
-  notebooks/           T4 and A100 reproduction notebooks
+  notebooks/           June (T4) and July (A100) 2026 validation notebooks; the T4 one needs a zip not in this repo
   deploy/              Dockerfile, compose, Kubernetes manifests
 docs/                  status, architecture, testing, ADRs, audits, figures
 RESULTS.md             measured numbers with reproduction commands

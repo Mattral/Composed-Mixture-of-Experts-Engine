@@ -10,7 +10,7 @@
 - ❌ Not started
 - 🔜 In progress
 
-Push CI runs lint, the Tier-0 CPU suite, the multi-process tests Tier-0 deselects, the multi-process differential suite (CPU/Gloo), the config tests and the CPU benchmark. The GPU, Docker and Chaos B jobs are `workflow_dispatch` only and have no recorded run in this repository's Actions history. mypy is `continue-on-error` and reports type errors.
+Push CI runs lint, the Tier-0 CPU suite, the multi-process tests Tier-0 deselects, the multi-process differential suite (CPU/Gloo), the config tests and the CPU benchmark. The GPU, Docker, Chaos B and Chaos A jobs are `workflow_dispatch` only. GPU and Docker have no recorded run in this repository's Actions history; Chaos B ran once (run 46799754494, 2026-12-02, 10 passed); Chaos A: see `docs/status.md`. mypy is `continue-on-error` and reports type errors.
 
 ---
 
@@ -20,9 +20,9 @@ All items complete. Core Triton router kernel, token conservation invariant, bas
 
 ---
 
-## v0.2 — 4D Parallelism + Production Polish ✅
+## v0.2 — 4D Parallelism primitives ✅
 
-All items complete. TP/EP/PP primitives, FSDP2, async two-tier checkpointing, WandB, MFU accounting, structured telemetry.
+TP/EP/PP primitives, FSDP2, async two-tier checkpointing, WandB, MFU accounting, structured telemetry. Gradients for any parallel dimension > 1 match a dense reference since the October 2026 fixes (see below).
 
 Key fixes in v0.2.x:
 - `RowParallelLinear`: `reduce_scatter+all_gather` → correct `all_reduce`
@@ -33,16 +33,16 @@ Key fixes in v0.2.x:
 
 ---
 
-## v0.3 — PP Comms + SP Fusion + Overlap + T4 Validation ✅ (multi-process PP fixed 2026-11-23)
+## v0.3 — PP Comms + SP Fusion + T4 Validation ✅ (multi-process PP fixed 2026-11-23)
 
 | Item | Status | Notes |
 |---|---|---|
 | PP `dist.send`/`recv` inter-stage wiring | ✅ | `run_1f1b_distributed`: Gloo send/recv; activation tagging; 3-phase 1F1B. Did not run correctly across processes until the F16 fix on 2026-11-23 |
 | PP 2-rank `mp.spawn` tests | ✅ | Pass since the F16 fix, plus 2- and 3-stage and dp=2 × pp=2 gradient tests vs a dense reference. In the `test-multiprocess` push job since 2026-12-01 |
 | SP `next_weight` fusion | ✅ | Zero collectives for a replicated weight (ADR-007, August 2026). The v0.3 description, "halves collectives", was replaced by ADR-007, which removed an incorrect `all_reduce` and fixed `gather_from_sequence_parallel` for batch size > 1. The `*_2rank` tests run in the `test-multiprocess` push job. SP itself is in the push differential job |
-| Comm/compute overlap ratio telemetry | ✅ | `dispatch_ms / expert_compute_ms` in every step record |
+| Dispatch/compute latency ratio telemetry | ✅ | `dispatch_ms / expert_compute_ms` in every step record, named `comm_compute_overlap_ratio`; it does not measure overlap (the trace shows none, `docs/status.md`) |
 | WandB `WandBSink` + `log_config()` | ✅ | inactive when `WANDB_API_KEY` is absent. A zero-cost claim is not yet validated. |
-| Prometheus `/metrics` (10 gauges) | ✅ | optional, port-configurable |
+| Prometheus `/metrics` (15 gauges) | ✅ | optional, port-configurable |
 | T4 GPU validation | ✅ single-GPU router | 80.1× versus the CPU reference path at N=4096, not a kernel speedup: eager PyTorch on the same T4 was faster than the Triton kernel (December 2026, `RESULTS.md`). Chaos B 10/10 is a recorded manual run. |
 | Triton `K: tl.constexpr` fix (v0.3.2) | ✅ | Bug that prevented all real-GPU runs since v0.1 |
 | Real GPU numbers in all docs | ✅ | All "illustrative" entries replaced with real T4 measurements |
@@ -107,7 +107,7 @@ This release addressed all P0 and P1 items from MOE instructions v2.1.
 |---|---|---|
 | Mocked collective backends | ✅ | `MockTopology` + `MockDistEnv` threading simulation |
 | Property-based tests (Hypothesis) | ✅ | 9 tests × 50 examples each |
-| CI updated to `-m cpu` | ✅ | `.github/workflows/ci.yml` with 6 jobs at v0.3.2; 8 today, including `test-differential` (October 2026) |
+| CI updated to `-m cpu` | ✅ | `.github/workflows/ci.yml` with 6 jobs at v0.3.2; 10 today, including `test-differential` (October 2026) |
 | Limited Hardware Guide | ✅ | `docs/LIMITED_HARDWARE_GUIDE.md` (220 lines) |
 
 ### P1.3 — Documentation ✅
@@ -116,7 +116,7 @@ This release addressed all P0 and P1 items from MOE instructions v2.1.
 |---|---|---|
 | ADRs | ✅ | ADR-001 (Triton), ADR-002 (checkpointing), ADR-003 (Pydantic), ADR-004 (4D parallelism). ADR-005 to ADR-011 followed; see `docs/adr/README.md` |
 | Sequence diagrams | ✅ | 4 Mermaid diagrams in `docs/ARCHITECTURE.md` |
-| `docs/benchmarks.md` | ✅ | 517 lines; full MFU formula, routing metrics, collective latency |
+| `docs/benchmarks.md` | ✅ | full MFU formula, routing metrics, collective latency |
 | `docs/testing.md` | ✅ | Four-tier model, markers, fixture reference |
 | `docs/quickstart.md` | ✅ | v0.3.2; CLI, registry, troubleshooting |
 | `docs/CONTRIBUTING.md` | ✅ | P0/P1/P2 status, PR checklist, code standards |
@@ -157,7 +157,7 @@ fixes (ADR-007 to ADR-009), and the October 2026 correctness work
 | Expert capacity dropping | ✅ | `moe_layer.py`. Since M2 (F12): per expert across top-k slots, slot-major priority, dropped before dispatch (ADR-011). 35 tests in `test_capacity_dropping.py` (Tier-0) plus EP cases in the differential job |
 | `DistributedMoELayer.capacity_dropping` | ✅ | Opt-in flag, default `False`. `cfg.model.capacity_dropping` reaches every layer since M2 |
 | `dropped_token_fraction` telemetry | ✅ | Wired through `StepRecord`, Prometheus gauge, `train.py` |
-| `configs/large_scale.yaml` | ✅ | E=256, top_k=8 fine-grained MoE config exercising capacity dropping + z-loss at scale; 5 dedicated config tests |
+| `configs/large_scale.yaml` | ✅ | E=256, top_k=8 fine-grained MoE config with capacity dropping + z-loss; validated as a config, run only at toy dimensions; 5 dedicated config tests |
 | Router auxiliary losses | ✅ (M2) | Before M2 the z-loss was a detached float read from block 0 and did not train the router (F5). It is now a tensor-valued z-loss plus a Switch load-balancing loss from every MoE layer (ADR-011); `test_router_losses.py` and differential `aux-*` layouts |
 
 ---
@@ -211,7 +211,7 @@ and in [`CHANGELOG.md`](CHANGELOG.md). The same release carries the
 | Pipeline parallelism combined with EP or TP | P1 | ❌ Not done |
 | Pipeline parallelism in `train.py` | P1 | ❌ Not done |
 | Chaos Scenario A recovery | P0 | ✅ CPU/Gloo: 20/20 with a fresh rendezvous store per restart, 2/20 without (2026-12-01; `docs/status.md`). The cause was stale keys in torchrun's shared store, not Gloo. NCCL (4× T4): fresh store 20/20 within 60 s, default 10/10 within 130 s; see `docs/status.md` |
-| Real 8-GPU+ benchmark data + MFU validation | P0 | ⚠️ Two single-GPU architectures validated (T4 June 2026, A100 July 2026 — see ADR-005); multi-GPU and multi-node data ❌, needs 2+ GPUs in one job |
+| Real 8-GPU+ benchmark data + MFU validation | P0 | ⚠️ Single GPU: T4, A100, H100. Multi-GPU: correctness runs on 2–8 GPUs in one node (`docs/status.md`). No multi-GPU throughput or MFU data; no multi-node run |
 | GPU/NCCL runs of the EP/TP/SP/FSDP2/PP paths | P0 | See [`docs/status.md`](docs/status.md) |
 | Nsight/CUPTI roofline integration | P1 | ❌ Needs GPU |
 | Expert capacity overflow **re-routing** (vs. dropping) | P1 | ❌ Dropping done (v0.3.3); re-routing to next-best expert needs real EP bandwidth data to tune |

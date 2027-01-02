@@ -49,8 +49,8 @@ has no float32 master weights and that FSDP2 stops with a bf16 model at dp=2
 "Push CI" means the `test-cpu`, `test-multiprocess`, `test-differential`,
 `test-config` and `benchmark` jobs in
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). The `docker`,
-`test-gpu` and `chaos-b` jobs are `workflow_dispatch` only and have no
-recorded run.
+`test-gpu`, `chaos-b` and `chaos-a` jobs are `workflow_dispatch` only;
+`docker` and `test-gpu` have no recorded run, `chaos-b` ran once (row below).
 
 | Component | Status | Evidence | Scope and notes |
 |---|---|---|---|
@@ -77,7 +77,7 @@ recorded run.
 | Docker, Kubernetes | Not run | None | Manifests only |
 | Chaos B (storage stall) | ✅ Manual | `chaos-b` job, run 46799754494 (2026-12-02): 10 passed; [`RESULTS.md`](../RESULTS.md): 10/10 (June) | The job's pass/fail check counted 0/0 until 0bfb3a0 (log lines: [`evidence/chaos_b_ci_log_46799754494.txt`](evidence/chaos_b_ci_log_46799754494.txt)); the pytest summary of that run shows 10 passed |
 | Chaos A (node kill) | ✅ Manual, CPU/Gloo; ✅ NCCL, recovery-time difference | [Chaos scenario A](#chaos-scenario-a): 20/20 with a fresh rendezvous store per restart; 2/20 with torchrun's shared store. NCCL on 4× T4: see [GPU runs](#gpu-runs-modal) | Not in CI; the chaos harness does not run `train.py` (a separate kill-and-resume run of `train.py` is in [Multi-GPU training evidence](#gpu-runs-modal)). NCCL, all on 4× T4: at `c9c551c` (backend recorded, `nccl` on `cuda` for all 8 workers of every run), fresh store: 20/20 recovered within 60 s (27.6 / 29.2 / 31.0 s min / median / max); shared store: 10/10 recovered within 130 s (27.8 / 88.8 / 90.7 s). Earlier: fresh store 20/20 within 240 s at `fcd9582` (backend inferred, not recorded); at `f0eb056`, 240 s limit, 17 passed, 1 failed, 1 passed, run 20 not completed, failure detail lost; shared store 5/5 within 120 s at `f0eb056`. On NCCL the fresh store shortens recovery; the shared store had no failures in 15 runs. That the default fails is a CPU/Gloo result only |
-| Multi-GPU (NCCL) | ✅ 2 and 4 GPUs, one node | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4 |
+| Multi-GPU (NCCL) | ✅ 2, 4 and 8 GPUs, one node (8: EP tests only) | [GPU runs](#gpu-runs-modal) | All 2-rank cases pass on 2× T4 and all 4-rank cases on 4× T4; the EP tests on 8× L4 |
 | Multi-node | ❌ | None | |
 
 ## Chaos scenario A

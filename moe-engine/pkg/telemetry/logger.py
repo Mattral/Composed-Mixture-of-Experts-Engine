@@ -268,7 +268,7 @@ class WandBSink:
 class PrometheusExporter:
     """In-process Prometheus metrics endpoint.
 
-    Exposes the following gauges on ``/metrics``:
+    Exposes 15 gauges on ``/metrics`` (registered in ``__init__``), including:
 
         moe_step_loss
         moe_mfu

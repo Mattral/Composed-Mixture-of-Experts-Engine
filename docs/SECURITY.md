@@ -55,7 +55,7 @@ but checkpoints will not survive node replacement.
 ### Atomic writes prevent partial reads
 
 Every checkpoint shard is written as a temporary file
-(`tmp_step=<N>_rank=<R>.pt`) and renamed to its final path
+(`step=<N>/rank=<R>.pt.tmp`) and renamed to its final path
 (`step=<N>/rank=<R>.pt`) atomically. Rename is atomic on POSIX filesystems.
 A power failure mid-write leaves only the `.tmp` file, which is ignored on
 resume. This guarantees: every checkpoint shard is either fully present or
@@ -66,13 +66,11 @@ and `tests/test_elastic_v02.py::test_file_uri_remote_tier` validate this.
 
 ### O_DIRECT for NVMe durability
 
-`LocalNVMeAdapter.put()` attempts to open files with `O_DIRECT` (Linux only).
-`O_DIRECT` bypasses the page cache: writes are sent directly to the storage
-controller in the order issued, without OS buffering. This eliminates the risk
-of writes being silently reordered or deferred by the kernel.
-
-If `O_DIRECT` is unavailable (non-Linux, non-root, or unsupported filesystem),
-the adapter falls back to standard buffered I/O with a warning log.
+`LocalNVMeAdapter.put()` tries `O_DIRECT` (Linux only), which bypasses the
+page cache, and falls back to buffered writes when it can't: when the open
+fails (no log line) or when the kernel rejects an `O_DIRECT` write with
+`EINVAL`, for example a misaligned buffer (a `debug`-level log line). In both
+cases it calls `fsync` before the atomic rename.
 
 ### Checkpoint metadata integrity
 
@@ -87,9 +85,14 @@ Every shard write produces a `.meta.json` file. As of schema version 2
   "hostname": "gpu-node-07.internal",
   "ts": 1748901234.56,
   "moe_engine_version": "0.3.4",
-  "torch_version": "2.14.1"
+  "torch_version": "2.14.1",
+  "world_size": 4
 }
 ```
+
+`train.py` saves through `ElasticTrainerHarness.checkpoint()`, which also
+records `dp_size` and `ep_size`. `world_size` tells a restart which ranks a
+complete step needs.
 
 `schema_version`, `moe_engine_version`, and `torch_version` are read from
 `pkg.__version__` and `torch.__version__` at write time — never hardcoded —
@@ -100,11 +103,11 @@ level for older-but-compatible checkpoints or `warning` level for
 newer-than-runtime checkpoints (missing fields default gracefully either
 way — this is a diagnostic aid, not a hard compatibility gate).
 
-This allows detection of mismatched step numbers across ranks (which would
-indicate a partial checkpoint set), verification that a checkpoint was
-produced by the expected host, and — for security purposes — a way to
-confirm a checkpoint was written by a known, trusted version of the runtime
-rather than a tampered or unexpected build.
+This allows detection of an incomplete step (a rank whose `.pt` or
+`.meta.json` is missing) and shows which host and which runtime versions
+wrote a checkpoint. It is diagnostic only: the metadata is unsigned JSON next
+to the checkpoint, so it is not evidence against tampering. Load checkpoints
+only from storage you trust (`torch.load` of an untrusted file can run code).
 
 ---
 

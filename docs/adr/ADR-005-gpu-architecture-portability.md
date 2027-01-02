@@ -1,4 +1,4 @@
-# ADR-005: GPU Architecture Portability (Turing vs. Ampere) and Honest Fallback Telemetry
+# ADR-005: GPU Architecture Portability (Turing vs. Ampere) and Accurate Fallback Telemetry
 
 **Status:** Accepted
 **Date:** July 2026
@@ -151,14 +151,14 @@ general.
 |---|---|---|---|---|
 | NVIDIA T4 (Turing) | `sm_75` | ✅ Validated | June 2026 | `benchmarks/gpu_results_t4.json`; Colab |
 | NVIDIA A100-SXM4-80GB (Ampere) | `sm_80` | ✅ Validated | July 2026 | `benchmarks/gpu_results_a100.json`; Lightning AI Studio; required Fixes 1–3 above |
-| NVIDIA H100 (Hopper) | `sm_90` | ❌ Not yet tested | — | No access at time of writing |
+| NVIDIA H100 (Hopper) | `sm_90` | ✅ Tested December 2026 (see update) | — | No access at time of writing. *Update (December 2026):* kernel tests on 1× H100 at `da503e4`, 63 passed, 1 skipped ([status.md](../status.md)) |
 | CPU (fp64 reference) | — | ✅ Validated | Ongoing | Every commit, via Tier-0 CI |
 
 ## Answering "how do we lock our code on?"
 
 We do not lock the code to one GPU generation. We do the opposite:
-we make the same code path behave correctly, and *report honestly what it
-did*, on any generation, via three layers:
+we make the same code path behave correctly, and *report accurately which
+path it took*, on any generation, via three layers:
 
 1. **Defensive dimension guards** (`MIN_TRITON_DIM`) mean an undersized
    config degrades to a slower-but-correct path instead of crashing,
@@ -209,7 +209,7 @@ version-pinning decision.
 - `MIN_TRITON_DIM = 16` means very small toy configurations (below this
   threshold on any dimension) never exercise the Triton path at all, even
   on hardware where they might have happened to work. We consider this
-  the correct trade-off: a deterministic, documented, honestly-reported
+  the correct trade-off: a deterministic, documented, accurately reported
   fallback is preferable to an undefined "might work depending on
   hardware and Triton version" boundary.
 - The exact tensor-core minimum for future architectures (H100 and beyond)
@@ -231,7 +231,7 @@ widening the existing `except Exception` fallback in
 guard): rejected because it would have masked the underlying tensor-core
 constraint indefinitely rather than making it an explicit, documented part
 of the kernel's contract, and would have done nothing about the separate
-`used_triton` telemetry bug — a silent fallback with honest telemetry is
-categorically different from a silent fallback with dishonest telemetry,
-and we consider the second one unacceptable regardless of how the fallback
+`used_triton` telemetry bug — a silent fallback that reports the path it took
+is categorically different from a silent fallback that does not, and we
+consider the second one unacceptable regardless of how the fallback
 is triggered.
