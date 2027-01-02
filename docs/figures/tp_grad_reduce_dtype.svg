@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 468" width="760" height="468" role="img" aria-labelledby="t d">
+<title id="t">bf16 vs float32 TP gradient all-reduce under FSDP2</title>
+<desc id="d">For norm and router weights at five dp x tp layouts, the gradient error of a bf16 step with a float32 TP all-reduce (about 1e-2 to 7e-2) and the extra difference when that all-reduce runs in bf16 (1.4e-3 to 3.4e-3), on a log axis, with the ratio of total errors (1.00 to 1.03).</desc>
+<style>
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.link{stroke:#c3c2b7;stroke-width:2}.pt{stroke:#fcfcfb;stroke-width:1.5}.base{fill:#2a78d6}.add{fill:#d97a2a}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.link{stroke:#383835}.pt{stroke:#1a1a19}.base{fill:#3987e5}.add{fill:#e8893a}}
+text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+</style>
+<rect class="bg" width="760" height="468" rx="6"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">bf16 vs float32 TP gradient all-reduce under FSDP2</text>
+<text class="t2" x="16" y="45" font-size="12">Tiny MoE model, CPU over Gloo, torch 2.14.1; median of 3 seeds per dot</text>
+<text class="t2" x="16" y="61" font-size="12">Gradient error relative to a float64 reference, log scale.</text>
+<circle class="pt base" cx="24" cy="80" r="5"/>
+<text class="t2" x="34" y="84" font-size="11">error of the bf16 step with a float32 TP all-reduce</text>
+<circle class="pt add" cx="24" cy="96" r="5"/>
+<text class="t2" x="34" y="100" font-size="11">extra difference from running the TP all-reduce in bf16 (stock)</text>
+<line class="grid" x1="196.0" x2="196.0" y1="104" y2="412"/>
+<text class="t2" x="196.0" y="428" font-size="11" text-anchor="middle">1e-4</text>
+<line class="grid" x1="330.7" x2="330.7" y1="104" y2="412"/>
+<text class="t2" x="330.7" y="428" font-size="11" text-anchor="middle">1e-3</text>
+<line class="grid" x1="465.3" x2="465.3" y1="104" y2="412"/>
+<text class="t2" x="465.3" y="428" font-size="11" text-anchor="middle">1e-2</text>
+<line class="grid" x1="600.0" x2="600.0" y1="104" y2="412"/>
+<text class="t2" x="600.0" y="428" font-size="11" text-anchor="middle">1e-1</text>
+<text class="t2" x="744" y="100" font-size="11" text-anchor="end">total error, stock ÷ float32</text>
+<text class="t1" x="16" y="116" font-size="13" font-weight="600">Norm weights</text>
+<text class="t1" x="28" y="142.0" font-size="12">dp 1 × tp 2</text>
+<line class="link" x1="368.0" x2="490.6" y1="138.0" y2="138.0"/>
+<circle class="pt base" cx="490.6" cy="138.0" r="5"/>
+<circle class="pt add" cx="368.0" cy="138.0" r="5"/>
+<text class="t1" x="744" y="142.0" font-size="12" text-anchor="end">×1.005</text>
+<text class="t1" x="28" y="166.0" font-size="12">dp 1 × tp 4</text>
+<line class="link" x1="385.0" x2="474.9" y1="162.0" y2="162.0"/>
+<circle class="pt base" cx="474.9" cy="162.0" r="5"/>
+<circle class="pt add" cx="385.0" cy="162.0" r="5"/>
+<text class="t1" x="744" y="166.0" font-size="12" text-anchor="end">×1.030</text>
+<text class="t1" x="28" y="190.0" font-size="12">dp 1 × tp 8</text>
+<line class="link" x1="397.9" x2="489.0" y1="186.0" y2="186.0"/>
+<circle class="pt base" cx="489.0" cy="186.0" r="5"/>
+<circle class="pt add" cx="397.9" cy="186.0" r="5"/>
+<text class="t1" x="744" y="190.0" font-size="12" text-anchor="end">×1.033</text>
+<text class="t1" x="28" y="214.0" font-size="12">dp 2 × tp 2</text>
+<line class="link" x1="351.8" x2="490.3" y1="210.0" y2="210.0"/>
+<circle class="pt base" cx="490.3" cy="210.0" r="5"/>
+<circle class="pt add" cx="351.8" cy="210.0" r="5"/>
+<text class="t1" x="744" y="214.0" font-size="12" text-anchor="end">×1.002</text>
+<text class="t1" x="28" y="238.0" font-size="12">dp 2 × tp 4</text>
+<line class="link" x1="379.9" x2="475.2" y1="234.0" y2="234.0"/>
+<circle class="pt base" cx="475.2" cy="234.0" r="5"/>
+<circle class="pt add" cx="379.9" cy="234.0" r="5"/>
+<text class="t1" x="744" y="238.0" font-size="12" text-anchor="end">×1.017</text>
+<text class="t1" x="16" y="266" font-size="13" font-weight="600">Router weights</text>
+<text class="t1" x="28" y="292.0" font-size="12">dp 1 × tp 2</text>
+<line class="link" x1="366.4" x2="572.4" y1="288.0" y2="288.0"/>
+<circle class="pt base" cx="572.4" cy="288.0" r="5"/>
+<circle class="pt add" cx="366.4" cy="288.0" r="5"/>
+<text class="t1" x="744" y="292.0" font-size="12" text-anchor="end">×1.000</text>
+<text class="t1" x="28" y="316.0" font-size="12">dp 1 × tp 4</text>
+<line class="link" x1="386.9" x2="567.7" y1="312.0" y2="312.0"/>
+<circle class="pt base" cx="567.7" cy="312.0" r="5"/>
+<circle class="pt add" cx="386.9" cy="312.0" r="5"/>
+<text class="t1" x="744" y="316.0" font-size="12" text-anchor="end">×1.001</text>
+<text class="t1" x="28" y="340.0" font-size="12">dp 1 × tp 8</text>
+<line class="link" x1="402.5" x2="583.0" y1="336.0" y2="336.0"/>
+<circle class="pt base" cx="583.0" cy="336.0" r="5"/>
+<circle class="pt add" cx="402.5" cy="336.0" r="5"/>
+<text class="t1" x="744" y="340.0" font-size="12" text-anchor="end">×1.001</text>
+<text class="t1" x="28" y="364.0" font-size="12">dp 2 × tp 2</text>
+<line class="link" x1="362.7" x2="572.4" y1="360.0" y2="360.0"/>
+<circle class="pt base" cx="572.4" cy="360.0" r="5"/>
+<circle class="pt add" cx="362.7" cy="360.0" r="5"/>
+<text class="t1" x="744" y="364.0" font-size="12" text-anchor="end">×1.001</text>
+<text class="t1" x="28" y="388.0" font-size="12">dp 2 × tp 4</text>
+<line class="link" x1="382.8" x2="567.6" y1="384.0" y2="384.0"/>
+<circle class="pt base" cx="567.6" cy="384.0" r="5"/>
+<circle class="pt add" cx="382.8" cy="384.0" r="5"/>
+<text class="t1" x="744" y="388.0" font-size="12" text-anchor="end">×1.001</text>
+<text class="t2" x="16" y="454" font-size="10">Source: docs/evidence/tp_grad_reduce_dtype/grads.json</text>
+</svg>

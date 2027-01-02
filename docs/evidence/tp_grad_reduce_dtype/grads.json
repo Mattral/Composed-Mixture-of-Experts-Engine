@@ -1,0 +1,460 @@
+{
+ "torch": "2.14.1+cpu",
+ "threads_per_rank": 1,
+ "backend": "gloo",
+ "cpu_count": 8,
+ "model": {
+  "V": 256,
+  "H": 128,
+  "L": 4,
+  "E": 8,
+  "K": 2,
+  "FFN": 128,
+  "S": 64,
+  "B": 8
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "started": "2027-01-02T15:22:35+0900",
+ "rows": [
+  {
+   "dp": 1,
+   "tp": 2,
+   "seed": 0,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.015410075244176532,
+    "e_B": 0.01540970550164751,
+    "ratio_A_over_B": 1.0000239941333715,
+    "A_minus_B_over_R": 0.0019813817512897665,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.062406350429841106,
+    "e_B": 0.0623815841449195,
+    "ratio_A_over_B": 1.0003970127604338,
+    "A_minus_B_over_R": 0.0018419636125208084,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.025428255327693817,
+    "e_B": 0.025428255327693817,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 2,
+   "seed": 1,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.018712877354282644,
+    "e_B": 0.018620084061811804,
+    "ratio_A_over_B": 1.004983505561135,
+    "A_minus_B_over_R": 0.0018599703266748886,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.13466295990317279,
+    "e_B": 0.13464101378903473,
+    "ratio_A_over_B": 1.000162997243711,
+    "A_minus_B_over_R": 0.001865982511407126,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.02685950352061417,
+    "e_B": 0.02685950352061417,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 2,
+   "seed": 2,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.012306127490596726,
+    "e_B": 0.012232744437341854,
+    "ratio_A_over_B": 1.0059989034865195,
+    "A_minus_B_over_R": 0.001892672136418219,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.05194973817631384,
+    "e_B": 0.05190795738091293,
+    "ratio_A_over_B": 1.0008049015509186,
+    "A_minus_B_over_R": 0.0018330821252660332,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.01968321633483577,
+    "e_B": 0.01968321633483577,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 4,
+   "seed": 0,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.017171497300774746,
+    "e_B": 0.01685445792964178,
+    "ratio_A_over_B": 1.0188104163572886,
+    "A_minus_B_over_R": 0.002531409112235498,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.07470734394637266,
+    "e_B": 0.07461926203625753,
+    "ratio_A_over_B": 1.0011804178668013,
+    "A_minus_B_over_R": 0.002614907457892675,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.026289598630246155,
+    "e_B": 0.026289598630246155,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 4,
+   "seed": 1,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.008699642150888458,
+    "e_B": 0.008433373599347977,
+    "ratio_A_over_B": 1.0315731952822615,
+    "A_minus_B_over_R": 0.002299677327850277,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.057666572449833545,
+    "e_B": 0.057543626885808406,
+    "ratio_A_over_B": 1.0021365626513101,
+    "A_minus_B_over_R": 0.0026004163023657396,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.0129219209448333,
+    "e_B": 0.0129219209448333,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 4,
+   "seed": 2,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.012135911761589855,
+    "e_B": 0.011780120659174229,
+    "ratio_A_over_B": 1.030202670474223,
+    "A_minus_B_over_R": 0.002701838750182782,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.05313926429066024,
+    "e_B": 0.053099115600064486,
+    "ratio_A_over_B": 1.0007561084613563,
+    "A_minus_B_over_R": 0.0026198667071899314,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.01825645465359375,
+    "e_B": 0.01825645465359375,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 8,
+   "seed": 0,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.01882907350306288,
+    "e_B": 0.01842115176914001,
+    "ratio_A_over_B": 1.0221442035240296,
+    "A_minus_B_over_R": 0.0030654253062429907,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.09449581904832412,
+    "e_B": 0.09446837106492903,
+    "ratio_A_over_B": 1.000290552097868,
+    "A_minus_B_over_R": 0.003398868352205104,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.027227230000218452,
+    "e_B": 0.027227230000218452,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 8,
+   "seed": 1,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.01090356761014413,
+    "e_B": 0.010446116938655345,
+    "ratio_A_over_B": 1.043791456114761,
+    "A_minus_B_over_R": 0.0031551364209109704,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.04463268985170288,
+    "e_B": 0.0445969892932092,
+    "ratio_A_over_B": 1.0008005149912467,
+    "A_minus_B_over_R": 0.0035279050913947763,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.016304126515971205,
+    "e_B": 0.016304126515971205,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 1,
+   "tp": 8,
+   "seed": 2,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.015468698951446546,
+    "e_B": 0.014979708314321213,
+    "ratio_A_over_B": 1.0326435352988708,
+    "A_minus_B_over_R": 0.0032553614009100413,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.07480658447817037,
+    "e_B": 0.07475739729146873,
+    "ratio_A_over_B": 1.000657957452824,
+    "A_minus_B_over_R": 0.0034153374454060858,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.0224169834883635,
+    "e_B": 0.0224169834883635,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 2,
+   "tp": 2,
+   "seed": 0,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.015363373495600565,
+    "e_B": 0.01533694293029632,
+    "ratio_A_over_B": 1.0017233268340613,
+    "A_minus_B_over_R": 0.0014347427874430174,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.06244273799197262,
+    "e_B": 0.062396519726758255,
+    "ratio_A_over_B": 1.0007407186397055,
+    "A_minus_B_over_R": 0.0017262358954418223,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.025416797874246787,
+    "e_B": 0.025416797874246787,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 2,
+   "tp": 2,
+   "seed": 1,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.01857133702313762,
+    "e_B": 0.018583824991409943,
+    "ratio_A_over_B": 0.999328019485865,
+    "A_minus_B_over_R": 0.0015927187495063905,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.13458839349591256,
+    "e_B": 0.13462272712120493,
+    "ratio_A_over_B": 0.9997449641228746,
+    "A_minus_B_over_R": 0.0017280303450404016,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.02684989955333964,
+    "e_B": 0.02684989955333964,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 2,
+   "tp": 2,
+   "seed": 2,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.012578597778601071,
+    "e_B": 0.012401902870473085,
+    "ratio_A_over_B": 1.0142474029972182,
+    "A_minus_B_over_R": 0.0013930729266426725,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.0519747768438898,
+    "e_B": 0.051907264688811315,
+    "ratio_A_over_B": 1.001300630181213,
+    "A_minus_B_over_R": 0.0017282178528205436,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.019686505063440624,
+    "e_B": 0.019686505063440624,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 2,
+   "tp": 4,
+   "seed": 0,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.0168081722461804,
+    "e_B": 0.016742428276345613,
+    "ratio_A_over_B": 1.0039267882023823,
+    "A_minus_B_over_R": 0.0023194946755190453,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.0746589427770701,
+    "e_B": 0.07460698586109912,
+    "ratio_A_over_B": 1.0006964081898135,
+    "A_minus_B_over_R": 0.002554961072800061,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.026278033191725097,
+    "e_B": 0.026278033191725097,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 2,
+   "tp": 4,
+   "seed": 1,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.008876055302638875,
+    "e_B": 0.008525846284363498,
+    "ratio_A_over_B": 1.0410761590808486,
+    "A_minus_B_over_R": 0.002552357980303797,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.057604595723984194,
+    "e_B": 0.05750760894934652,
+    "ratio_A_over_B": 1.001686503341203,
+    "A_minus_B_over_R": 0.002400069887283618,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.012912105664991104,
+    "e_B": 0.012912105664991104,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  },
+  {
+   "dp": 2,
+   "tp": 4,
+   "seed": 2,
+   "norm": {
+    "n_params": 5,
+    "e_A": 0.012031634130763035,
+    "e_B": 0.011833297642886553,
+    "ratio_A_over_B": 1.0167608805137855,
+    "A_minus_B_over_R": 0.0020783323250365164,
+    "A_equals_B_bitwise": false
+   },
+   "router": {
+    "n_params": 4,
+    "e_A": 0.05314864604982336,
+    "e_B": 0.05308920070848082,
+    "ratio_A_over_B": 1.0011197256795965,
+    "A_minus_B_over_R": 0.0024389341930521505,
+    "A_equals_B_bitwise": false
+   },
+   "sharded": {
+    "n_params": 66,
+    "e_A": 0.01825521853572835,
+    "e_B": 0.01825521853572835,
+    "ratio_A_over_B": 1.0,
+    "A_minus_B_over_R": 0.0,
+    "A_equals_B_bitwise": true
+   }
+  }
+ ],
+ "finished": "2027-01-02T15:23:37+0900"
+}
