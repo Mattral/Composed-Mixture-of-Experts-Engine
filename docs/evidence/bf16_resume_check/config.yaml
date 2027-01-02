@@ -1,0 +1,54 @@
+# Smoke-test config: minimal compute footprint, CPU-only paths.
+# Used for CI / launch.sh end-to-end verification — overrides the
+# hyperscale defaults in default.yaml with toy dimensions that finish
+# in seconds on a single CPU process.
+
+model:
+  hidden_dim: 32
+  num_layers: 2
+  num_experts: 4
+  top_k: 2
+  capacity_factor: 1.25
+  ffn_dim: 64
+  vocab_size: 128
+  sequence_length: 8
+  dtype: bfloat16
+
+training:
+  global_batch_size: 4
+  micro_batch_size: 2
+  learning_rate: 3.0e-4
+  weight_decay: 0.1
+  grad_clip: 1.0
+  max_steps: 10
+  log_interval: 1
+  ckpt_interval: 5
+  warmup_steps: 0
+  gradient_accumulation_steps: 1
+
+parallelism:
+  data_parallel: 2
+  expert_parallel: 1
+  tensor_parallel: 1
+  pipeline_parallel: 1
+
+checkpoint:
+  local_dir: /tmp/moe-engine-q6/ckpts
+  remote_uri: file:///tmp/moe-engine-q6/remote
+  async_workers: 1
+  retention: 5
+
+elastic:
+  min_nodes: 1
+  max_nodes: 1
+  rdzv_backend: c10d
+  rdzv_endpoint: localhost:29400
+
+telemetry:
+  log_dir: /tmp/moe-engine-q6/logs
+  tensorboard_dir: /tmp/moe-engine-q6/tb
+  json_path: /tmp/moe-engine-q6/step.jsonl
+  mfu_target: 0.55
+  # The smoke run is float32 on CPU (CI) or on one T4 (gpu_runs t4_smoke).
+  # 8.1 = T4 FP32 peak (NVIDIA T4 datasheet). On CPU the MFU is not meaningful.
+  hardware_peak_tflops: 8.1
