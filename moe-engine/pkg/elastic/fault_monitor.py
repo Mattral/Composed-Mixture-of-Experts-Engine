@@ -820,10 +820,11 @@ class ElasticTrainerHarness:
 
     # ------------------------------------------------------------------
     def install_signal_handlers(self) -> None:
-        """SIGTERM / SIGUSR1 trigger an emergency snapshot before exit.
+        """On SIGTERM / SIGUSR1, wait for queued async checkpoint writes.
 
-        TorchElastic sends SIGTERM with a 30s grace period before SIGKILL.
-        We use that window to commit the latest sharded state.
+        The handler drains the async checkpoint queue. It does not take a new
+        snapshot and does not exit the process; the state saved is the last
+        checkpoint already queued.
         """
         if self._signals_installed:
             return

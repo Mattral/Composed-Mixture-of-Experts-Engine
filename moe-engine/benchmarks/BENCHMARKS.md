@@ -1,7 +1,6 @@
 # moe-engine Benchmark Results
 
-**Version:** v0.3.2  
-**Updated:** June 2026
+Sections are dated; the current summary is [`docs/status.md`](../../docs/status.md).
 
 All numbers are real measurements. The "illustrative / pending H100 access"
 rows from v0.3.1 have been replaced with actual T4 GPU data from the
@@ -122,7 +121,6 @@ Single-process, `ep_size=1`. Routing overhead = full MoE / single expert FFN.
 dominated by kernel launch cost — the 21–26× figure at B=2, S=16 is not
 characteristic of production throughput at large N. Larger batches have not
 been measured.
-See roadmap for v0.4 large-batch GPU sweep.
 
 ---
 
@@ -165,4 +163,5 @@ plots router forward throughput for the T4 and A100 runs, generated from
 On the T4, Triton forward throughput is 2.1–4.8 M tok/s across the four
 shapes, while the CPU reference path falls from 0.75 to 0.056 M tok/s as N,
 H and K grow. Most of the growth in the speedup column comes from the CPU
-side. There is no GPU baseline comparison.
+side. Against eager PyTorch on the same GPU the kernel reaches 0.58–0.86× of
+its throughput on a T4 (December 2026, `RESULTS.md`).

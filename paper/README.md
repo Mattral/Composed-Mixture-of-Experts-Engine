@@ -10,7 +10,7 @@ Both drafts describe the codebase at v0.3.3 or earlier. On these points they no 
 
 | Topic | Drafts say | Current status |
 |---|---|---|
-| Multi-process pipeline parallelism | Validated by 2-rank `mp.spawn` tests | Those tests failed until 2026-11-23. Since the F16 fix, 2- and 3-stage runs match a dense reference on CPU/Gloo, in tests that no CI job runs (`CHANGELOG.md`, `roadmap.md`) |
+| Multi-process pipeline parallelism | Validated by 2-rank `mp.spawn` tests | Those tests failed until 2026-11-23. Since the F16 fix, 2- and 3-stage runs match a dense reference on CPU/Gloo, in the `test-multiprocess` push CI job since 2026-12-01 (`CHANGELOG.md`, `roadmap.md`) |
 | Sequence-parallel fusion | Backward all-gather replaced by a single all-reduce, validated at 2 ranks | The all-reduce was incorrect. The fused path for a replicated weight needs no collective at all (ADR-007) |
 | EP, TP and SP gradients | Not discussed | Gradients were wrong whenever any parallel dimension was > 1, until the October 2026 fixes (ADR-010). They now match a dense reference on CPU/Gloo in push CI. The October work also changed the training objective and made the router losses train the router (ADR-011) |
 | Capacity dropping | Applied per top-k slot; over-capacity slots get zero combine weight | Per expert across slots, slot-major, dropped before dispatch (ADR-011, F12) |

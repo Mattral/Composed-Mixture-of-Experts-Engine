@@ -125,9 +125,8 @@ def train(
 
         moe train --config configs/smoke.yaml --smoke
 
-    Multi-GPU (4 processes):
-
-        moe train --config configs/default.yaml --nproc 4
+    Multi-GPU: run torchrun directly (see docs/quickstart.md); the
+    --nproc > 1 path of this command is a known limit (README, Known limits).
 
     For large multi-node jobs, use torchrun directly with your cluster's
     rdzv endpoint (the CLI's --nproc > 1 path uses --standalone mode for
