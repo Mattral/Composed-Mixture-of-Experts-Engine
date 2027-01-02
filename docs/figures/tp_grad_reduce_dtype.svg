@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 468" width="760" height="468" role="img" aria-labelledby="t d">
 <title id="t">bf16 vs float32 TP gradient all-reduce under FSDP2</title>
-<desc id="d">For norm and router weights at five dp x tp layouts, the gradient error of a bf16 step with a float32 TP all-reduce (about 1e-2 to 7e-2) and the extra difference when that all-reduce runs in bf16 (about 2e-3), on a log axis, with the ratio of total errors (1.00 to 1.03).</desc>
+<desc id="d">For norm and router weights at five dp x tp layouts, the gradient error of a bf16 step with a float32 TP all-reduce (about 1e-2 to 7e-2) and the extra difference when that all-reduce runs in bf16 (1.4e-3 to 3.4e-3), on a log axis, with the ratio of total errors (1.00 to 1.03).</desc>
 <style>
 .bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8f8e87}.grid{stroke:#e1e0d9}.link{stroke:#c3c2b7;stroke-width:2}.pt{stroke:#fcfcfb;stroke-width:1.5}.base{fill:#2a78d6}.add{fill:#d97a2a}
 @media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e87}.grid{stroke:#2c2c2a}.link{stroke:#383835}.pt{stroke:#1a1a19}.base{fill:#3987e5}.add{fill:#e8893a}}

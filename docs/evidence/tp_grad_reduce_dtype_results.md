@@ -14,7 +14,7 @@ the console logs next to them.
 | Rule | Prediction | Result |
 |---|---|---|
 | S: TP-sharded (unaffected) gradients of A and B bitwise equal | yes | **Passed**, 15 of 15 layout and seed pairs |
-| H1: at tp = 8, median `e_A / e_B` ≥ 1.5 for norm and for router weights | yes, 1.3 to 3 | **Failed**: 1.033 for norm weights, 1.0007 for router weights. The prediction was wrong |
+| H1: at tp = 8, median `e_A / e_B` ≥ 1.5 for norm and for router weights | yes, 1.3 to 3 | **Failed**: 1.033 for norm weights, 1.0007 for router weights. The prediction did not hold. Its second part, "growing with tp", holds for norm weights (1.005, 1.030, 1.033 at dp 1) and not for router weights (1.0004, 1.0012, 1.0007) |
 | H2: `\|loss_A − loss_B\|` below the seed spread of B, every seed, both layouts | yes | **Passed**: at most 0.0030, against a spread of 0.044 and 0.046 |
 
 The patch is active: the norm and router gradients of A and B differ in all 15
@@ -23,8 +23,11 @@ differ only in the dtype of the TP all-reduce.
 
 ## Gradients
 
-Medians of three seeds. "Error" is `‖g − g_R‖ / ‖g_R‖` against the float64
-reference R; "extra" is `‖g_A − g_B‖ / ‖g_R‖`, the part the bf16 all-reduce adds.
+Medians of three seeds. "Error" is `‖g − g_R‖ / ‖g_R‖` against the reference R
+(float64, except that its loss and gate softmax run in float32, as in the
+script; that adds about 1e-7). "Extra" is `‖g_A − g_B‖ / ‖g_R‖`, the part the
+bf16 all-reduce adds. "Extra", the quadrature comparison below and the per-step
+loss figures in the training section were added after the pre-registration.
 
 | dp × tp | Norm: error of B | Norm: extra | Norm: `e_A / e_B` | Router: error of B | Router: extra | Router: `e_A / e_B` |
 |---|---|---|---|---|---|---|
@@ -36,13 +39,20 @@ reference R; "extra" is `‖g_A − g_B‖ / ‖g_R‖`, the part the bf16 all-r
 
 ![Gradient error with a float32 TP all-reduce, and the extra difference from a bf16 one](../figures/tp_grad_reduce_dtype.svg)
 
-The bf16 all-reduce changes these gradients by about 0.2 to 0.3% of their size,
-more at larger tp (1.9e-3 at tp 2, 3.2e-3 at tp 8, dp 1). The bf16 forward and
-backward already put 1.2 to 1.5% error into the norm gradients and 6 to 7% into
-the router gradients, in both variants. The two errors combine close to how two
-independent errors would (`sqrt(e_B² + extra²) / e_B` is within 0.01 of the
-measured ratio at tp 8), so the total error changes by 0.04% (router, tp 2) to 4% (norm, tp 8, one seed). At tp = 8 the
-per-seed norm ratios are 1.022, 1.044 and 1.033.
+The bf16 all-reduce changes these gradients by 0.14 to 0.34% of their size
+(medians; 0.14 to 0.35% per seed), more at larger tp (1.9e-3 at tp 2, 3.2e-3 at
+tp 8, dp 1). The bf16 forward and backward already put 1.2 to 1.5% error into
+the norm gradients and 5.8 to 7.5% into the router gradients (medians; per seed
+0.84 to 1.9% and 4.5 to 13.5%), in both variants. The two errors combine close
+to how two independent errors would (`sqrt(e_B² + extra²) / e_B` is within 0.01
+of the measured ratio at tp 8). Per seed, `e_A / e_B` ranges from 0.9993 to
+1.044: in one pair (2 × 2, seed 1) the stock error is slightly smaller than the
+upcast one, for both classes. At tp = 8 the per-seed norm ratios are 1.022,
+1.044 and 1.033.
+
+The control class (expert, embedding and head weights, TP-sharded) has an error
+of 1.3 to 2.7% per seed, the same in A and B; the per-seed values are in
+`grads.json`.
 
 ## Training
 
@@ -66,11 +76,12 @@ differ at step 1 or 2 and stay within 0.016 of each other at every step.
 For this model, the bf16 TP all-reduce is a small part of the gradient error of
 a bf16 step, and it does not move the loss by more than a seed does. The
 reduction error grows with tp, so a tp larger than 8, or parameters whose
-partial gradients cancel more than these do, may give larger numbers. Other limits, as listed before the run: Gloo on CPU sums in a different
-order from NCCL, the model has no attention, and 300 steps of a 1.1M-parameter
-model say little about long runs of large ones.
+partial gradients cancel more than these do, may give larger numbers. Other
+limits, as listed before the run: Gloo on CPU sums in a different order from
+NCCL, the model has no attention, and 300 steps of a 1.1M-parameter model say
+little about long runs of large ones.
 
-The router gradients of this model have 6 to 7% error in bf16 with either
+The router gradients of this model have 4.5 to 13.5% error in bf16 with either
 all-reduce, so that error comes from the bf16 forward and backward. Its cause
 was not measured further here.
 
@@ -90,14 +101,15 @@ was not measured further here.
 
 ## Reproduce
 
-From `moe-engine/`, on a machine with at least 8 cores:
+From `moe-engine/`, on a machine with at least 8 cores. Writing to a new folder
+keeps the committed files as they are:
 
 ```bash
-python benchmarks/tp_grad_reduce_dtype.py grads --out ../docs/evidence/tp_grad_reduce_dtype
+python benchmarks/tp_grad_reduce_dtype.py grads --out /tmp/tp_grad_reduce_dtype
 ```
 
 ```bash
-python benchmarks/tp_grad_reduce_dtype.py train --out ../docs/evidence/tp_grad_reduce_dtype
+python benchmarks/tp_grad_reduce_dtype.py train --out /tmp/tp_grad_reduce_dtype
 ```
 
 The first takes about a minute here, the second about 50 minutes.

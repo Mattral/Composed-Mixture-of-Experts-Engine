@@ -1292,7 +1292,7 @@ def render_tpred_svg() -> str:
         TPRED_TITLE,
         "For norm and router weights at five dp x tp layouts, the gradient error of a bf16 step with a "
         "float32 TP all-reduce (about 1e-2 to 7e-2) and the extra difference when that all-reduce runs "
-        "in bf16 (about 2e-3), on a log axis, with the ratio of total errors (1.00 to 1.03).",
+        "in bf16 (1.4e-3 to 3.4e-3), on a log axis, with the ratio of total errors (1.00 to 1.03).",
         ".link{stroke:#c3c2b7;stroke-width:2}.pt{stroke:#fcfcfb;stroke-width:1.5}"
         ".base{fill:#2a78d6}.add{fill:#d97a2a}",
         ".link{stroke:#383835}.pt{stroke:#1a1a19}.base{fill:#3987e5}.add{fill:#e8893a}",
