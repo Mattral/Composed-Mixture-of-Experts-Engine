@@ -136,7 +136,7 @@ flops_sparse = 2 × batch_tokens × (K / E) × P_expert
 
 The `K/E` factor is essential. Because only `K` of `E` experts activate per
 token, the effective FLOPs are a fraction `K/E` of what a dense model would
-compute. Omitting this factor produces artificially inflated MFU numbers that
+compute. Omitting this factor produces MFU numbers that are too high that
 do not reflect actual hardware utilisation.
 
 Current limit: `train.py` uses `compute_moe_flops` (below), which adds
@@ -211,7 +211,7 @@ Small logits → nearly-uniform softmax → more balanced expert assignment.
 `train.py` adds the tensor z-loss and the Switch load-balancing loss from every
 MoE layer to the training loss when their weights are > 0
 (`training.z_loss_weight`, default 0.0; `training.load_balance_weight`,
-default 0.01; `collect_aux_losses` in `train.py`, ADR-011). The
+default 0.01; `collect_aux_losses` in `pkg/distributed/moe_layer.py`, called by `train.py`, ADR-011). The
 `routing.router_z_loss` value in telemetry is a logged float for monitoring.
 
 ---
@@ -449,10 +449,9 @@ router shapes below. These numbers are in `moe-engine/benchmarks/BENCHMARKS.md`.
 
 These numbers are from a single T4 card (65 TFLOPS FP16 peak). On one H100 (December 2026, `gpu_runs/results/h100_router-9eb9d14.json`) the Triton kernel reached 0.61×, 0.53×, 0.52× and 0.44× of eager PyTorch's fp32 throughput at these four shapes (`RESULTS.md`, "Router Kernel — GPU baseline (H100)").
 
-Reproduce with the T4 validation notebook:
-```
-moe-engine/notebooks/moe_engine_v032_T4_validation.ipynb
-```
+The June 2026 T4 notebook cannot be re-run from a checkout (it needs a zip that
+is not in the repository). The router benchmark with a GPU baseline runs in the
+`t4_smoke` stage of `gpu_runs/modal_app.py` (see `gpu_runs/README.md`).
 
 ---
 

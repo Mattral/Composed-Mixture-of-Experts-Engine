@@ -79,7 +79,7 @@ make format                       # ruff format auto-fix
 | EP all-to-all real latency | Real collective latency only on multi-GPU |
 | GPU memory profiling | `torch.cuda.memory_stats()` |
 
-For these, use the T4 notebook (Section "Tier 1" below).
+For these, use a GPU (Section "Tier 1" below).
 
 ---
 
@@ -135,7 +135,7 @@ The H100 SXM5 figures cited as targets (989 TFLOPS BF16, ~40–55% MFU at `H=409
 
 With 4 × RTX 3090 / 4090 or similar:
 
-`configs/default.yaml` is a production-scale shape (H=4096, E=64, dp=8, ep=8). That configuration has not been run.
+`configs/default.yaml` asks for H=4096, E=64, dp=8, ep=8; that configuration has not been run at that size.
 
 ```bash
 torchrun --standalone --nproc_per_node=4 \
@@ -143,8 +143,10 @@ torchrun --standalone --nproc_per_node=4 \
   --max-steps 20 --smoke --profile
 ```
 
-This runs the parallel axes `train.py` uses (DP via FSDP2, EP, TP, SP) at
-`world_size=4`; `train.py` does not use PP. Not required for most development.
+`--smoke` shrinks the model (4 experts). At `world_size=4`, `train.py` reduces
+the layout to dp=1 × ep=4 and logs a warning, so this command exercises EP only.
+Set `parallelism` in the config to exercise DP (FSDP2), TP or SP; `train.py`
+does not use PP. Not required for most development.
 
 ---
 
@@ -167,10 +169,10 @@ Use this checklist when developing a new feature without cluster access:
 - [ ] `make test-cpu` passes
 - [ ] `make validate-config` passes
 - [ ] `make smoke` passes
-- [ ] If Triton/GPU paths were modified: run T4 Colab notebook Sections 0–5.
+- [ ] If Triton/GPU paths were modified: run the GPU kernel tests and the smoke test (Tier 1 below).
 
 **After merge (when T4 access is available):**
-- [ ] Full T4 notebook (all 13 sections)
+- [ ] The `t4_smoke` stage of `gpu_runs/modal_app.py` (kernel tests, smoke, router benchmark)
 - [ ] Archive `gpu_results.json` to `benchmarks/` if numbers changed
 - [ ] Update `RESULTS.md` if GPU numbers changed
 
@@ -201,24 +203,25 @@ Use this checklist when developing a new feature without cluster access:
 
 ---
 
-## Common mistakes (and how to avoid them)
+## Common pitfalls (and how to avoid them)
 
-**Mistake: Making Triton changes that only fail on real GPU**
+**Pitfall: Making Triton changes that only fail on real GPU**
 
 The `K: tl.constexpr` bug (v0.3.1 → v0.3.2) only triggered on real GPU
 hardware; the CPU reference path has no such requirement. This type of bug is
-caught by Section 2 of the T4 notebook (`verify_codebase_is_v032`).
+caught by the GPU kernel tests (`test_triton_kernels_declare_k_as_constexpr`
+also checks it on CPU).
 
-Prevention: whenever modifying `pkg/kernels/moe_router.py`, run at least the
-T4 Colab notebook Section 4 (smoke test) before merging.
+Prevention: whenever modifying `pkg/kernels/moe_router.py`, run the GPU kernel
+tests and the smoke test on a GPU (Tier 1 above) before merging.
 
-**Mistake: Assuming CPU timing = GPU timing**
+**Pitfall: Assuming CPU timing = GPU timing**
 
 CPU reference path timing (ms per step) is completely unrelated to GPU timing.
 The CPU path uses fp64 and is single-threaded. GPU timing requires real CUDA
 events. Never extrapolate GPU performance from CPU benchmarks.
 
-**Mistake: Forgetting `pytestmark = pytest.mark.cpu`**
+**Pitfall: Forgetting `pytestmark = pytest.mark.cpu`**
 
 Tests without `pytestmark` will still run under `pytest -m cpu` only if they
 are not marked with `gpu` or `chaos`. But they will be excluded from

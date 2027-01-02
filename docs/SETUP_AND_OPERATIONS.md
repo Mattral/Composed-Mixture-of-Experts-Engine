@@ -218,8 +218,7 @@ bash scripts/launch.sh
 This is a launch example; no multi-node run is recorded. For etcd rendezvous
 (not run), set `RDZV_BACKEND=etcd` (or `elastic.rdzv_backend: etcd` in the
 config) and point `RDZV_ENDPOINT` at your etcd cluster. `scripts/launch.sh`
-passes both to torchrun, which does the rendezvous; `ElasticTrainerHarness`
-reads only the `RDZV_BACKEND` environment variable.
+passes both to torchrun, which does the rendezvous. When `RDZV_BACKEND=etcd`, `ElasticTrainerHarness` tries to read the rendezvous epoch from etcd (`RDZV_ENDPOINT`, `RDZV_ID`), but the module it imports is not in torch 2.14.1, so it logs a warning and falls back to its c10d label; torchrun's rendezvous is unaffected. The harness takes the backend from the environment, not from the config.
 
 ---
 
@@ -260,8 +259,9 @@ kubectl logs -n moe-engine -l job-name=moe-training -f
 # Multi-node Indexed Job with etcd rendezvous (launch example, not run)
 kubectl apply -f deploy/k8s/training-job-multinode.yaml
 
-# Metrics: the training pod exposes :9102/metrics. The manifests do not
-# deploy Prometheus; point your own Prometheus at that port.
+# Metrics: the Job declares container port 9102, but its command does not pass
+# --prometheus-port, so nothing serves /metrics; add --prometheus-port 9102 to
+# the command. The manifests do not deploy Prometheus.
 ```
 
 For S3 credentials, create a secret before applying jobs:

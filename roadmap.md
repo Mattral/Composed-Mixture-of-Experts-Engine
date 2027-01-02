@@ -40,7 +40,7 @@ Key fixes in v0.2.x:
 | PP `dist.send`/`recv` inter-stage wiring | ✅ | `run_1f1b_distributed`: Gloo send/recv; activation tagging; 3-phase 1F1B. Did not run correctly across processes until the F16 fix on 2026-11-23 |
 | PP 2-rank `mp.spawn` tests | ✅ | Pass since the F16 fix, plus 2- and 3-stage and dp=2 × pp=2 gradient tests vs a dense reference. In the `test-multiprocess` push job since 2026-12-01 |
 | SP `next_weight` fusion | ✅ | Zero collectives for a replicated weight (ADR-007, August 2026). The v0.3 description, "halves collectives", was replaced by ADR-007, which removed an incorrect `all_reduce` and fixed `gather_from_sequence_parallel` for batch size > 1. The `*_2rank` tests run in the `test-multiprocess` push job. SP itself is in the push differential job |
-| Dispatch/compute latency ratio telemetry | ✅ | `dispatch_ms / expert_compute_ms` in every step record, named `overlap_ratio`; it does not measure overlap (the trace shows none, `docs/status.md`) |
+| Dispatch/compute latency ratio telemetry | ✅ | `dispatch_ms / expert_compute_ms` in every step record, named `comm_compute_overlap_ratio`; it does not measure overlap (the trace shows none, `docs/status.md`) |
 | WandB `WandBSink` + `log_config()` | ✅ | inactive when `WANDB_API_KEY` is absent. A zero-cost claim is not yet validated. |
 | Prometheus `/metrics` (15 gauges) | ✅ | optional, port-configurable |
 | T4 GPU validation | ✅ single-GPU router | 80.1× versus the CPU reference path at N=4096, not a kernel speedup: eager PyTorch on the same T4 was faster than the Triton kernel (December 2026, `RESULTS.md`). Chaos B 10/10 is a recorded manual run. |

@@ -356,15 +356,14 @@ class AsyncCheckpointer:
     """Background-thread checkpoint streamer.
 
     Workflow per save:
-      1. Training loop calls `save(model, optim, step)`. We synchronously
-         build a SHARDED_STATE_DICT *snapshot* via DCP's
-         `get_model_state_dict(strict=False, options=...)` and CPU-pin the
-         tensors. This is the only synchronous cost; on H100 + NVLink it
-         is dominated by D2H bandwidth (~80 GB/s) and runs in tens of ms
-         for a 30B-param shard.
-      2. The snapshot is enqueued; the worker pops it, writes to
-         `local_adapter`, then (in parallel) mirrors to `remote_adapter`.
-      3. Old entries beyond `retention` are pruned.
+      1. Training loop calls `save(model, optim, step)`. In the caller's
+         thread we build a state dict snapshot (DCP's `get_model_state_dict`
+         with CPU offload, or `.detach().cpu()`), serialize it with
+         `torch.save` into memory and build the metadata. This cost is not
+         measured here; `save()` records its own duration.
+      2. The job is enqueued; a worker pops it, writes to `local_adapter`,
+         then to `remote_adapter`, in the same thread.
+      3. Old entries beyond `retention` are pruned after both writes.
     """
 
     def __init__(
@@ -740,7 +739,7 @@ class ElasticTrainerHarness:
         self.topology = topology
 
         # Initialize rendezvous tracking for elastic recovery at scale.
-        # At >100 nodes, use etcd for reliable rendezvous; otherwise c10d.
+        # Backend label for logging; torchrun does the rendezvous itself.
         self.rdzv_backend = os.environ.get("RDZV_BACKEND", "c10d")
         self.rdzv_epoch = -1
         self.rdzv_run_id = ""
@@ -768,10 +767,9 @@ class ElasticTrainerHarness:
     def _init_etcd_rendezvous(self) -> None:
         """Initialize etcd-backed rendezvous for elastic recovery at scale.
 
-        This configures the TorchElastic rendezvous handler to use etcd as the
-        coordination backend, which is more reliable than dist.barrier() at
-        >100 nodes. This also enables tracking of training restarts via
-        generation/epoch changes.
+        Tries to read the rendezvous epoch from etcd for logging. The handler
+        module imported below is not in torch 2.14.1, so this falls back to the
+        c10d label; torchrun's own rendezvous is unaffected. Not run with etcd.
         """
         try:
             from torch.distributed.elastic.rendezvous import (
@@ -822,9 +820,9 @@ class ElasticTrainerHarness:
     def install_signal_handlers(self) -> None:
         """On SIGTERM / SIGUSR1, wait for queued async checkpoint writes.
 
-        The handler drains the async checkpoint queue. It does not take a new
-        snapshot and does not exit the process; the state saved is the last
-        checkpoint already queued.
+        The handler drains the async checkpoint queue and stops the writer
+        threads. It does not take a new snapshot and does not exit the
+        process; checkpoints saved after it has run are not written.
         """
         if self._signals_installed:
             return

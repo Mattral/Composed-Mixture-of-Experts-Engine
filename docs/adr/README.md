@@ -11,7 +11,7 @@ ADR create a new ADR referencing the old one.
 
 | ID | Title | Status |
 |----|-------|--------|
-| [ADR-001](ADR-001-triton-router-kernel.md) | Fused Triton Router Kernel | Accepted |
+| [ADR-001](ADR-001-triton-router-kernel.md) | Fused Triton Router Kernel | Accepted; superseded in part (eager is the default GPU router) |
 | [ADR-002](ADR-002-async-two-tier-checkpointing.md) | Async Two-Tier Checkpointing | Accepted |
 | [ADR-003](ADR-003-pydantic-config.md) | Pydantic v2 Configuration System | Accepted |
 | [ADR-004](ADR-004-4d-parallelism-composition.md) | 4D Parallelism Composition | Accepted |

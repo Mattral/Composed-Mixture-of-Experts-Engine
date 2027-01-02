@@ -151,7 +151,7 @@ general.
 |---|---|---|---|---|
 | NVIDIA T4 (Turing) | `sm_75` | ✅ Validated | June 2026 | `benchmarks/gpu_results_t4.json`; Colab |
 | NVIDIA A100-SXM4-80GB (Ampere) | `sm_80` | ✅ Validated | July 2026 | `benchmarks/gpu_results_a100.json`; Lightning AI Studio; required Fixes 1–3 above |
-| NVIDIA H100 (Hopper) | `sm_90` | ❌ Not yet tested | — | No access at time of writing. *Update (December 2026):* kernel tests on 1× H100 at `da503e4`, 63 passed, 1 skipped ([status.md](../status.md)) |
+| NVIDIA H100 (Hopper) | `sm_90` | ✅ Tested December 2026 (see update) | — | No access at time of writing. *Update (December 2026):* kernel tests on 1× H100 at `da503e4`, 63 passed, 1 skipped ([status.md](../status.md)) |
 | CPU (fp64 reference) | — | ✅ Validated | Ongoing | Every commit, via Tier-0 CI |
 
 ## Answering "how do we lock our code on?"

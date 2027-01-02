@@ -5,7 +5,7 @@
 #
 # Supports single-node, multi-node bare-metal, Kubernetes/Kubeflow, and Slurm.
 # The rendezvous backend is selected from the CONFIG file's elastic.rdzv_backend
-# key, so the same script works for both c10d (<=100 nodes) and etcd (>100 nodes).
+# key (or RDZV_BACKEND), for c10d or etcd; etcd has not been run.
 #
 # Required environment
 # --------------------

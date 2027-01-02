@@ -19,7 +19,7 @@ python benchmarks/run_benchmark.py --cuda --json benchmarks/gpu_results.json
 This is the first sustained GPU validation of moe-engine. It confirms:
 
 1. The Triton router kernel **compiles and runs correctly** at the largest
-   benchmark shape (N=4096, H=2048, E=64, K=4), one router call on one GPU.
+   benchmark shape (N=4096, H=2048, E=64, K=4): the router op alone, on one GPU.
 2. Token conservation holds on CUDA: **violations=0/100** at N=512, H=128,
    E=32, K=2.
 3. Chaos Scenario B (storage stall, a CPU/Gloo test run in the same notebook): 10/10 in June; that log was not kept. CI run 46799754494 (2026-12-02): 10 passed (`docs/evidence/chaos_b_ci_log_46799754494.txt`).
@@ -255,6 +255,8 @@ Single-device benchmark; multi-GPU runs test correctness, not speed. Each panel 
 
 `DistributedMoELayer` forward vs a single `_SwiGLUExpert` (E=1, K=1, no
 router call, no token sort, no all-to-all) at the same `(B, S, H, F)`.
+Source data: the `moe_layer_fwd` and `dense_baseline_fwd` rows of
+`moe-engine/benchmarks/gpu_results_t4.json`.
 
 | B | S |   H |    F |  E | K | MoE (ms) | Dense (ms) | Overhead |  MoE (M tok/s) | Dense (M tok/s) |
 |--:|--:|----:|-----:|---:|--:|---------:|-----------:|---------:|---------------:|----------------:|
@@ -271,6 +273,9 @@ it is compared against, so these two models are not equivalent in capacity.
 ---
 
 ## MoE Layer vs Dense Baseline — CPU (real measurements, v0.3.2)
+
+Source data: the CPU `moe_layer_fwd` and `dense_baseline_fwd` rows of
+`moe-engine/benchmarks/gpu_results_t4.json`.
 
 | B | S |   H |    F |  E | K | MoE (ms) | Dense (ms) | Overhead |
 |--:|--:|----:|-----:|---:|--:|---------:|-----------:|---------:|
@@ -318,7 +323,8 @@ pytest tests/test_kernels_numerics.py -v
 
 A 10-second injected I/O stall during async checkpoint commit. The async queue
 drains without deadlock; training resumes; a `latency_inject` event is emitted
-in telemetry. The recorded result is 10/10. This job is `workflow_dispatch`
+in telemetry. The recorded result is 10/10 (June 2026; that log was not kept;
+CI run 46799754494 in December: 10 passed). This job is `workflow_dispatch`
 only and does not run on push CI.
 
 ```bash
@@ -368,7 +374,7 @@ test counts are in [`docs/testing.md`](docs/testing.md).
 
 ## Telemetry Sample (real output from `train.py --smoke`)
 
-From `configs/smoke.yaml` on CPU, v0.3.3 (actual captured output). The
+From `configs/smoke.yaml` on CPU, v0.3.3 (captured output; the log file was not kept). The
 `mfu` and `sparse_mfu` values were computed against the config's peak at
 the time, 989 TFLOPS (H100 BF16), so they say nothing about this CPU run;
 the smoke config now uses the T4 FP32 peak (8.1 TFLOPS).

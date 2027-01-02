@@ -214,7 +214,8 @@ The Job spec (`deploy/k8s/training-job.yaml`):
 - Requests 8× `nvidia.com/gpu` and `64` CPUs.
 - Mounts `/dev/shm` (64 GiB `Memory` emptyDir) for NCCL shared memory.
 - Mounts the PVC at `/mnt/ckpts`.
-- Exposes Prometheus metrics on container port 9102.
+- Declares container port 9102 for Prometheus; the command must also pass
+  `--prometheus-port 9102` for `train.py` to serve `/metrics` (it doesn't today).
 - Has a liveness probe: `python -c "import torch; torch.zeros(1)"`.
 
 ### Multi-node Indexed Job (launch example, not run)
@@ -273,8 +274,7 @@ RDZV_BACKEND=etcd RDZV_ENDPOINT=etcd.internal:2379 ... bash scripts/launch.sh
 torchrun does the rendezvous. `scripts/launch.sh` passes `--rdzv_backend` from
 `RDZV_BACKEND`, or from the config's `elastic.rdzv_backend` when that variable
 is unset, and `--rdzv_endpoint` from `RDZV_ENDPOINT` (`elastic.rdzv_endpoint`
-is not read). `ElasticTrainerHarness` reads only the `RDZV_BACKEND` environment
-variable; for `etcd` it records the rendezvous epoch for logging.
+is not read). When `RDZV_BACKEND=etcd`, `ElasticTrainerHarness` tries to read the rendezvous epoch from etcd (`RDZV_ENDPOINT`, `RDZV_ID`), but the module it imports is not in torch 2.14.1, so it logs a warning and falls back to its c10d label; torchrun's rendezvous is unaffected. The harness takes the backend from the environment, not from the config.
 
 ---
 
@@ -292,8 +292,9 @@ variable; for `etcd` it records the rendezvous epoch for logging.
 ### etcd (not run)
 
 - Distributed key-value store outside the job.
-- When `RDZV_BACKEND=etcd`, `ElasticTrainerHarness._init_etcd_rendezvous` reads
-  the rendezvous epoch for logging; torchrun does the rendezvous itself.
+- torchrun does the rendezvous itself. `ElasticTrainerHarness` only tries to
+  read the epoch for logging, and on torch 2.14.1 falls back to c10d (the etcd
+  module it imports is not in that version).
 - Deploy etcd as a StatefulSet or use a managed etcd service.
 - Point `RDZV_ENDPOINT` at the etcd client endpoint (`host:2379`).
 

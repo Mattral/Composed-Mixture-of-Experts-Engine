@@ -179,9 +179,9 @@ backend from `RDZV_BACKEND` or the config's `elastic.rdzv_backend`.
 - `c10d` (default): simpler; no external dependency. No recorded run used
   more than one node.
 - `etcd`: stores rendezvous state in an external service; a design target for
-  large clusters, not run here. When the `RDZV_BACKEND` environment variable
-  is `etcd`, `ElasticTrainerHarness._init_etcd_rendezvous` reads the rendezvous
-  epoch from `RDZV_ENDPOINT` for logging.
+  large clusters, not run here. torchrun does the rendezvous. When `RDZV_BACKEND=etcd`,
+  `ElasticTrainerHarness` tries to read the epoch for logging; the etcd module it
+  imports is not in torch 2.14.1, so it falls back to c10d.
 
 ---
 
@@ -333,10 +333,9 @@ there was only one model (`ToyMoEModel`). The registry exists
 `ToyMoEModel` through `pkg.models.moe.build_model`, and `ModelConfig` has no
 `arch` field. Adding a second architecture needs a change to `train.py`.
 
-**Trade-off accepted:** a small amount of indirection (`build_model_from_config`
-dispatch) in exchange for architecture extensibility. For a single-model
-research codebase this would be over-engineering; for an infrastructure
-runtime intended to train multiple model families, it is the correct default.
+**Trade-off:** the registry adds a small amount of indirection
+(`build_model_from_config`) for architecture extensibility. Until `train.py`
+uses it, that extensibility is not available to training runs.
 
 ### Checkpoint Schema Versioning: why version 2, not version 1.1
 

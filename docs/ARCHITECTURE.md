@@ -48,7 +48,7 @@ decision flows from that premise. That scale has not been run.
 | **Async two-tier checkpointing** | ✅ CI-verified (CPU suite) | State dict copied to CPU and serialized in the caller's thread; background threads write NVMe (256 MB chunks, O_DIRECT tried, atomic rename), then S3 (one `put_object` per file) or `file://` |
 | **Recovery after a dead worker** | ✅ Manual runs | torchrun restarts every rank and each one loads the newest complete checkpoint; see [Fault Recovery Sequence](#fault-recovery-sequence). Runs: [status.md](status.md#gpu-runs-modal). Resuming on fewer ranks is not implemented. |
 | **Expert reshard plan** | Experimental; unit tests in push CI | `ClusterStateMachine.reshard()` computes an expert → rank plan for fewer ranks. Nothing applies it. |
-| **Etcd rendezvous** | Not run | torchrun does the rendezvous; `scripts/launch.sh` passes `--rdzv_backend` from `RDZV_BACKEND` or the config's `elastic.rdzv_backend`. `ElasticTrainerHarness` reads the `RDZV_BACKEND` environment variable and, for `etcd`, only records the rendezvous epoch. etcd has not been run |
+| **Etcd rendezvous** | Not run | torchrun does the rendezvous; `scripts/launch.sh` passes `--rdzv_backend` from `RDZV_BACKEND` or the config's `elastic.rdzv_backend`. When `RDZV_BACKEND=etcd`, `ElasticTrainerHarness` tries to read the rendezvous epoch from etcd (`RDZV_ENDPOINT`, `RDZV_ID`), but the module it imports is not in torch 2.14.1, so it logs a warning and falls back to its c10d label; torchrun's rendezvous is unaffected. The harness takes the backend from the environment, not from the config. etcd has not been run. |
 | **Prometheus metrics** | ✅ v0.3 | Optional in-process `/metrics` endpoint; 15 gauges (incl. `expert_compute_ms`, `comm_compute_overlap_ratio`) |
 | **Docker + docker-compose** | Not run | Multi-stage image; 1/4/8-GPU compose targets and a monitoring stack, as launch examples (not run). The Docker CI job is `workflow_dispatch` only; runs: [status.md](status.md). |
 | **Kubernetes manifests** | Not run | Launch examples (not run): single-node Job, multi-node Indexed Job with etcd rendezvous, PVC |
@@ -544,13 +544,12 @@ sequenceDiagram
     BG->>NVMe: write .tmp (256 MB chunks, O_DIRECT tried)
     NVMe->>NVMe: fsync
     NVMe->>NVMe: atomic rename .tmp → ckpt_500.pt
-    NVMe->>NVMe: prune oldest (retain last N)
     BG-->>AC: Tier-1 commit complete
 
     BG->>S3: put_object ckpt_500.pt
     S3->>S3: write .meta.json (step, rank, ts, versions, world_size)
-    S3->>S3: prune remote (retain last N)
     BG-->>AC: Tier-2 commit complete (durable)
+    BG->>NVMe: prune each tier (retain the newest N complete steps)
 ```
 
 ### MoE Layer Forward Sequence (single rank, ep_size=1)
