@@ -1209,6 +1209,96 @@ def render_where_run(ev: dict) -> str:
     return "\n".join([WHERE_BEGIN, "", *rows, "", note, "", WHERE_END])
 
 
+TPRED = ROOT / "docs" / "evidence" / "tp_grad_reduce_dtype" / "grads.json"
+TPRED_SVG = ROOT / "docs" / "figures" / "tp_grad_reduce_dtype.svg"
+TPRED_TITLE = "bf16 vs float32 TP gradient all-reduce under FSDP2"
+TPRED_SUB = "Tiny MoE model, CPU over Gloo, torch 2.14.1; median of 3 seeds per dot"
+
+
+def render_tpred_svg() -> str:
+    data = json.loads(TPRED.read_text(encoding="utf-8"))
+    layouts = []
+    for r in data["rows"]:
+        if (r["dp"], r["tp"]) not in layouts:
+            layouts.append((r["dp"], r["tp"]))
+
+    def med(vals: list) -> float:
+        v = sorted(vals)
+        return v[len(v) // 2]
+
+    lo, hi = 1e-4, 1e-1
+    x0, x1 = 196, 600
+
+    def xpos(v: float) -> float:
+        return round(
+            x0
+            + (math.log10(v) - math.log10(lo))
+            / (math.log10(hi) - math.log10(lo))
+            * (x1 - x0),
+            1,
+        )
+
+    row_h, group_gap, top = 24, 30, 112
+    classes = [("norm", "Norm weights"), ("router", "Router weights")]
+    h = top + len(classes) * (len(layouts) * row_h + group_gap) + 56
+    c = Canvas("tp_grad_reduce_dtype.svg", W)
+    c.text(16, 26, TPRED_TITLE, 16, bold=True)
+    c.text(16, 45, TPRED_SUB, 12, "t2")
+    c.text(
+        16, 61, "Gradient error relative to a float64 reference, log scale.", 12, "t2"
+    )
+    c.add('<circle class="pt base" cx="24" cy="80" r="5"/>')
+    c.text(34, 84, "error of the bf16 step with a float32 TP all-reduce", 11, "t2")
+    c.add('<circle class="pt add" cx="24" cy="96" r="5"/>')
+    c.text(
+        34,
+        100,
+        "extra difference from running the TP all-reduce in bf16 (stock)",
+        11,
+        "t2",
+    )
+    y = top
+    y_end = h - 56
+    for t in (1e-4, 1e-3, 1e-2, 1e-1):
+        tx = xpos(t)
+        c.add(f'<line class="grid" x1="{tx}" x2="{tx}" y1="{top - 8}" y2="{y_end}"/>')
+        c.text(
+            tx, y_end + 16, f"{t:.0e}".replace("e-0", "e-"), 11, "t2", anchor="middle"
+        )
+    c.text(W - 16, top - 12, "total error, stock ÷ float32", 11, "t2", anchor="end")
+    for key, label in classes:
+        c.text(16, y + 4, label, 13, bold=True, box=(16, x0 - 8))
+        y += 14
+        for dp, tp in layouts:
+            rs = [r for r in data["rows"] if (r["dp"], r["tp"]) == (dp, tp)]
+            base = med([r[key]["e_B"] for r in rs])
+            add = med([r[key]["A_minus_B_over_R"] for r in rs])
+            ratio = med([r[key]["ratio_A_over_B"] for r in rs])
+            cy = y + row_h / 2
+            c.text(28, cy + 4, f"dp {dp} × tp {tp}", 12, box=(16, x0 - 8))
+            c.add(
+                f'<line class="link" x1="{xpos(add)}" x2="{xpos(base)}" y1="{cy}" y2="{cy}"/>'
+            )
+            c.add(f'<circle class="pt base" cx="{xpos(base)}" cy="{cy}" r="5"/>')
+            c.add(f'<circle class="pt add" cx="{xpos(add)}" cy="{cy}" r="5"/>')
+            c.text(W - 16, cy + 4, f"×{ratio:.3f}", 12, anchor="end")
+            y += row_h
+        y += group_gap - 14
+    c.text(
+        16, h - 14, "Source: docs/evidence/tp_grad_reduce_dtype/grads.json", 10, "t2"
+    )
+    return c.svg(
+        h,
+        TPRED_TITLE,
+        "For norm and router weights at five dp x tp layouts, the gradient error of a bf16 step with a "
+        "float32 TP all-reduce (about 1e-2 to 7e-2) and the extra difference when that all-reduce runs "
+        "in bf16 (about 2e-3), on a log axis, with the ratio of total errors (1.00 to 1.03).",
+        ".link{stroke:#c3c2b7;stroke-width:2}.pt{stroke:#fcfcfb;stroke-width:1.5}"
+        ".base{fill:#2a78d6}.add{fill:#d97a2a}",
+        ".link{stroke:#383835}.pt{stroke:#1a1a19}.base{fill:#3987e5}.add{fill:#e8893a}",
+    )
+
+
 WHERE_SVG = ROOT / "docs" / "figures" / "where_it_ran.svg"
 WHERE_TITLE = "Where moe-engine has run on GPUs"
 
@@ -1293,6 +1383,7 @@ def main() -> int:
         CHAOS_SVG: render_chaos_svg(chaos),
         ARCH_SVG: render_arch_svg(),
         WHERE_SVG: render_where_svg(ev),
+        TPRED_SVG: render_tpred_svg(),
         STATUS_MD: status,
         README_MD: readme,
         RESULTS_MD: results,
