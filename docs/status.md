@@ -39,6 +39,10 @@ Counted on push CI run `47053707361` at commit `b2f8f78` (GitHub ubuntu-22.04, P
 
 The Tier-0 skips are the Triton GPU path and two CUDA-only tests in
 `test_gpu_portability.py`. The xfail is seed 2 in `test_routing_quality.py`.
+Since the bf16 refusal (after the run above), Tier-0 has a second xfail and the
+differential job a first one: strict expected failures that record that bf16
+has no float32 master weights and that FSDP2 stops with a bf16 model at dp=2
+(`test_supported_dtype.py`, `test_grad_sync.py`).
 
 ## Per-component evidence
 
@@ -220,6 +224,9 @@ Assumes one store holding every rank's files. Details:
 
 **Not yet verified**, each with the kind of gap it is:
 
+- Training in bf16 or fp16: not supported. `train.py` refuses both, because
+  there are no float32 master weights yet and FSDP2 with dp > 1 stops at the
+  first step (seen on CPU, torch 2.14.1+cpu). Every shipped config is float32.
 - A TCPStore connect timeout at 4 ranks on Modal: a rank's store client
   could not reach rank 0's store within its connect timeout (30 s at
   `ed2e243` and `0bf8eec`, 120 s at `2e66221` and `fcd9582`, 60 s with one

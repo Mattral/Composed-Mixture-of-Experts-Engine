@@ -269,6 +269,69 @@ def test_apply_fsdp2_fp32_trains_at_dp2():
     _assert_ok(run_multiprocess(_fsdp_fp32_worker, 2, {}), "fsdp")
 
 
+def _bf16_model_dp2_worker(rank: int, ws: int, cfg: dict) -> list:
+    """train.py's model path with model.dtype=bfloat16 at dp=2: build_model,
+    then apply_fsdp2 with the bf16 mixed-precision dtype, then one forward."""
+    from pkg.distributed.data_parallel import apply_fsdp2
+    from pkg.models.moe import build_model
+    from pkg.utils.config import MoEConfig
+
+    mcfg = MoEConfig.from_dict(
+        {
+            "model": {
+                "hidden_dim": 16,
+                "num_layers": 1,
+                "num_experts": 2,
+                "top_k": 1,
+                "ffn_dim": 32,
+                "vocab_size": 32,
+                "sequence_length": 4,
+                "dtype": "bfloat16",
+            },
+            "parallelism": {
+                "data_parallel": ws,
+                "expert_parallel": 1,
+                "tensor_parallel": 1,
+                "pipeline_parallel": 1,
+            },
+        }
+    )
+    topo = build_topology(dp_size=ws, ep_size=1, tp_size=1, device_type=DEVICE_TYPE)
+    torch.manual_seed(0)
+    model = apply_fsdp2(build_model(mcfg, topo), topo, mixed_precision_dtype=torch.bfloat16)
+    tokens = torch.randint(0, 32, (2, 4), generator=gen(rank))
+    try:
+        model(tokens.to(topo.device))
+        ok, detail = True, ""
+    except AssertionError as exc:
+        ok, detail = False, str(exc)[:200]
+    return [check("bf16", "forward of a bf16 model under FSDP2 at dp=2", ok, detail)]
+
+
+class _KnownBf16FsdpLimit(Exception):
+    """Every rank stopped at FSDP2's uniform-dtype check, and nothing else."""
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=_KnownBf16FsdpLimit,
+    reason=(
+        "Known limit: the model is built in bf16 while RMSNorm weights stay "
+        "fp32, and FSDP2 requires one stored dtype per unit, so the first "
+        "forward raises. train.py refuses bf16 until float32 master weights "
+        "exist; the fix must turn this test into a pass."
+    ),
+)
+def test_bf16_model_under_fsdp2_dp2_forward():
+    results = run_multiprocess(_bf16_model_dp2_worker, 2, {})
+    fails = failures_for(results, "bf16")
+    if len(fails) == len(results) and all("uniform original parameter dtype" in f for f in fails):
+        raise _KnownBf16FsdpLimit("\n".join(fails))
+    # Any other failure (an import error, a hang, a different exception) is
+    # a real failure, not the known limit.
+    _assert_ok(results, "bf16")
+
+
 def test_fsdp2_force_sum_api_present():
     """apply_fsdp2 relies on FSDP2 methods whose availability depends on the
     torch version (ADR-011): the DP SUM of the global-mean convention (F22)

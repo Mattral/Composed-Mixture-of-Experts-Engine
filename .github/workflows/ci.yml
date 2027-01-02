@@ -17,7 +17,7 @@
 #   chaos-b       workflow_dispatch only   Chaos Scenario B (10/10)
 #
 # Why docker + test-gpu are workflow_dispatch only:
-#   • docker: building the GPU image (pytorch/pytorch:2.6.0-cuda12.6...)
+#   • docker: building the GPU image (pytorch/pytorch:2.14.1-cuda12.6...)
 #     takes 10-15 min on a GitHub-hosted runner and requires pulling a
 #     multi-GB base image. Run it deliberately, not on every commit.
 #   • test-gpu: requires a self-hosted runner with a registered CUDA GPU.
@@ -350,7 +350,7 @@ jobs:
 # (no GPU toolkit, pulls instantly) and runs the Tier-0 CPU tests inside
 # the container to prove the installed package is self-contained.
 #
-# The full GPU image (pytorch/pytorch:2.6.0-cuda12.6-cudnn9-devel) is NOT
+# The full GPU image (pytorch/pytorch:2.14.1-cuda12.6-cudnn9-devel) is NOT
 # built in CI because it requires pulling a 10 GB+ base image. Build it
 # locally or in a dedicated GPU CI runner with:
 #   docker build --target runtime -t moe-engine:gpu deploy/docker/

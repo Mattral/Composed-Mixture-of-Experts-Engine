@@ -41,8 +41,10 @@ import json
 import logging
 import math
 import os
+import sys
 import time
 from pathlib import Path
+from typing import Optional
 
 import torch
 import torch.distributed as dist
@@ -214,6 +216,32 @@ def _get_lr(step: int, warmup_steps: int, max_steps: int, lr: float) -> float:
 
 
 # ---------------------------------------------------------------------------
+# Supported precision
+# ---------------------------------------------------------------------------
+
+
+def unsupported_dtype_reason(dtype: str) -> Optional[str]:
+    """Why ``train.py`` refuses ``dtype``, or ``None`` if it can train in it.
+
+    Only float32 trains correctly today. With ``bfloat16`` or ``float16`` the
+    model is built in that dtype, so the weights, the gradients and the AdamW
+    state are all stored in it: there are no float32 master weights. With
+    data parallelism above 1, FSDP2 also stops at the first forward pass,
+    because the root unit then holds half-precision weights next to the
+    float32 norm weights.
+    """
+    if dtype == "float32":
+        return None
+    return (
+        f"model.dtype={dtype} is not supported by train.py yet: the weights, "
+        "gradients and optimizer state would be stored in "
+        f"{dtype} (no float32 master weights), and with data parallelism "
+        "above 1 FSDP2 stops at the first step. Set model.dtype: float32. "
+        "See 'Known limits' in README.md."
+    )
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -257,6 +285,10 @@ def main() -> None:
                 },
             }
         )
+
+    reason = unsupported_dtype_reason(cfg.model.dtype)
+    if reason is not None:
+        sys.exit(reason)
 
     # ----------------------------------------------------------------
     # Process group bootstrap.

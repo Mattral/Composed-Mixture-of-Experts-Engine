@@ -50,7 +50,7 @@ Training is configured via YAML. Two canonical configs ship with the repo:
 | Config | Purpose |
 |---|---|
 | `configs/smoke.yaml` | CPU-only 2-step smoke test (hidden=32, layers=2, experts=4) |
-| `configs/default.yaml` | Production-scale shape (hidden=4096, experts=64, dp=8, ep=8, dtype=bfloat16). This configuration has not been run. |
+| `configs/default.yaml` | Production-scale shape (hidden=4096, experts=64, dp=8, ep=8, dtype=float32). This configuration has not been run. |
 
 ### All configuration keys
 
@@ -64,7 +64,7 @@ model:
   vocab_size: 128256        # vocabulary size
   sequence_length: 4096     # tokens per sample
   capacity_factor: 1.25     # expert buffer capacity (overflow tokens dropped)
-  dtype: bfloat16           # float32 | bfloat16 | float16
+  dtype: float32            # float32 only in train.py for now; bfloat16 and float16 are refused
 
 training:
   global_batch_size: 4096   # total tokens per step across all ranks
@@ -225,7 +225,7 @@ backend automatically based on this config value.
 ```bash
 # Build image (GPU, default target: runtime)
 docker build -f deploy/docker/Dockerfile -t moe-engine:v0.3.4 \
-  --build-arg PYTORCH_VERSION=2.6.0 --build-arg CUDA_VERSION=12.6 .
+  --build-arg PYTORCH_VERSION=2.14.1 --build-arg CUDA_VERSION=12.6 .
 
 # CPU smoke test (no GPU required)
 docker compose -f deploy/docker/docker-compose.yml run --rm smoke

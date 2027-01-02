@@ -68,12 +68,14 @@ make validate-config
 Expected output:
 
 ```
-Validating 2 config file(s):
+Validating 4 config file(s):
 
-  [OK]  default.yaml    H=4096 E=64 K=2 world_size=64 dtype=bfloat16
-  [OK]  smoke.yaml      H=32   E=4  K=2 world_size=1  dtype=float32
+  [OK]  default.yaml                   H=4096  E=64  K=2  world_size=64   dtype=float32
+  [OK]  evidence_t4.yaml               H=128   E=8   K=2  world_size=4    dtype=float32
+  [OK]  large_scale.yaml               H=4096  E=256 K=8  world_size=128  dtype=float32
+  [OK]  smoke.yaml                     H=32    E=4   K=2  world_size=1    dtype=float32
 
-All 2 config(s) valid.
+All 4 config(s) valid.
 ```
 
 ---

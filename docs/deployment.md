@@ -24,7 +24,7 @@
 ### Python packages (minimum)
 
 ```
-torch >= 2.5.0
+torch >= 2.14.1      # CI tests 2.14.1 (pinned) and the newest release
 triton >= 3.0.0       # GPU kernel path; CPU fallback always available
 numpy >= 1.26.0
 pyyaml >= 6.0.1
@@ -137,7 +137,7 @@ torchrun \
 ```bash
 # GPU image (default target: runtime)
 docker build -f deploy/docker/Dockerfile -t moe-engine:v0.3.4 \
-  --build-arg PYTORCH_VERSION=2.6.0 \
+  --build-arg PYTORCH_VERSION=2.14.1 \
   --build-arg CUDA_VERSION=12.6 \
   moe-engine/
 
@@ -316,10 +316,12 @@ remote tier first; otherwise the job starts at step 0. With several nodes,
 Kubernetes manifests mount that volume at `/mnt/ckpts` but leave `local_dir` at
 its `configs/default.yaml` value; set `MOE_CHECKPOINT__LOCAL_DIR=/mnt/ckpts`.
 
-**PVC sizing:** For a model with P parameters at bf16, each rank's shard is
-approximately `P / (dp_size × ep_size) × 2 bytes`. The PVC should hold at
+**PVC sizing:** A checkpoint holds the weights and the AdamW state. Training is
+float32 only, so that is about 12 bytes per parameter (4 for the weight, 8 for
+the two AdamW moments). For a model with P parameters, each rank's shard is
+approximately `P / (dp_size × ep_size) × 12 bytes`. The PVC should hold at
 least `retention × world_size × shard_size` bytes. For a 70B model at 128
-GPUs with retention=10: ~1.1 TB.
+GPUs with retention=10: about 8.4 TB. This is arithmetic, not a measurement.
 
 ---
 
